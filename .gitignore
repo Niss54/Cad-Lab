@@ -1,0 +1,32 @@
+# python
+__pycache__/
+*.pyc
+.venv/
+.pytest_cache/
+*.egg-info/
+
+# config and secrets
+.env
+
+# runtime output (keep exports/ and eval/results/ tracked)
+artifacts/
+*.db
+*.db-journal
+logs/
+
+# node
+node_modules/
+ui/dist/
+# the replay's files, copied in by ui/scripts/build_static_data.mjs
+ui/public/static/
+
+# browser-test output from the Playwright tool
+.playwright-mcp/
+
+# editors and os
+.DS_Store
+.vscode/
+.idea/
+
+# tonight's copies from the GX10 (scripts/export_tonight.ps1); results worth keeping go in exports/
+export/

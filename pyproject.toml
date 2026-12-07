@@ -1,0 +1,10 @@
+[project]
+name = "caliper"
+version = "0.1.0"
+requires-python = ">=3.11"
+license = { text = "MIT" }
+authors = [{ name = "niss" }]
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
+testpaths = ["tests"]
