@@ -1,0 +1,17 @@
+{
+  "strategy": "cup: a revolved body hollowed from its open top, with a half-ring handle on the side",
+  "params": [
+    {"name": "r", "min": 25, "max": 45, "default": 35, "unit": "mm"},
+    {"name": "h", "min": 60, "max": 110, "default": 90, "unit": "mm"},
+    {"name": "wall", "min": 2.4, "max": 4, "default": 3, "unit": "mm"},
+    {"name": "grip", "min": 16, "max": 26, "default": 22, "unit": "mm"}
+  ],
+  "device_pose": {"at": [0, 0, 0], "rotate_deg": [0, 0, 0]},
+  "ops": [
+    {"op": "revolve", "id": "body", "axis": "Z", "points": [[0, 0], ["$r - 4", 0], ["$r", 4], ["$r", "$h"], [0, "$h"]], "at": [0, 0, 0]},
+    {"op": "shell", "id": "bowl", "target": "body", "selector": ">Z", "thickness": "$wall"},
+    {"op": "revolve", "id": "handle", "axis": "Y", "points": [["$grip - 6", -5], ["$grip", -5], ["$grip", 5], ["$grip - 6", 5]], "at": ["$r - $wall / 2", 0, "$h / 2"], "angle": 180},
+    {"op": "union", "id": "cup", "a": "bowl", "b": "handle"}
+  ],
+  "output": "cup"
+}

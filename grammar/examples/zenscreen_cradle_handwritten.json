@@ -1,0 +1,27 @@
+{
+  "strategy": "tilted slot cradle on a flat base",
+  "params": [
+    {"name": "len", "min": 60, "max": 200, "default": 120, "unit": "mm"},
+    {"name": "base_d", "min": 50, "max": 140, "default": 90, "unit": "mm"},
+    {"name": "base_h", "min": 3, "max": 12, "default": 5, "unit": "mm"},
+    {"name": "wall", "min": 2, "max": 6, "default": 3, "unit": "mm"},
+    {"name": "slot_depth", "min": 8, "max": 30, "default": 15, "unit": "mm"},
+    {"name": "tilt", "min": 0, "max": 25, "default": 15, "unit": "deg"},
+    {"name": "edge_r", "min": 0.5, "max": 4, "default": 2, "unit": "mm"}
+  ],
+  "device_pose": {
+    "at": [0, 0, "$base_h + $wall"],
+    "rotate_deg": ["-$tilt", 0, 0]
+  },
+  "ops": [
+    {"op": "box", "id": "base", "size": ["$len", "$base_d", "$base_h"], "at": [0, 0, "$base_h / 2"], "centered": true},
+    {"op": "fillet", "id": "base_round", "target": "base", "selector": "|Z", "radius": "$edge_r"},
+    {"op": "box", "id": "walls", "size": ["$len", "@dev.y + 2*@clear + 2*$wall", "$slot_depth + $wall"], "at": [0, 0, "($slot_depth - $wall) / 2"], "centered": true},
+    {"op": "box", "id": "slot", "size": ["@dev.x + 2*@clear", "@dev.y + 2*@clear", "$slot_depth + 1"], "at": [0, 0, "($slot_depth + 1) / 2"], "centered": true},
+    {"op": "cut", "id": "channel", "a": "walls", "b": "slot"},
+    {"op": "rotate", "id": "channel_tilt", "target": "channel", "axis": "X", "deg": "-$tilt"},
+    {"op": "translate", "id": "channel_up", "target": "channel_tilt", "vector": [0, 0, "$base_h + $wall"]},
+    {"op": "union", "id": "stand", "a": "base_round", "b": "channel_up"}
+  ],
+  "output": "stand"
+}

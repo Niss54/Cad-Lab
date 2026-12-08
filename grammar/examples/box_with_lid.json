@@ -1,0 +1,27 @@
+{
+  "strategy": "box and its drop-in lid printed side by side, joined by a thin tab to snap off",
+  "params": [
+    {"name": "len", "min": 50, "max": 100, "default": 70, "unit": "mm"},
+    {"name": "wid", "min": 35, "max": 70, "default": 50, "unit": "mm"},
+    {"name": "h", "min": 20, "max": 50, "default": 30, "unit": "mm"},
+    {"name": "wall", "min": 1.6, "max": 3, "default": 2, "unit": "mm"},
+    {"name": "fit", "min": 0.2, "max": 0.5, "default": 0.3, "unit": "mm"}
+  ],
+  "device_pose": {"at": [0, 0, 0], "rotate_deg": [0, 0, 0]},
+  "ops": [
+    {"op": "box", "id": "block", "size": ["$len", "$wid", "$h"], "at": [0, 0, "$h / 2"], "centered": true},
+    {"op": "shell", "id": "tray", "target": "block", "selector": ">Z", "thickness": "$wall"},
+    {"op": "box", "id": "plate", "size": ["$len", "$wid", "$wall"], "at": ["$len + 4", 0, "$wall / 2"], "centered": true},
+    {"op": "loft", "id": "plug", "plane": "XY",
+     "bottom": {"shape": "rect", "size": ["$len - 2*$wall - 2*$fit", "$wid - 2*$wall - 2*$fit"]},
+     "top": {"shape": "rect", "size": ["$len - 2*$wall - 2*$fit - 2", "$wid - 2*$wall - 2*$fit - 2"]},
+     "height": 4, "at": ["$len + 4", 0, "$wall - 1"]},
+    {"op": "union", "id": "lid", "a": "plate", "b": "plug"},
+    {"op": "hole_pattern", "id": "vented", "target": "lid", "radius": 2, "depth": "2*$wall + 8", "axis": "Z", "count": 5,
+     "at": ["$len + 4 - $len / 4", 0, "$wall"], "pattern": {"kind": "linear", "step": ["$len / 8", 0, 0]}},
+    {"op": "box", "id": "tab", "size": [6, 6, 0.6], "at": ["$len / 2 + 2", 0, 0.3], "centered": true},
+    {"op": "union", "id": "tray_tab", "a": "tray", "b": "tab"},
+    {"op": "union", "id": "box_with_lid", "a": "tray_tab", "b": "vented"}
+  ],
+  "output": "box_with_lid"
+}

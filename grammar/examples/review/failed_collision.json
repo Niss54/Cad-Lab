@@ -1,0 +1,119 @@
+{
+ "strategy": "simple base cradle with vertical walls to hold the PC on its side",
+ "params": [
+  {
+   "name": "base_h",
+   "min": 2.0,
+   "max": 10.0,
+   "default": 4.0,
+   "unit": "mm"
+  },
+  {
+   "name": "wall_t",
+   "min": 1.6,
+   "max": 5.0,
+   "default": 2.0,
+   "unit": "mm"
+  },
+  {
+   "name": "lip_h",
+   "min": 5.0,
+   "max": 20.0,
+   "default": 10.0,
+   "unit": "mm"
+  }
+ ],
+ "device_pose": {
+  "at": [
+   0.0,
+   0.0,
+   "$base_h + $wall_t"
+  ],
+  "rotate_deg": [
+   0.0,
+   90.0,
+   0.0
+  ]
+ },
+ "ops": [
+  {
+   "op": "box",
+   "id": "base",
+   "size": [
+    "@dev.y + 2*@clear",
+    "@dev.x + 2*@clear",
+    "$base_h"
+   ],
+   "at": [
+    0.0,
+    0.0,
+    "$base_h / 2"
+   ],
+   "centered": true
+  },
+  {
+   "op": "box",
+   "id": "back_wall",
+   "size": [
+    "@dev.x + 2*@clear",
+    "$wall_t",
+    "$base_h + $lip_h"
+   ],
+   "at": [
+    0.0,
+    "@dev.y / 2 + @clear + $wall_t / 2",
+    "$base_h + $lip_h / 2"
+   ],
+   "centered": true
+  },
+  {
+   "op": "box",
+   "id": "side_wall_l",
+   "size": [
+    "$wall_t",
+    "@dev.y / 2 + @clear + $wall_t / 2",
+    "$base_h + $lip_h"
+   ],
+   "at": [
+    "-@dev.x / 2 - @clear - $wall_t / 2",
+    "-@dev.y / 4 - @clear / 2 - $wall_t / 4",
+    "$base_h + $lip_h / 2"
+   ],
+   "centered": true
+  },
+  {
+   "op": "box",
+   "id": "side_wall_r",
+   "size": [
+    "$wall_t",
+    "@dev.y / 2 + @clear + $wall_t / 2",
+    "$base_h + $lip_h"
+   ],
+   "at": [
+    "@dev.x / 2 + @clear + $wall_t / 2",
+    "-@dev.y / 4 - @clear / 2 - $wall_t / 4",
+    "$base_h + $lip_h / 2"
+   ],
+   "centered": true
+  },
+  {
+   "op": "union",
+   "id": "stand",
+   "a": "base",
+   "b": "back_wall"
+  },
+  {
+   "op": "union",
+   "id": "stand_final",
+   "a": "stand",
+   "b": "side_wall_l"
+  },
+  {
+   "op": "union",
+   "id": "final",
+   "a": "stand_final",
+   "b": "side_wall_r"
+  }
+ ],
+ "output": "final"
+}

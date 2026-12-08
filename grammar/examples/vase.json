@@ -1,0 +1,20 @@
+{
+  "strategy": "bud vase: a revolved outline hollowed while still closed, then a small mouth cut in the top",
+  "params": [
+    {"name": "foot_r", "min": 18, "max": 30, "default": 22, "unit": "mm"},
+    {"name": "belly_r", "min": 32, "max": 50, "default": 38, "unit": "mm"},
+    {"name": "neck_r", "min": 12, "max": 20, "default": 16, "unit": "mm"},
+    {"name": "h", "min": 100, "max": 180, "default": 140, "unit": "mm"},
+    {"name": "wall", "min": 2, "max": 3.2, "default": 2.4, "unit": "mm"},
+    {"name": "mouth_r", "min": 4, "max": 8, "default": 6, "unit": "mm"}
+  ],
+  "device_pose": {"at": [0, 0, 0], "rotate_deg": [0, 0, 0]},
+  "ops": [
+    {"op": "revolve", "id": "outline", "axis": "Z",
+     "points": [[0, 0], ["$foot_r", 0], ["$belly_r", "0.3 * $h"], ["$belly_r - 4", "0.55 * $h"], ["$neck_r", "0.8 * $h"], ["$neck_r + 4", "$h"], [0, "$h"]],
+     "at": [0, 0, 0]},
+    {"op": "shell", "id": "hollow", "target": "outline", "selector": null, "thickness": "$wall"},
+    {"op": "hole", "id": "vase", "target": "hollow", "at": [0, 0, "$h"], "radius": "$mouth_r", "depth": "4 * $wall", "axis": "Z"}
+  ],
+  "output": "vase"
+}

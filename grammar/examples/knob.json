@@ -1,0 +1,20 @@
+{
+  "strategy": "knob: a lofted skirt under a round grip with flutes cut around its rim and a shaft hole from below",
+  "params": [
+    {"name": "grip_r", "min": 12, "max": 25, "default": 18, "unit": "mm"},
+    {"name": "grip_h", "min": 8, "max": 20, "default": 12, "unit": "mm"},
+    {"name": "skirt_h", "min": 4, "max": 12, "default": 8, "unit": "mm"},
+    {"name": "flute_r", "min": 1.5, "max": 3, "default": 2.5, "unit": "mm"},
+    {"name": "shaft_r", "min": 2, "max": 4, "default": 3, "unit": "mm"}
+  ],
+  "device_pose": {"at": [0, 0, 0], "rotate_deg": [0, 0, 0]},
+  "ops": [
+    {"op": "loft", "id": "skirt", "plane": "XY", "bottom": {"shape": "circle", "radius": "0.6 * $grip_r"}, "top": {"shape": "circle", "radius": "$grip_r"}, "height": "$skirt_h", "at": [0, 0, 0]},
+    {"op": "cylinder", "id": "grip", "radius": "$grip_r", "height": "$grip_h + 2", "axis": "Z", "at": [0, 0, "$skirt_h + $grip_h / 2 - 1"]},
+    {"op": "union", "id": "body", "a": "skirt", "b": "grip"},
+    {"op": "hole_pattern", "id": "fluted", "target": "body", "radius": "$flute_r", "depth": "$grip_h + 2", "axis": "Z", "count": 12,
+     "at": [0, 0, "$skirt_h + $grip_h / 2 + 1"], "pattern": {"kind": "circular", "ring_radius": "$grip_r + $flute_r / 2", "start_deg": 0}},
+    {"op": "hole", "id": "knob", "target": "fluted", "at": [0, 0, "$skirt_h / 2"], "radius": "$shaft_r", "depth": "$skirt_h + 8", "axis": "Z"}
+  ],
+  "output": "knob"
+}

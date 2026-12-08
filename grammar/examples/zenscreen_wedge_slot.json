@@ -1,0 +1,26 @@
+{
+  "strategy": "solid wedge with a tilted slot cut in the device's own frame",
+  "params": [
+    {"name": "len", "min": 60, "max": 200, "default": 100, "unit": "mm"},
+    {"name": "depth", "min": 50, "max": 140, "default": 80, "unit": "mm"},
+    {"name": "back_h", "min": 20, "max": 60, "default": 35, "unit": "mm"},
+    {"name": "floor_z", "min": 4, "max": 12, "default": 6, "unit": "mm"},
+    {"name": "slot_y", "min": -30, "max": 10, "default": -10, "unit": "mm"},
+    {"name": "lean", "min": 17, "max": 23, "default": 20, "unit": "deg"}
+  ],
+  "device_pose": {
+    "at": [0, "$slot_y", "$floor_z"],
+    "rotate_deg": ["-$lean", 0, 0]
+  },
+  "ops": [
+    {"op": "polygon_extrude", "id": "wedge", "plane": "YZ",
+     "points": [["-$depth / 2", 0], ["$depth / 2", 0], ["$depth / 2", "$back_h"], ["-$depth / 2", "$floor_z + 10"]],
+     "height": "$len", "at": ["-$len / 2", 0, 0]},
+    {"op": "box", "id": "cavity", "size": ["@dev.x + 2*@clear", "@dev.y + 2*@clear", 120], "at": [0, 0, 60], "centered": true},
+    {"op": "rotate", "id": "cavity_lean", "target": "cavity", "axis": "X", "deg": "-$lean"},
+    {"op": "translate", "id": "cavity_placed", "target": "cavity_lean", "vector": [0, "$slot_y", "$floor_z"]},
+    {"op": "cut", "id": "body", "a": "wedge", "b": "cavity_placed"},
+    {"op": "chamfer", "id": "stand", "target": "body", "selector": ">Z", "radius": 1}
+  ],
+  "output": "stand"
+}
