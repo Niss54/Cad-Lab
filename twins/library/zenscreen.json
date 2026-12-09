@@ -1,0 +1,36 @@
+{
+  "id": "zenscreen",
+  "name": "ASUS ZenScreen MB169CK (spec size; USB-C position estimated, not measured)",
+  "mass_g": 780.0,
+  "body": [
+    {
+      "shape": "box",
+      "size": [
+        360.0,
+        12.0,
+        226.0
+      ],
+      "at": [
+        0.0,
+        0.0,
+        113.0
+      ]
+    }
+  ],
+  "ports": [
+    {
+      "id": "usb_c",
+      "face": "-X",
+      "center_uv": [
+        0.0,
+        40.0
+      ],
+      "size_wh": [
+        7.0,
+        13.0
+      ],
+      "keepout_depth_mm": 25.0
+    }
+  ],
+  "support_face": "-Z"
+}
