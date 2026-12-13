@@ -1,0 +1,38 @@
+[
+ {
+  "name": "01_zenscreen_stand",
+  "device_id": "zenscreen",
+  "request": "A desk stand that holds this screen at 70 degrees, keeps the USB-C port open, and prints without supports",
+  "part_type": "stand"
+ },
+ {
+  "name": "02_zenscreen_clip",
+  "device_id": "zenscreen",
+  "request": "A clip that grips the screen's top edge and holds a cable along the back, with the USB-C port left open",
+  "part_type": "clip"
+ },
+ {
+  "name": "03_gx10_corner",
+  "device_id": "gx10",
+  "request": "A stacking corner bracket for this mini PC: it wraps one corner so a second unit can stack on top",
+  "part_type": "bracket"
+ },
+ {
+  "name": "04_gx10_vertical",
+  "device_id": "gx10",
+  "request": "A vertical stand that holds this mini PC upright on its side",
+  "part_type": "stand"
+ },
+ {
+  "name": "05_gx10_mount",
+  "device_id": "gx10",
+  "request": "An under-desk mount for this mini PC that prints without supports",
+  "part_type": "mount"
+ },
+ {
+  "name": "06_gx10_tray",
+  "device_id": "gx10",
+  "request": "A simple tray this mini PC sits in",
+  "part_type": "stand"
+ }
+]

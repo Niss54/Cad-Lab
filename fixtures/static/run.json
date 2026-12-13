@@ -1,0 +1,51 @@
+{
+ "run": {
+  "id": "run_6d631895",
+  "request": "A desk stand for this ASUS ZenScreen portable monitor that holds it in landscape at 70 degrees, keeps the USB-C port fully open for the cable, is stable if bumped, and prints in one piece without supports.",
+  "device_id": "zenscreen",
+  "constraint": {
+   "part_type": "stand",
+   "device_id": "zenscreen",
+   "orientation": {
+    "tilt_deg": 70.0,
+    "face_up": "-Y"
+   },
+   "clearance_mm": 0.3,
+   "min_wall_mm": 1.6,
+   "bed_mm": [
+    220.0,
+    220.0,
+    250.0
+   ],
+   "open_ports": [
+    "usb_c"
+   ],
+   "must_be_stable": true,
+   "max_overhang_frac": 0.1,
+   "objective": "min_material",
+   "notes": "Design must ensure stability on a desk surface and maintain full clearance for the USB-C port on the -X face."
+  },
+  "mode": "grammar",
+  "source": "replay",
+  "stopped": null,
+  "n_designers": 8,
+  "started_at": "2026-10-11T18:29:51+00:00",
+  "error": null
+ },
+ "designs": [
+  {
+   "id": "run_6d631895-d03i0",
+   "has_stl": true,
+   "has_png": true
+  },
+  {
+   "id": "run_6d631895-d06i0",
+   "has_stl": true,
+   "has_png": true
+  }
+ ],
+ "recorded_on": {
+  "host": "5LHZ",
+  "machine": "aarch64"
+ }
+}

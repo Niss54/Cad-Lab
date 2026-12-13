@@ -1,0 +1,442 @@
+[
+ {
+  "name": "failed_retained",
+  "twin_id": "zenscreen",
+  "task": "01_zenscreen_stand",
+  "about": "live run run_86336996, designer 0: nothing holds the screen's back",
+  "template": {
+   "strategy": "Flat base with a tilted cradle channel holding the bottom edge.",
+   "params": [
+    {
+     "name": "len",
+     "min": 200.0,
+     "max": 380.0,
+     "default": 300.0,
+     "unit": "mm"
+    },
+    {
+     "name": "base_d",
+     "min": 60.0,
+     "max": 120.0,
+     "default": 80.0,
+     "unit": "mm"
+    },
+    {
+     "name": "base_h",
+     "min": 4.0,
+     "max": 10.0,
+     "default": 6.0,
+     "unit": "mm"
+    },
+    {
+     "name": "wall",
+     "min": 2.0,
+     "max": 5.0,
+     "default": 3.0,
+     "unit": "mm"
+    },
+    {
+     "name": "cradle_h",
+     "min": 40.0,
+     "max": 100.0,
+     "default": 60.0,
+     "unit": "mm"
+    },
+    {
+     "name": "lean",
+     "min": 17.0,
+     "max": 23.0,
+     "default": 20.0,
+     "unit": "deg"
+    }
+   ],
+   "device_pose": {
+    "at": [
+     0.0,
+     0.0,
+     "$base_h + $wall"
+    ],
+    "rotate_deg": [
+     "-$lean",
+     0.0,
+     0.0
+    ]
+   },
+   "ops": [
+    {
+     "op": "box",
+     "id": "base",
+     "size": [
+      "$len",
+      "$base_d",
+      "$base_h"
+     ],
+     "at": [
+      0.0,
+      0.0,
+      "$base_h / 2"
+     ],
+     "centered": true
+    },
+    {
+     "op": "box",
+     "id": "cradle_block",
+     "size": [
+      "$len",
+      "@dev.y + 2*@clear + 2*$wall",
+      "$cradle_h + $wall"
+     ],
+     "at": [
+      0.0,
+      0.0,
+      "($cradle_h - $wall) / 2"
+     ],
+     "centered": true
+    },
+    {
+     "op": "box",
+     "id": "cavity",
+     "size": [
+      "@dev.x + 2*@clear",
+      "@dev.y + 2*@clear + 2",
+      "$cradle_h + 2"
+     ],
+     "at": [
+      0.0,
+      0.0,
+      "($cradle_h + 2) / 2"
+     ],
+     "centered": true
+    },
+    {
+     "op": "cut",
+     "id": "channel",
+     "a": "cradle_block",
+     "b": "cavity"
+    },
+    {
+     "op": "rotate",
+     "id": "channel_tilt",
+     "target": "channel",
+     "axis": "X",
+     "deg": "-$lean"
+    },
+    {
+     "op": "translate",
+     "id": "channel_up",
+     "target": "channel_tilt",
+     "vector": [
+      0.0,
+      0.0,
+      "$base_h + $wall"
+     ]
+    },
+    {
+     "op": "union",
+     "id": "stand",
+     "a": "base",
+     "b": "channel_up"
+    },
+    {
+     "op": "fillet",
+     "id": "final",
+     "target": "stand",
+     "selector": ">Z",
+     "radius": 1.0
+    }
+   ],
+   "output": "final"
+  }
+ },
+ {
+  "name": "failed_valid_solid",
+  "twin_id": "zenscreen",
+  "task": "01_zenscreen_stand",
+  "about": "live run run_fc6d28c6, designer 2: comes out as 2 separate pieces",
+  "template": {
+   "strategy": "Flat base with a tilted cradle cavity cut from a solid wedge, held by front lip and back stop.",
+   "params": [
+    {
+     "name": "lean",
+     "min": 17.0,
+     "max": 23.0,
+     "default": 20.0,
+     "unit": "deg"
+    },
+    {
+     "name": "floor_z",
+     "min": 4.0,
+     "max": 12.0,
+     "default": 6.0,
+     "unit": "mm"
+    },
+    {
+     "name": "lip_h",
+     "min": 10.0,
+     "max": 25.0,
+     "default": 15.0,
+     "unit": "mm"
+    },
+    {
+     "name": "wall",
+     "min": 2.0,
+     "max": 6.0,
+     "default": 3.0,
+     "unit": "mm"
+    },
+    {
+     "name": "base_len",
+     "min": 20.0,
+     "max": 80.0,
+     "default": 40.0,
+     "unit": "mm"
+    }
+   ],
+   "device_pose": {
+    "at": [
+     0.0,
+     0.0,
+     "$floor_z"
+    ],
+    "rotate_deg": [
+     "-$lean",
+     0.0,
+     0.0
+    ]
+   },
+   "ops": [
+    {
+     "op": "polygon_extrude",
+     "id": "wedge",
+     "plane": "YZ",
+     "points": [
+      [
+       0.0,
+       0.0
+      ],
+      [
+       "@dev.y + 2*$wall",
+       0.0
+      ],
+      [
+       "@dev.y + 2*$wall",
+       50.0
+      ],
+      [
+       0.0,
+       "$floor_z + 30"
+      ]
+     ],
+     "height": "$base_len",
+     "at": [
+      "-$base_len / 2",
+      0.0,
+      0.0
+     ]
+    },
+    {
+     "op": "box",
+     "id": "cavity",
+     "size": [
+      "@dev.x + 2*@clear",
+      "@dev.y + 2*@clear",
+      150.0
+     ],
+     "at": [
+      0.0,
+      "@dev.y / 2 - 5",
+      75.0
+     ],
+     "centered": true
+    },
+    {
+     "op": "rotate",
+     "id": "cavity_lean",
+     "target": "cavity",
+     "axis": "X",
+     "deg": "-$lean"
+    },
+    {
+     "op": "translate",
+     "id": "cavity_placed",
+     "target": "cavity_lean",
+     "vector": [
+      0.0,
+      "@dev.y / 2 - 5",
+      "$floor_z"
+     ]
+    },
+    {
+     "op": "cut",
+     "id": "body",
+     "a": "wedge",
+     "b": "cavity_placed"
+    },
+    {
+     "op": "box",
+     "id": "lip",
+     "size": [
+      "@dev.x + 2*@clear",
+      "$wall",
+      "$lip_h"
+     ],
+     "at": [
+      0.0,
+      "@dev.y / 2 + @dev.y / 2 + $wall / 2 - 5",
+      "$lip_h / 2"
+     ],
+     "centered": false
+    },
+    {
+     "op": "rotate",
+     "id": "lip_lean",
+     "target": "lip",
+     "axis": "X",
+     "deg": "-$lean"
+    },
+    {
+     "op": "translate",
+     "id": "lip_placed",
+     "target": "lip_lean",
+     "vector": [
+      0.0,
+      "@dev.y / 2 - 5",
+      "$floor_z"
+     ]
+    },
+    {
+     "op": "union",
+     "id": "final",
+     "a": "body",
+     "b": "lip_placed"
+    }
+   ],
+   "output": "final"
+  }
+ },
+ {
+  "name": "failed_collision",
+  "twin_id": "gx10",
+  "task": "04_gx10_vertical",
+  "about": "E1 run, seed 2: collides with the GX10 on its -Z side",
+  "template": {
+   "strategy": "simple base cradle with vertical walls to hold the PC on its side",
+   "params": [
+    {
+     "name": "base_h",
+     "min": 2.0,
+     "max": 10.0,
+     "default": 4.0,
+     "unit": "mm"
+    },
+    {
+     "name": "wall_t",
+     "min": 1.6,
+     "max": 5.0,
+     "default": 2.0,
+     "unit": "mm"
+    },
+    {
+     "name": "lip_h",
+     "min": 5.0,
+     "max": 20.0,
+     "default": 10.0,
+     "unit": "mm"
+    }
+   ],
+   "device_pose": {
+    "at": [
+     0.0,
+     0.0,
+     "$base_h + $wall_t"
+    ],
+    "rotate_deg": [
+     0.0,
+     90.0,
+     0.0
+    ]
+   },
+   "ops": [
+    {
+     "op": "box",
+     "id": "base",
+     "size": [
+      "@dev.y + 2*@clear",
+      "@dev.x + 2*@clear",
+      "$base_h"
+     ],
+     "at": [
+      0.0,
+      0.0,
+      "$base_h / 2"
+     ],
+     "centered": true
+    },
+    {
+     "op": "box",
+     "id": "back_wall",
+     "size": [
+      "@dev.x + 2*@clear",
+      "$wall_t",
+      "$base_h + $lip_h"
+     ],
+     "at": [
+      0.0,
+      "@dev.y / 2 + @clear + $wall_t / 2",
+      "$base_h + $lip_h / 2"
+     ],
+     "centered": true
+    },
+    {
+     "op": "box",
+     "id": "side_wall_l",
+     "size": [
+      "$wall_t",
+      "@dev.y / 2 + @clear + $wall_t / 2",
+      "$base_h + $lip_h"
+     ],
+     "at": [
+      "-@dev.x / 2 - @clear - $wall_t / 2",
+      "-@dev.y / 4 - @clear / 2 - $wall_t / 4",
+      "$base_h + $lip_h / 2"
+     ],
+     "centered": true
+    },
+    {
+     "op": "box",
+     "id": "side_wall_r",
+     "size": [
+      "$wall_t",
+      "@dev.y / 2 + @clear + $wall_t / 2",
+      "$base_h + $lip_h"
+     ],
+     "at": [
+      "@dev.x / 2 + @clear + $wall_t / 2",
+      "-@dev.y / 4 - @clear / 2 - $wall_t / 4",
+      "$base_h + $lip_h / 2"
+     ],
+     "centered": true
+    },
+    {
+     "op": "union",
+     "id": "stand",
+     "a": "base",
+     "b": "back_wall"
+    },
+    {
+     "op": "union",
+     "id": "stand_final",
+     "a": "stand",
+     "b": "side_wall_l"
+    },
+    {
+     "op": "union",
+     "id": "final",
+     "a": "stand_final",
+     "b": "side_wall_r"
+    }
+   ],
+   "output": "final"
+  }
+ }
+]

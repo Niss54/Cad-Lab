@@ -1,0 +1,78 @@
+[
+ {
+  "id": "gx10",
+  "name": "ASUS Ascent GX10",
+  "mass_g": null,
+  "body": [
+   {
+    "shape": "box",
+    "size": [
+     150.0,
+     150.0,
+     51.0
+    ],
+    "radius": null,
+    "height": null,
+    "at": [
+     0.0,
+     0.0,
+     25.5
+    ],
+    "file": null
+   }
+  ],
+  "ports": [],
+  "support_face": "-Z",
+  "bbox_mm": [
+   150.0,
+   150.0,
+   51.0
+  ],
+  "accuracy": "measured"
+ },
+ {
+  "id": "zenscreen",
+  "name": "ASUS ZenScreen MB169CK (spec size; USB-C position estimated, not measured)",
+  "mass_g": 780.0,
+  "body": [
+   {
+    "shape": "box",
+    "size": [
+     360.0,
+     12.0,
+     226.0
+    ],
+    "radius": null,
+    "height": null,
+    "at": [
+     0.0,
+     0.0,
+     113.0
+    ],
+    "file": null
+   }
+  ],
+  "ports": [
+   {
+    "id": "usb_c",
+    "face": "-X",
+    "center_uv": [
+     0.0,
+     40.0
+    ],
+    "size_wh": [
+     7.0,
+     13.0
+    ],
+    "keepout_depth_mm": 25.0
+   }
+  ],
+  "support_face": "-Z",
+  "bbox_mm": [
+   360.0,
+   12.0,
+   226.0
+  ],
+  "accuracy": "estimated"
+ }
+]
