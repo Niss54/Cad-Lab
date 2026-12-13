@@ -1,0 +1,228 @@
+@import 'tailwindcss';
+
+/* design A tokens; the dark set mirrors them for System/Dark in Settings */
+:root {
+  --canvas: #f6f8fa;
+  --chrome: #fcfdff;
+  --panel: #f7f8fa;
+  --surface: #ffffff;
+  --ink: #202b38;
+  --secondary: #536170;
+  --muted: #7b8793;
+  --divider: #dde2e8;
+  --field-border: #ced6df;
+  --blue: #137bfd;
+  --blue-text: #095dbf;
+  --blue-soft: #e5effd;
+  --success: #16834a;
+  --warning: #b76a00;
+  --error: #c9353e;
+  --popover-shadow: 0 4px 14px rgba(32, 43, 56, 0.12);
+  color-scheme: light;
+}
+
+:root[data-theme='dark'] {
+  --canvas: #13181e;
+  --chrome: #181e25;
+  --panel: #1b2129;
+  --surface: #212831;
+  --ink: #e4e9ef;
+  --secondary: #a7b2bd;
+  --muted: #7f8a96;
+  --divider: #2d3640;
+  --field-border: #3b4652;
+  --blue: #3d8efd;
+  --blue-text: #85b8ff;
+  --blue-soft: #1b2c44;
+  --success: #43b977;
+  --warning: #e3a046;
+  --error: #f0707a;
+  --popover-shadow: 0 4px 14px rgba(0, 0, 0, 0.45);
+  color-scheme: dark;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) {
+    --canvas: #13181e;
+    --chrome: #181e25;
+    --panel: #1b2129;
+    --surface: #212831;
+    --ink: #e4e9ef;
+    --secondary: #a7b2bd;
+    --muted: #7f8a96;
+    --divider: #2d3640;
+    --field-border: #3b4652;
+    --blue: #3d8efd;
+    --blue-text: #85b8ff;
+    --blue-soft: #1b2c44;
+    --success: #43b977;
+    --warning: #e3a046;
+    --error: #f0707a;
+    --popover-shadow: 0 4px 14px rgba(0, 0, 0, 0.45);
+    color-scheme: dark;
+  }
+}
+
+@theme inline {
+  --color-canvas: var(--canvas);
+  --color-chrome: var(--chrome);
+  --color-panel: var(--panel);
+  --color-surface: var(--surface);
+  --color-ink: var(--ink);
+  --color-secondary: var(--secondary);
+  --color-muted: var(--muted);
+  --color-divider: var(--divider);
+  --color-field-border: var(--field-border);
+  --color-blue: var(--blue);
+  --color-blue-text: var(--blue-text);
+  --color-blue-soft: var(--blue-soft);
+  --color-success: var(--success);
+  --color-warning: var(--warning);
+  --color-error: var(--error);
+
+  --font-sans: Inter, Arial, system-ui, sans-serif;
+  --font-mono: ui-monospace, 'SFMono-Regular', Consolas, monospace;
+}
+
+/* the app is one fixed screen: panes scroll, the page never does */
+html,
+body,
+#root {
+  height: 100%;
+  overflow: hidden;
+}
+html {
+  font-size: 100%;
+  background: var(--canvas);
+  color: var(--ink);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+}
+
+/* presentation mode (Settings or P): every rem-sized label grows by 1/8 for reading from a couple of meters */
+html[data-present='true'] {
+  font-size: 112.5%;
+}
+
+.num {
+  font-variant-numeric: tabular-nums;
+}
+
+/* one focus ring everywhere */
+:focus-visible {
+  outline: 2px solid var(--blue);
+  outline-offset: 2px;
+}
+
+@layer components {
+  /* a 36 px square icon button for the viewport rail */
+  .rail-btn {
+    display: grid;
+    place-items: center;
+    width: 2.25rem;
+    height: 2.25rem;
+    border-radius: 4px;
+    color: var(--ink);
+    transition: background-color 140ms;
+  }
+  .rail-btn:hover {
+    background: var(--panel);
+  }
+  .rail-btn[aria-pressed='true'] {
+    background: var(--blue-soft);
+    color: var(--blue-text);
+  }
+
+  /* a small control: text button, select, input */
+  .ctl {
+    border-radius: 4px;
+    border: 1px solid var(--field-border);
+    background: var(--surface);
+    color: var(--ink);
+    font-size: 0.8125rem;
+    transition:
+      background-color 140ms,
+      border-color 140ms;
+  }
+  .ctl:hover:not(:disabled):not([aria-disabled='true']) {
+    border-color: var(--secondary);
+  }
+  .ctl:disabled,
+  .ctl[aria-disabled='true'] {
+    color: var(--muted);
+    cursor: not-allowed;
+  }
+  .ctl[aria-pressed='true'] {
+    background: var(--blue-soft);
+    border-color: var(--blue);
+    color: var(--blue-text);
+  }
+
+  .label {
+    font-size: 0.8125rem;
+    line-height: 1.125rem;
+    color: var(--secondary);
+  }
+  .pane-title {
+    font-size: 0.9375rem;
+    line-height: 1.375rem;
+    font-weight: 600;
+  }
+
+  /* hover or keyboard focus shows a tooltip from data-tip; aria-label carries the same words */
+  .tip {
+    position: relative;
+  }
+  .tip::after {
+    content: attr(data-tip);
+    position: absolute;
+    z-index: 30;
+    left: calc(100% + 8px);
+    top: 50%;
+    transform: translateY(-50%);
+    white-space: nowrap;
+    padding: 4px 8px;
+    border-radius: 4px;
+    background: var(--surface);
+    color: var(--ink);
+    border: 1px solid var(--divider);
+    box-shadow: var(--popover-shadow);
+    font-size: 0.8125rem;
+    line-height: 1.125rem;
+    font-weight: 400;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 140ms;
+  }
+  .tip.tip-below::after {
+    left: 0;
+    top: calc(100% + 6px);
+    transform: none;
+  }
+  .tip:hover::after,
+  .tip:focus-visible::after {
+    opacity: 1;
+  }
+}
+
+/* the one motion moment: a tile lights up when its design passes */
+@keyframes passed {
+  from {
+    box-shadow: 0 0 0 4px color-mix(in srgb, var(--success) 40%, transparent);
+  }
+  to {
+    box-shadow: 0 0 0 0 transparent;
+  }
+}
+.just-passed {
+  animation: passed 1.2s ease-out;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}
