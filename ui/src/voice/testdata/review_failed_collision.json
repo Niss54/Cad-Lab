@@ -1,0 +1,1335 @@
+{
+ "review_id": "review_c20c1c11",
+ "baseline": {
+  "checks_passed": 2,
+  "checks_total": 10,
+  "first_failure": "collision",
+  "violation": 16202.052387308264,
+  "unit": "mm3",
+  "reason": "collision 16202 mm3 on -Z side (limit 1 mm3)",
+  "pieces": null,
+  "grams": null,
+  "samples_passed": 0,
+  "samples": 65,
+  "params": {
+   "base_h": 2.1179153447461747,
+   "wall_t": 4.159620032440975,
+   "lip_h": 18.999524206112092
+  }
+ },
+ "summary": "The base intersects the device because its Z-position ($base_h / 2) is below the device's bottom face (Z=0) and its height ($base_h) is insufficient to clear it. The device is 51 mm thick in Z; the cr",
+ "fixes": [
+  {
+   "kind": "fix",
+   "issue": "Measured along Z: the device sits 70.84 mm into the part under its footprint; move it up 70.89 mm.",
+   "evidence": "check:collision",
+   "expected": "the device rests on the part, within 0.5 mm and not in it",
+   "confidence": 0.9,
+   "change": {
+    "action": "set_pose",
+    "device_pose": {
+     "at": [
+      0.0,
+      0.0,
+      "$base_h + $wall_t + 70.89"
+     ],
+     "rotate_deg": [
+      0.0,
+      90.0,
+      0.0
+     ]
+    }
+   },
+   "verdict": "proven_fix",
+   "before_after": "collision 16,202 mm3 -> passes (92.8 g); checks passed 2/10 -> 10/10",
+   "after": {
+    "checks_passed": 10,
+    "checks_total": 10,
+    "first_failure": "passed",
+    "violation": null,
+    "unit": "",
+    "reason": "",
+    "pieces": null,
+    "grams": 92.82395928382168,
+    "samples_passed": 11,
+    "samples": 65,
+    "params": {
+     "base_h": 2.1179153447461747,
+     "wall_t": 4.159620032440975,
+     "lip_h": 18.999524206112092
+    }
+   },
+   "error": null,
+   "notes": [],
+   "template": {
+    "strategy": "simple base cradle with vertical walls to hold the PC on its side",
+    "params": [
+     {
+      "name": "base_h",
+      "min": 2.0,
+      "max": 10.0,
+      "default": 2.1179153447461747,
+      "unit": "mm"
+     },
+     {
+      "name": "wall_t",
+      "min": 1.6,
+      "max": 5.0,
+      "default": 4.159620032440975,
+      "unit": "mm"
+     },
+     {
+      "name": "lip_h",
+      "min": 5.0,
+      "max": 20.0,
+      "default": 18.999524206112092,
+      "unit": "mm"
+     }
+    ],
+    "device_pose": {
+     "at": [
+      0.0,
+      0.0,
+      "$base_h + $wall_t + 70.89"
+     ],
+     "rotate_deg": [
+      0.0,
+      90.0,
+      0.0
+     ]
+    },
+    "ops": [
+     {
+      "op": "box",
+      "id": "base",
+      "size": [
+       "@dev.y + 2*@clear",
+       "@dev.x + 2*@clear",
+       "$base_h"
+      ],
+      "at": [
+       0.0,
+       0.0,
+       "$base_h / 2"
+      ],
+      "centered": true
+     },
+     {
+      "op": "box",
+      "id": "back_wall",
+      "size": [
+       "@dev.x + 2*@clear",
+       "$wall_t",
+       "$base_h + $lip_h"
+      ],
+      "at": [
+       0.0,
+       "@dev.y / 2 + @clear + $wall_t / 2",
+       "$base_h + $lip_h / 2"
+      ],
+      "centered": true
+     },
+     {
+      "op": "box",
+      "id": "side_wall_l",
+      "size": [
+       "$wall_t",
+       "@dev.y / 2 + @clear + $wall_t / 2",
+       "$base_h + $lip_h"
+      ],
+      "at": [
+       "-@dev.x / 2 - @clear - $wall_t / 2",
+       "-@dev.y / 4 - @clear / 2 - $wall_t / 4",
+       "$base_h + $lip_h / 2"
+      ],
+      "centered": true
+     },
+     {
+      "op": "box",
+      "id": "side_wall_r",
+      "size": [
+       "$wall_t",
+       "@dev.y / 2 + @clear + $wall_t / 2",
+       "$base_h + $lip_h"
+      ],
+      "at": [
+       "@dev.x / 2 + @clear + $wall_t / 2",
+       "-@dev.y / 4 - @clear / 2 - $wall_t / 4",
+       "$base_h + $lip_h / 2"
+      ],
+      "centered": true
+     },
+     {
+      "op": "union",
+      "id": "stand",
+      "a": "base",
+      "b": "back_wall"
+     },
+     {
+      "op": "union",
+      "id": "stand_final",
+      "a": "stand",
+      "b": "side_wall_l"
+     },
+     {
+      "op": "union",
+      "id": "final",
+      "a": "stand_final",
+      "b": "side_wall_r"
+     }
+    ],
+    "output": "final"
+   },
+   "skipped": false,
+   "source": "seat"
+  },
+  {
+   "kind": "fix",
+   "issue": "In the sweep's own samples, base_h tracks the collision miss (rank correlation +1.00), so search below its range.",
+   "evidence": "check:collision",
+   "expected": "a smaller collision miss",
+   "confidence": 1.0,
+   "change": {
+    "action": "set_range",
+    "name": "base_h",
+    "min": 0.0,
+    "max": 2.0
+   },
+   "verdict": "improves",
+   "before_after": "collision 16,202 -> 226 mm3; checks passed 2/10 -> 2/10",
+   "after": {
+    "checks_passed": 2,
+    "checks_total": 10,
+    "first_failure": "collision",
+    "violation": 225.51309682704783,
+    "unit": "mm3",
+    "reason": "collision 226 mm3 on -Z side (limit 1 mm3)",
+    "pieces": null,
+    "grams": null,
+    "samples_passed": 0,
+    "samples": 65,
+    "params": {
+     "base_h": 0.02947883618654369,
+     "wall_t": 4.159620032440975,
+     "lip_h": 18.999524206112092
+    }
+   },
+   "error": null,
+   "notes": [
+    "set_range: base_h default 2.11792 moved into the new range, now 2"
+   ],
+   "template": {
+    "strategy": "simple base cradle with vertical walls to hold the PC on its side",
+    "params": [
+     {
+      "name": "base_h",
+      "min": 0.0,
+      "max": 2.0,
+      "default": 0.02947883618654369,
+      "unit": "mm"
+     },
+     {
+      "name": "wall_t",
+      "min": 1.6,
+      "max": 5.0,
+      "default": 4.159620032440975,
+      "unit": "mm"
+     },
+     {
+      "name": "lip_h",
+      "min": 5.0,
+      "max": 20.0,
+      "default": 18.999524206112092,
+      "unit": "mm"
+     }
+    ],
+    "device_pose": {
+     "at": [
+      0.0,
+      0.0,
+      "$base_h + $wall_t"
+     ],
+     "rotate_deg": [
+      0.0,
+      90.0,
+      0.0
+     ]
+    },
+    "ops": [
+     {
+      "op": "box",
+      "id": "base",
+      "size": [
+       "@dev.y + 2*@clear",
+       "@dev.x + 2*@clear",
+       "$base_h"
+      ],
+      "at": [
+       0.0,
+       0.0,
+       "$base_h / 2"
+      ],
+      "centered": true
+     },
+     {
+      "op": "box",
+      "id": "back_wall",
+      "size": [
+       "@dev.x + 2*@clear",
+       "$wall_t",
+       "$base_h + $lip_h"
+      ],
+      "at": [
+       0.0,
+       "@dev.y / 2 + @clear + $wall_t / 2",
+       "$base_h + $lip_h / 2"
+      ],
+      "centered": true
+     },
+     {
+      "op": "box",
+      "id": "side_wall_l",
+      "size": [
+       "$wall_t",
+       "@dev.y / 2 + @clear + $wall_t / 2",
+       "$base_h + $lip_h"
+      ],
+      "at": [
+       "-@dev.x / 2 - @clear - $wall_t / 2",
+       "-@dev.y / 4 - @clear / 2 - $wall_t / 4",
+       "$base_h + $lip_h / 2"
+      ],
+      "centered": true
+     },
+     {
+      "op": "box",
+      "id": "side_wall_r",
+      "size": [
+       "$wall_t",
+       "@dev.y / 2 + @clear + $wall_t / 2",
+       "$base_h + $lip_h"
+      ],
+      "at": [
+       "@dev.x / 2 + @clear + $wall_t / 2",
+       "-@dev.y / 4 - @clear / 2 - $wall_t / 4",
+       "$base_h + $lip_h / 2"
+      ],
+      "centered": true
+     },
+     {
+      "op": "union",
+      "id": "stand",
+      "a": "base",
+      "b": "back_wall"
+     },
+     {
+      "op": "union",
+      "id": "stand_final",
+      "a": "stand",
+      "b": "side_wall_l"
+     },
+     {
+      "op": "union",
+      "id": "final",
+      "a": "stand_final",
+      "b": "side_wall_r"
+     }
+    ],
+    "output": "final"
+   },
+   "skipped": false,
+   "source": "sweep"
+  },
+  {
+   "kind": "fix",
+   "issue": "The base box intersects the device by 16,202 mm3 because its Z-position is too low.",
+   "evidence": "check:collision",
+   "expected": "The base shifts up by 25.5 mm, clearing the device's bottom face and eliminating the collision.",
+   "confidence": 0.95,
+   "change": {
+    "action": "replace_op",
+    "id": "base",
+    "op": {
+     "op": "box",
+     "id": "base",
+     "size": [
+      "@dev.y + 2*@clear",
+      "@dev.x + 2*@clear",
+      "$base_h"
+     ],
+     "at": [
+      "0.0",
+      "0.0",
+      "$base_h / 2 + 25.5"
+     ],
+     "centered": true
+    }
+   },
+   "verdict": "no_gain",
+   "before_after": "collision 16,202 -> 40,772 mm3; checks passed 2/10 -> 2/10",
+   "after": {
+    "checks_passed": 2,
+    "checks_total": 10,
+    "first_failure": "collision",
+    "violation": 40772.34992038867,
+    "unit": "mm3",
+    "reason": "collision 40772 mm3 on +Z side (limit 1 mm3)",
+    "pieces": null,
+    "grams": null,
+    "samples_passed": 0,
+    "samples": 65,
+    "params": {
+     "base_h": 5.329718943841657,
+     "wall_t": 2.946610656777403,
+     "lip_h": 17.739547122912462
+    }
+   },
+   "error": null,
+   "notes": [],
+   "template": null,
+   "skipped": false,
+   "source": "qwen"
+  },
+  {
+   "kind": "fix",
+   "issue": "The base is positioned at Z=$base_h/2, placing it inside the device body.",
+   "evidence": "check:collision",
+   "expected": "Moving the base's center up by 25.5 mm aligns it with the device's bottom face, resolving the overlap.",
+   "confidence": 0.95,
+   "change": {
+    "action": "replace_op",
+    "id": "base",
+    "op": {
+     "op": "box",
+     "id": "base",
+     "size": [
+      "@dev.y + 2*@clear",
+      "@dev.x + 2*@clear",
+      "$base_h"
+     ],
+     "at": [
+      "0.0",
+      "0.0",
+      "$base_h / 2 + 25.5"
+     ],
+     "centered": true
+    }
+   },
+   "verdict": "no_gain",
+   "before_after": "collision 16,202 -> 40,772 mm3; checks passed 2/10 -> 2/10",
+   "after": {
+    "checks_passed": 2,
+    "checks_total": 10,
+    "first_failure": "collision",
+    "violation": 40772.34992038867,
+    "unit": "mm3",
+    "reason": "collision 40772 mm3 on +Z side (limit 1 mm3)",
+    "pieces": null,
+    "grams": null,
+    "samples_passed": 0,
+    "samples": 65,
+    "params": {
+     "base_h": 5.329718943841657,
+     "wall_t": 2.946610656777403,
+     "lip_h": 17.739547122912462
+    }
+   },
+   "error": null,
+   "notes": [],
+   "template": null,
+   "skipped": false,
+   "source": "qwen"
+  },
+  {
+   "kind": "fix",
+   "issue": "The base overlaps the device because its Z-coordinate is not adjusted for the device's thickness.",
+   "evidence": "check:collision",
+   "expected": "The base is raised to sit on the device's bottom face, fixing the collision.",
+   "confidence": 0.95,
+   "change": {
+    "action": "replace_op",
+    "id": "base",
+    "op": {
+     "op": "box",
+     "id": "base",
+     "size": [
+      "@dev.y + 2*@clear",
+      "@dev.x + 2*@clear",
+      "$base_h"
+     ],
+     "at": [
+      "0.0",
+      "0.0",
+      "$base_h / 2 + 25.5"
+     ],
+     "centered": true
+    }
+   },
+   "verdict": "no_gain",
+   "before_after": "collision 16,202 -> 40,772 mm3; checks passed 2/10 -> 2/10",
+   "after": {
+    "checks_passed": 2,
+    "checks_total": 10,
+    "first_failure": "collision",
+    "violation": 40772.34992038867,
+    "unit": "mm3",
+    "reason": "collision 40772 mm3 on +Z side (limit 1 mm3)",
+    "pieces": null,
+    "grams": null,
+    "samples_passed": 0,
+    "samples": 65,
+    "params": {
+     "base_h": 5.329718943841657,
+     "wall_t": 2.946610656777403,
+     "lip_h": 17.739547122912462
+    }
+   },
+   "error": null,
+   "notes": [],
+   "template": null,
+   "skipped": false,
+   "source": "qwen"
+  }
+ ],
+ "best_template": {
+  "strategy": "simple base cradle with vertical walls to hold the PC on its side",
+  "params": [
+   {
+    "name": "base_h",
+    "min": 2.0,
+    "max": 10.0,
+    "default": 2.1179153447461747,
+    "unit": "mm"
+   },
+   {
+    "name": "wall_t",
+    "min": 1.6,
+    "max": 5.0,
+    "default": 4.159620032440975,
+    "unit": "mm"
+   },
+   {
+    "name": "lip_h",
+    "min": 5.0,
+    "max": 20.0,
+    "default": 18.999524206112092,
+    "unit": "mm"
+   }
+  ],
+  "device_pose": {
+   "at": [
+    0.0,
+    0.0,
+    "$base_h + $wall_t + 70.89"
+   ],
+   "rotate_deg": [
+    0.0,
+    90.0,
+    0.0
+   ]
+  },
+  "ops": [
+   {
+    "op": "box",
+    "id": "base",
+    "size": [
+     "@dev.y + 2*@clear",
+     "@dev.x + 2*@clear",
+     "$base_h"
+    ],
+    "at": [
+     0.0,
+     0.0,
+     "$base_h / 2"
+    ],
+    "centered": true
+   },
+   {
+    "op": "box",
+    "id": "back_wall",
+    "size": [
+     "@dev.x + 2*@clear",
+     "$wall_t",
+     "$base_h + $lip_h"
+    ],
+    "at": [
+     0.0,
+     "@dev.y / 2 + @clear + $wall_t / 2",
+     "$base_h + $lip_h / 2"
+    ],
+    "centered": true
+   },
+   {
+    "op": "box",
+    "id": "side_wall_l",
+    "size": [
+     "$wall_t",
+     "@dev.y / 2 + @clear + $wall_t / 2",
+     "$base_h + $lip_h"
+    ],
+    "at": [
+     "-@dev.x / 2 - @clear - $wall_t / 2",
+     "-@dev.y / 4 - @clear / 2 - $wall_t / 4",
+     "$base_h + $lip_h / 2"
+    ],
+    "centered": true
+   },
+   {
+    "op": "box",
+    "id": "side_wall_r",
+    "size": [
+     "$wall_t",
+     "@dev.y / 2 + @clear + $wall_t / 2",
+     "$base_h + $lip_h"
+    ],
+    "at": [
+     "@dev.x / 2 + @clear + $wall_t / 2",
+     "-@dev.y / 4 - @clear / 2 - $wall_t / 4",
+     "$base_h + $lip_h / 2"
+    ],
+    "centered": true
+   },
+   {
+    "op": "union",
+    "id": "stand",
+    "a": "base",
+    "b": "back_wall"
+   },
+   {
+    "op": "union",
+    "id": "stand_final",
+    "a": "stand",
+    "b": "side_wall_l"
+   },
+   {
+    "op": "union",
+    "id": "final",
+    "a": "stand_final",
+    "b": "side_wall_r"
+   }
+  ],
+  "output": "final"
+ },
+ "seconds": 13.8,
+ "qwen_calls": 1,
+ "error": null,
+ "rounds": [
+  {
+   "round": 1,
+   "baseline": {
+    "checks_passed": 2,
+    "checks_total": 10,
+    "first_failure": "collision",
+    "violation": 16202.052387308264,
+    "unit": "mm3",
+    "reason": "collision 16202 mm3 on -Z side (limit 1 mm3)",
+    "pieces": null,
+    "grams": null,
+    "samples_passed": 0,
+    "samples": 65,
+    "params": {
+     "base_h": 2.1179153447461747,
+     "wall_t": 4.159620032440975,
+     "lip_h": 18.999524206112092
+    }
+   },
+   "summary": "The base intersects the device because its Z-position ($base_h / 2) is below the device's bottom face (Z=0) and its height ($base_h) is insufficient to clear it. The device is 51 mm thick in Z; the cr",
+   "fixes": [
+    {
+     "kind": "fix",
+     "issue": "Measured along Z: the device sits 70.84 mm into the part under its footprint; move it up 70.89 mm.",
+     "evidence": "check:collision",
+     "expected": "the device rests on the part, within 0.5 mm and not in it",
+     "confidence": 0.9,
+     "change": {
+      "action": "set_pose",
+      "device_pose": {
+       "at": [
+        0.0,
+        0.0,
+        "$base_h + $wall_t + 70.89"
+       ],
+       "rotate_deg": [
+        0.0,
+        90.0,
+        0.0
+       ]
+      }
+     },
+     "verdict": "proven_fix",
+     "before_after": "collision 16,202 mm3 -> passes (92.8 g); checks passed 2/10 -> 10/10",
+     "after": {
+      "checks_passed": 10,
+      "checks_total": 10,
+      "first_failure": "passed",
+      "violation": null,
+      "unit": "",
+      "reason": "",
+      "pieces": null,
+      "grams": 92.82395928382168,
+      "samples_passed": 11,
+      "samples": 65,
+      "params": {
+       "base_h": 2.1179153447461747,
+       "wall_t": 4.159620032440975,
+       "lip_h": 18.999524206112092
+      }
+     },
+     "error": null,
+     "notes": [],
+     "template": {
+      "strategy": "simple base cradle with vertical walls to hold the PC on its side",
+      "params": [
+       {
+        "name": "base_h",
+        "min": 2.0,
+        "max": 10.0,
+        "default": 2.1179153447461747,
+        "unit": "mm"
+       },
+       {
+        "name": "wall_t",
+        "min": 1.6,
+        "max": 5.0,
+        "default": 4.159620032440975,
+        "unit": "mm"
+       },
+       {
+        "name": "lip_h",
+        "min": 5.0,
+        "max": 20.0,
+        "default": 18.999524206112092,
+        "unit": "mm"
+       }
+      ],
+      "device_pose": {
+       "at": [
+        0.0,
+        0.0,
+        "$base_h + $wall_t + 70.89"
+       ],
+       "rotate_deg": [
+        0.0,
+        90.0,
+        0.0
+       ]
+      },
+      "ops": [
+       {
+        "op": "box",
+        "id": "base",
+        "size": [
+         "@dev.y + 2*@clear",
+         "@dev.x + 2*@clear",
+         "$base_h"
+        ],
+        "at": [
+         0.0,
+         0.0,
+         "$base_h / 2"
+        ],
+        "centered": true
+       },
+       {
+        "op": "box",
+        "id": "back_wall",
+        "size": [
+         "@dev.x + 2*@clear",
+         "$wall_t",
+         "$base_h + $lip_h"
+        ],
+        "at": [
+         0.0,
+         "@dev.y / 2 + @clear + $wall_t / 2",
+         "$base_h + $lip_h / 2"
+        ],
+        "centered": true
+       },
+       {
+        "op": "box",
+        "id": "side_wall_l",
+        "size": [
+         "$wall_t",
+         "@dev.y / 2 + @clear + $wall_t / 2",
+         "$base_h + $lip_h"
+        ],
+        "at": [
+         "-@dev.x / 2 - @clear - $wall_t / 2",
+         "-@dev.y / 4 - @clear / 2 - $wall_t / 4",
+         "$base_h + $lip_h / 2"
+        ],
+        "centered": true
+       },
+       {
+        "op": "box",
+        "id": "side_wall_r",
+        "size": [
+         "$wall_t",
+         "@dev.y / 2 + @clear + $wall_t / 2",
+         "$base_h + $lip_h"
+        ],
+        "at": [
+         "@dev.x / 2 + @clear + $wall_t / 2",
+         "-@dev.y / 4 - @clear / 2 - $wall_t / 4",
+         "$base_h + $lip_h / 2"
+        ],
+        "centered": true
+       },
+       {
+        "op": "union",
+        "id": "stand",
+        "a": "base",
+        "b": "back_wall"
+       },
+       {
+        "op": "union",
+        "id": "stand_final",
+        "a": "stand",
+        "b": "side_wall_l"
+       },
+       {
+        "op": "union",
+        "id": "final",
+        "a": "stand_final",
+        "b": "side_wall_r"
+       }
+      ],
+      "output": "final"
+     },
+     "skipped": false,
+     "source": "seat"
+    },
+    {
+     "kind": "fix",
+     "issue": "In the sweep's own samples, base_h tracks the collision miss (rank correlation +1.00), so search below its range.",
+     "evidence": "check:collision",
+     "expected": "a smaller collision miss",
+     "confidence": 1.0,
+     "change": {
+      "action": "set_range",
+      "name": "base_h",
+      "min": 0.0,
+      "max": 2.0
+     },
+     "verdict": "improves",
+     "before_after": "collision 16,202 -> 226 mm3; checks passed 2/10 -> 2/10",
+     "after": {
+      "checks_passed": 2,
+      "checks_total": 10,
+      "first_failure": "collision",
+      "violation": 225.51309682704783,
+      "unit": "mm3",
+      "reason": "collision 226 mm3 on -Z side (limit 1 mm3)",
+      "pieces": null,
+      "grams": null,
+      "samples_passed": 0,
+      "samples": 65,
+      "params": {
+       "base_h": 0.02947883618654369,
+       "wall_t": 4.159620032440975,
+       "lip_h": 18.999524206112092
+      }
+     },
+     "error": null,
+     "notes": [
+      "set_range: base_h default 2.11792 moved into the new range, now 2"
+     ],
+     "template": {
+      "strategy": "simple base cradle with vertical walls to hold the PC on its side",
+      "params": [
+       {
+        "name": "base_h",
+        "min": 0.0,
+        "max": 2.0,
+        "default": 0.02947883618654369,
+        "unit": "mm"
+       },
+       {
+        "name": "wall_t",
+        "min": 1.6,
+        "max": 5.0,
+        "default": 4.159620032440975,
+        "unit": "mm"
+       },
+       {
+        "name": "lip_h",
+        "min": 5.0,
+        "max": 20.0,
+        "default": 18.999524206112092,
+        "unit": "mm"
+       }
+      ],
+      "device_pose": {
+       "at": [
+        0.0,
+        0.0,
+        "$base_h + $wall_t"
+       ],
+       "rotate_deg": [
+        0.0,
+        90.0,
+        0.0
+       ]
+      },
+      "ops": [
+       {
+        "op": "box",
+        "id": "base",
+        "size": [
+         "@dev.y + 2*@clear",
+         "@dev.x + 2*@clear",
+         "$base_h"
+        ],
+        "at": [
+         0.0,
+         0.0,
+         "$base_h / 2"
+        ],
+        "centered": true
+       },
+       {
+        "op": "box",
+        "id": "back_wall",
+        "size": [
+         "@dev.x + 2*@clear",
+         "$wall_t",
+         "$base_h + $lip_h"
+        ],
+        "at": [
+         0.0,
+         "@dev.y / 2 + @clear + $wall_t / 2",
+         "$base_h + $lip_h / 2"
+        ],
+        "centered": true
+       },
+       {
+        "op": "box",
+        "id": "side_wall_l",
+        "size": [
+         "$wall_t",
+         "@dev.y / 2 + @clear + $wall_t / 2",
+         "$base_h + $lip_h"
+        ],
+        "at": [
+         "-@dev.x / 2 - @clear - $wall_t / 2",
+         "-@dev.y / 4 - @clear / 2 - $wall_t / 4",
+         "$base_h + $lip_h / 2"
+        ],
+        "centered": true
+       },
+       {
+        "op": "box",
+        "id": "side_wall_r",
+        "size": [
+         "$wall_t",
+         "@dev.y / 2 + @clear + $wall_t / 2",
+         "$base_h + $lip_h"
+        ],
+        "at": [
+         "@dev.x / 2 + @clear + $wall_t / 2",
+         "-@dev.y / 4 - @clear / 2 - $wall_t / 4",
+         "$base_h + $lip_h / 2"
+        ],
+        "centered": true
+       },
+       {
+        "op": "union",
+        "id": "stand",
+        "a": "base",
+        "b": "back_wall"
+       },
+       {
+        "op": "union",
+        "id": "stand_final",
+        "a": "stand",
+        "b": "side_wall_l"
+       },
+       {
+        "op": "union",
+        "id": "final",
+        "a": "stand_final",
+        "b": "side_wall_r"
+       }
+      ],
+      "output": "final"
+     },
+     "skipped": false,
+     "source": "sweep"
+    },
+    {
+     "kind": "fix",
+     "issue": "The base box intersects the device by 16,202 mm3 because its Z-position is too low.",
+     "evidence": "check:collision",
+     "expected": "The base shifts up by 25.5 mm, clearing the device's bottom face and eliminating the collision.",
+     "confidence": 0.95,
+     "change": {
+      "action": "replace_op",
+      "id": "base",
+      "op": {
+       "op": "box",
+       "id": "base",
+       "size": [
+        "@dev.y + 2*@clear",
+        "@dev.x + 2*@clear",
+        "$base_h"
+       ],
+       "at": [
+        "0.0",
+        "0.0",
+        "$base_h / 2 + 25.5"
+       ],
+       "centered": true
+      }
+     },
+     "verdict": "no_gain",
+     "before_after": "collision 16,202 -> 40,772 mm3; checks passed 2/10 -> 2/10",
+     "after": {
+      "checks_passed": 2,
+      "checks_total": 10,
+      "first_failure": "collision",
+      "violation": 40772.34992038867,
+      "unit": "mm3",
+      "reason": "collision 40772 mm3 on +Z side (limit 1 mm3)",
+      "pieces": null,
+      "grams": null,
+      "samples_passed": 0,
+      "samples": 65,
+      "params": {
+       "base_h": 5.329718943841657,
+       "wall_t": 2.946610656777403,
+       "lip_h": 17.739547122912462
+      }
+     },
+     "error": null,
+     "notes": [],
+     "template": null,
+     "skipped": false,
+     "source": "qwen"
+    },
+    {
+     "kind": "fix",
+     "issue": "The base is positioned at Z=$base_h/2, placing it inside the device body.",
+     "evidence": "check:collision",
+     "expected": "Moving the base's center up by 25.5 mm aligns it with the device's bottom face, resolving the overlap.",
+     "confidence": 0.95,
+     "change": {
+      "action": "replace_op",
+      "id": "base",
+      "op": {
+       "op": "box",
+       "id": "base",
+       "size": [
+        "@dev.y + 2*@clear",
+        "@dev.x + 2*@clear",
+        "$base_h"
+       ],
+       "at": [
+        "0.0",
+        "0.0",
+        "$base_h / 2 + 25.5"
+       ],
+       "centered": true
+      }
+     },
+     "verdict": "no_gain",
+     "before_after": "collision 16,202 -> 40,772 mm3; checks passed 2/10 -> 2/10",
+     "after": {
+      "checks_passed": 2,
+      "checks_total": 10,
+      "first_failure": "collision",
+      "violation": 40772.34992038867,
+      "unit": "mm3",
+      "reason": "collision 40772 mm3 on +Z side (limit 1 mm3)",
+      "pieces": null,
+      "grams": null,
+      "samples_passed": 0,
+      "samples": 65,
+      "params": {
+       "base_h": 5.329718943841657,
+       "wall_t": 2.946610656777403,
+       "lip_h": 17.739547122912462
+      }
+     },
+     "error": null,
+     "notes": [],
+     "template": null,
+     "skipped": false,
+     "source": "qwen"
+    },
+    {
+     "kind": "fix",
+     "issue": "The base overlaps the device because its Z-coordinate is not adjusted for the device's thickness.",
+     "evidence": "check:collision",
+     "expected": "The base is raised to sit on the device's bottom face, fixing the collision.",
+     "confidence": 0.95,
+     "change": {
+      "action": "replace_op",
+      "id": "base",
+      "op": {
+       "op": "box",
+       "id": "base",
+       "size": [
+        "@dev.y + 2*@clear",
+        "@dev.x + 2*@clear",
+        "$base_h"
+       ],
+       "at": [
+        "0.0",
+        "0.0",
+        "$base_h / 2 + 25.5"
+       ],
+       "centered": true
+      }
+     },
+     "verdict": "no_gain",
+     "before_after": "collision 16,202 -> 40,772 mm3; checks passed 2/10 -> 2/10",
+     "after": {
+      "checks_passed": 2,
+      "checks_total": 10,
+      "first_failure": "collision",
+      "violation": 40772.34992038867,
+      "unit": "mm3",
+      "reason": "collision 40772 mm3 on +Z side (limit 1 mm3)",
+      "pieces": null,
+      "grams": null,
+      "samples_passed": 0,
+      "samples": 65,
+      "params": {
+       "base_h": 5.329718943841657,
+       "wall_t": 2.946610656777403,
+       "lip_h": 17.739547122912462
+      }
+     },
+     "error": null,
+     "notes": [],
+     "template": null,
+     "skipped": false,
+     "source": "qwen"
+    }
+   ],
+   "applied": {
+    "kind": "fix",
+    "issue": "Measured along Z: the device sits 70.84 mm into the part under its footprint; move it up 70.89 mm.",
+    "evidence": "check:collision",
+    "expected": "the device rests on the part, within 0.5 mm and not in it",
+    "confidence": 0.9,
+    "change": {
+     "action": "set_pose",
+     "device_pose": {
+      "at": [
+       0.0,
+       0.0,
+       "$base_h + $wall_t + 70.89"
+      ],
+      "rotate_deg": [
+       0.0,
+       90.0,
+       0.0
+      ]
+     }
+    },
+    "verdict": "proven_fix",
+    "before_after": "collision 16,202 mm3 -> passes (92.8 g); checks passed 2/10 -> 10/10",
+    "after": {
+     "checks_passed": 10,
+     "checks_total": 10,
+     "first_failure": "passed",
+     "violation": null,
+     "unit": "",
+     "reason": "",
+     "pieces": null,
+     "grams": 92.82395928382168,
+     "samples_passed": 11,
+     "samples": 65,
+     "params": {
+      "base_h": 2.1179153447461747,
+      "wall_t": 4.159620032440975,
+      "lip_h": 18.999524206112092
+     }
+    },
+    "error": null,
+    "notes": [],
+    "template": {
+     "strategy": "simple base cradle with vertical walls to hold the PC on its side",
+     "params": [
+      {
+       "name": "base_h",
+       "min": 2.0,
+       "max": 10.0,
+       "default": 2.1179153447461747,
+       "unit": "mm"
+      },
+      {
+       "name": "wall_t",
+       "min": 1.6,
+       "max": 5.0,
+       "default": 4.159620032440975,
+       "unit": "mm"
+      },
+      {
+       "name": "lip_h",
+       "min": 5.0,
+       "max": 20.0,
+       "default": 18.999524206112092,
+       "unit": "mm"
+      }
+     ],
+     "device_pose": {
+      "at": [
+       0.0,
+       0.0,
+       "$base_h + $wall_t + 70.89"
+      ],
+      "rotate_deg": [
+       0.0,
+       90.0,
+       0.0
+      ]
+     },
+     "ops": [
+      {
+       "op": "box",
+       "id": "base",
+       "size": [
+        "@dev.y + 2*@clear",
+        "@dev.x + 2*@clear",
+        "$base_h"
+       ],
+       "at": [
+        0.0,
+        0.0,
+        "$base_h / 2"
+       ],
+       "centered": true
+      },
+      {
+       "op": "box",
+       "id": "back_wall",
+       "size": [
+        "@dev.x + 2*@clear",
+        "$wall_t",
+        "$base_h + $lip_h"
+       ],
+       "at": [
+        0.0,
+        "@dev.y / 2 + @clear + $wall_t / 2",
+        "$base_h + $lip_h / 2"
+       ],
+       "centered": true
+      },
+      {
+       "op": "box",
+       "id": "side_wall_l",
+       "size": [
+        "$wall_t",
+        "@dev.y / 2 + @clear + $wall_t / 2",
+        "$base_h + $lip_h"
+       ],
+       "at": [
+        "-@dev.x / 2 - @clear - $wall_t / 2",
+        "-@dev.y / 4 - @clear / 2 - $wall_t / 4",
+        "$base_h + $lip_h / 2"
+       ],
+       "centered": true
+      },
+      {
+       "op": "box",
+       "id": "side_wall_r",
+       "size": [
+        "$wall_t",
+        "@dev.y / 2 + @clear + $wall_t / 2",
+        "$base_h + $lip_h"
+       ],
+       "at": [
+        "@dev.x / 2 + @clear + $wall_t / 2",
+        "-@dev.y / 4 - @clear / 2 - $wall_t / 4",
+        "$base_h + $lip_h / 2"
+       ],
+       "centered": true
+      },
+      {
+       "op": "union",
+       "id": "stand",
+       "a": "base",
+       "b": "back_wall"
+      },
+      {
+       "op": "union",
+       "id": "stand_final",
+       "a": "stand",
+       "b": "side_wall_l"
+      },
+      {
+       "op": "union",
+       "id": "final",
+       "a": "stand_final",
+       "b": "side_wall_r"
+      }
+     ],
+     "output": "final"
+    },
+    "skipped": false,
+    "source": "seat"
+   },
+   "qwen_calls": 1,
+   "error": null,
+   "structural": false,
+   "allowed_actions": [
+    "set_range",
+    "add_param",
+    "replace_op",
+    "insert_ops",
+    "remove_op",
+    "set_pose"
+   ],
+   "rejected_replies": 0,
+   "collision_report": "collision 16,202 mm3 in all; op 'base' overlaps the device by 16,202 mm3 at x 4..6, y -75..75, z 0..51 mm, through the device's middle, across its full y and z",
+   "seat_note": "the device sits 70.84 mm into the part under its footprint; move it up 70.89 mm",
+   "bridge_note": null,
+   "pose_note": null
+  }
+ ],
+ "final": {
+  "checks_passed": 10,
+  "checks_total": 10,
+  "first_failure": "passed",
+  "violation": null,
+  "unit": "",
+  "reason": "",
+  "pieces": null,
+  "grams": 92.82395928382168,
+  "samples_passed": 11,
+  "samples": 65,
+  "params": {
+   "base_h": 2.1179153447461747,
+   "wall_t": 4.159620032440975,
+   "lip_h": 18.999524206112092
+  }
+ },
+ "chain": "collision 16,202 mm3 -> passes (92.8 g); checks passed 2/10 -> 10/10; round 1: proven_fix (seat)",
+ "stopped": "passes",
+ "wasted_fixes": 0,
+ "twin_id": "gx10",
+ "sheet": {
+  "part_type": "stand",
+  "device_id": "gx10",
+  "orientation": {
+   "tilt_deg": 0.0,
+   "face_up": "+Y"
+  },
+  "clearance_mm": 0.3,
+  "min_wall_mm": 1.6,
+  "bed_mm": [
+   220.0,
+   220.0,
+   250.0
+  ],
+  "open_ports": [],
+  "must_be_stable": true,
+  "max_overhang_frac": 0.1,
+  "objective": "min_material",
+  "notes": "The device stands on a thin side, 150 mm tall on a 150 x 51 mm footprint. Its own height axis is then level, so tilt_deg is 0."
+ },
+ "stl_url": "/reviews/review_c20c1c11/stl",
+ "png_url": "/reviews/review_c20c1c11/png"
+}
