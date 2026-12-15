@@ -1,0 +1,12 @@
+{
+  "id": "zenscreen",
+  "name": "ASUS ZenScreen 15.6in PLACEHOLDER (round numbers, not measured)",
+  "mass_g": null,
+  "body": [
+    {"shape": "box", "size": [360, 10, 225], "at": [0, 0, 112.5]}
+  ],
+  "ports": [
+    {"id": "usb_c", "face": "-X", "center_uv": [0, 40], "size_wh": [7, 13], "keepout_depth_mm": 25}
+  ],
+  "support_face": "-Z"
+}
