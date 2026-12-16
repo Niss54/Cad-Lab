@@ -1,0 +1,12 @@
+{
+  "strategy": "half ramp",
+  "params": [{"name": "t", "min": 4, "max": 6, "default": 5, "unit": "mm"}],
+  "device_pose": {"at": [0, 0, 0.05], "rotate_deg": [0, 0, 0]},
+  "ops": [
+    {"op": "box", "id": "flat", "size": [200, 100, "$t"], "at": [0, -50, "0 - $t / 2"], "centered": true},
+    {"op": "box", "id": "slab", "size": [200, 100, "$t"], "at": [0, 50, "0 - $t / 2"], "centered": true},
+    {"op": "rotate", "id": "ramp", "target": "slab", "axis": "X", "deg": -20},
+    {"op": "union", "id": "part", "a": "flat", "b": "ramp"}
+  ],
+  "output": "part"
+}

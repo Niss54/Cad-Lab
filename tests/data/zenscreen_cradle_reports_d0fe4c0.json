@@ -1,0 +1,1457 @@
+{
+ "made_by": "checks at d0fe4c0 (before the support-face fix): sweep k=32 seed 0 of grammar/examples/zenscreen_cradle_handwritten.json, task 01_zenscreen_stand",
+ "samples": [
+  {
+   "params": {
+    "len": 120.0,
+    "base_d": 90.0,
+    "base_h": 5.0,
+    "wall": 3.0,
+    "slot_depth": 15.0,
+    "tilt": 15.0,
+    "edge_r": 2.0
+   },
+   "report": {
+    "params": {
+     "len": 120.0,
+     "base_d": 90.0,
+     "base_h": 5.0,
+     "wall": 3.0,
+     "slot_depth": 15.0,
+     "tilt": 15.0,
+     "edge_r": 2.0
+    },
+    "valid_solid": true,
+    "bbox_mm": [
+     120.0,
+     90.0,
+     24.637085468686948
+    ],
+    "bed_ok": true,
+    "collision_mm3": 0.0,
+    "min_clearance_mm": null,
+    "ports_blocked": null,
+    "supported": true,
+    "retained": null,
+    "tilt_deg": 74.99999999999997,
+    "stable": null,
+    "overhang_frac": null,
+    "volume_mm3": 69754.18802162391,
+    "grams_est": null,
+    "passed": false,
+    "reasons": [
+     "tilt 75.0 deg, wanted 70 +/- 3"
+    ],
+    "score": null
+   }
+  },
+  {
+   "params": {
+    "len": 182.7496482061374,
+    "base_d": 80.04780175891578,
+    "base_h": 6.453091146942237,
+    "wall": 3.7342996143209133,
+    "slot_depth": 25.584203750770957,
+    "tilt": 19.024970236259936,
+    "edge_r": 1.5875509266529029
+   },
+   "report": {
+    "params": {
+     "len": 182.7496482061374,
+     "base_d": 80.04780175891578,
+     "base_h": 6.453091146942237,
+     "wall": 3.7342996143209133,
+     "slot_depth": 25.584203750770957,
+     "tilt": 19.024970236259936,
+     "edge_r": 1.5875509266529029
+    },
+    "valid_solid": true,
+    "bbox_mm": [
+     182.7496482061374,
+     80.04780175891578,
+     37.31910102087954
+    ],
+    "bed_ok": true,
+    "collision_mm3": 0.0,
+    "min_clearance_mm": null,
+    "ports_blocked": [],
+    "supported": true,
+    "retained": true,
+    "tilt_deg": 70.97502976374007,
+    "stable": true,
+    "overhang_frac": 0.031468895447291374,
+    "volume_mm3": 139408.96486917225,
+    "grams_est": 172.8671164377736,
+    "passed": true,
+    "reasons": [
+     "device mass unknown, stability uses the part only"
+    ],
+    "score": -172.8671164377736
+   }
+  },
+  {
+   "params": {
+    "len": 135.16723796572734,
+    "base_d": 77.36929047334507,
+    "base_h": 5.058961680881129,
+    "wall": 5.393165532888743,
+    "slot_depth": 20.313142809241604,
+    "tilt": 0.06963655612911525,
+    "edge_r": 3.1336087387893468
+   },
+   "report": {
+    "params": {
+     "len": 135.16723796572734,
+     "base_d": 77.36929047334507,
+     "base_h": 5.058961680881129,
+     "wall": 5.393165532888743,
+     "slot_depth": 20.313142809241604,
+     "tilt": 0.06963655612911525,
+     "edge_r": 3.1336087387893468
+    },
+    "valid_solid": true,
+    "bbox_mm": [
+     135.16723796572734,
+     77.36929047334507,
+     30.778251353218902
+    ],
+    "bed_ok": true,
+    "collision_mm3": 0.0,
+    "min_clearance_mm": null,
+    "ports_blocked": null,
+    "supported": true,
+    "retained": null,
+    "tilt_deg": 89.93036344387163,
+    "stable": null,
+    "overhang_frac": null,
+    "volume_mm3": 98059.45962829438,
+    "grams_est": null,
+    "passed": false,
+    "reasons": [
+     "tilt 89.9 deg, wanted 70 +/- 3"
+    ],
+    "score": null
+   }
+  },
+  {
+   "params": {
+    "len": 199.48968311148465,
+    "base_d": 68.25664186446934,
+    "base_h": 9.843270160087537,
+    "wall": 2.8741231768454907,
+    "slot_depth": 10.445054457025066,
+    "tilt": 22.29182192753334,
+    "edge_r": 3.8687316301175754
+   },
+   "report": {
+    "params": {
+     "len": 199.48968311148465,
+     "base_d": 68.25664186446934,
+     "base_h": 9.843270160087537,
+     "wall": 2.8741231768454907,
+     "slot_depth": 10.445054457025066,
+     "tilt": 22.29182192753334,
+     "edge_r": 3.8687316301175754
+    },
+    "valid_solid": true,
+    "bbox_mm": [
+     199.48968311148465,
+     68.25664186446934,
+     25.48246673885805
+    ],
+    "bed_ok": true,
+    "collision_mm3": 0.0,
+    "min_clearance_mm": null,
+    "ports_blocked": null,
+    "supported": true,
+    "retained": false,
+    "tilt_deg": 67.70817807246665,
+    "stable": null,
+    "overhang_frac": null,
+    "volume_mm3": 152888.50116884778,
+    "grams_est": null,
+    "passed": false,
+    "reasons": [
+     "back (+Y) face: 2084 mm2 contact, top of contact 10 mm up; need 300 mm2 and 20 mm"
+    ],
+    "score": null
+   }
+  },
+  {
+   "params": {
+    "len": 105.30449681151947,
+    "base_d": 73.97693309039353,
+    "base_h": 10.74264744839103,
+    "wall": 2.722252850916582,
+    "slot_depth": 19.087929376842865,
+    "tilt": 0.9663231650846313,
+    "edge_r": 0.7885040758614494
+   },
+   "report": {
+    "params": {
+     "len": 105.30449681151947,
+     "base_d": 73.97693309039353,
+     "base_h": 10.74264744839103,
+     "wall": 2.722252850916582,
+     "slot_depth": 19.087929376842865,
+     "tilt": 0.9663231650846313,
+     "edge_r": 0.7885040758614494
+    },
+    "valid_solid": true,
+    "bbox_mm": [
+     105.30449681151947,
+     73.97693309039353,
+     32.68540805862136
+    ],
+    "bed_ok": true,
+    "collision_mm3": 0.0,
+    "min_clearance_mm": null,
+    "ports_blocked": null,
+    "supported": true,
+    "retained": null,
+    "tilt_deg": 89.0336768349154,
+    "stable": null,
+    "overhang_frac": null,
+    "volume_mm3": 99166.88259274197,
+    "grams_est": null,
+    "passed": false,
+    "reasons": [
+     "tilt 89.0 deg, wanted 70 +/- 3"
+    ],
+    "score": null
+   }
+  },
+  {
+   "params": {
+    "len": 83.39734820519786,
+    "base_d": 101.62456547494958,
+    "base_h": 7.276876680641596,
+    "wall": 2.200980567265243,
+    "slot_depth": 26.96660389876687,
+    "tilt": 9.046053391173546,
+    "edge_r": 0.997280473201795
+   },
+   "report": {
+    "params": {
+     "len": 83.39734820519786,
+     "base_d": 101.62456547494958,
+     "base_h": 7.276876680641596,
+     "wall": 2.200980567265243,
+     "slot_depth": 26.96660389876687,
+     "tilt": 9.046053391173546,
+     "edge_r": 0.997280473201795
+    },
+    "valid_solid": true,
+    "bbox_mm": [
+     83.39734820519789,
+     101.62456547494958,
+     37.28842457233927
+    ],
+    "bed_ok": true,
+    "collision_mm3": 0.0,
+    "min_clearance_mm": null,
+    "ports_blocked": null,
+    "supported": true,
+    "retained": null,
+    "tilt_deg": 80.95394660882646,
+    "stable": null,
+    "overhang_frac": null,
+    "volume_mm3": 73963.98291172303,
+    "grams_est": null,
+    "passed": false,
+    "reasons": [
+     "tilt 81.0 deg, wanted 70 +/- 3"
+    ],
+    "score": null
+   }
+  },
+  {
+   "params": {
+    "len": 150.41141747509604,
+    "base_d": 58.34052591863219,
+    "base_h": 3.3936697147219146,
+    "wall": 2.0550375286343785,
+    "slot_depth": 8.571539708996546,
+    "tilt": 10.99941767147306,
+    "edge_r": 3.370020840849922
+   },
+   "report": {
+    "params": {
+     "len": 150.41141747509604,
+     "base_d": 58.34052591863219,
+     "base_h": 3.3936697147219146,
+     "wall": 2.0550375286343785,
+     "slot_depth": 8.571539708996546,
+     "tilt": 10.99941767147306,
+     "edge_r": 3.370020840849922
+    },
+    "valid_solid": true,
+    "bbox_mm": [
+     150.41141747509607,
+     58.34052591863219,
+     15.266114189892214
+    ],
+    "bed_ok": true,
+    "collision_mm3": 0.0,
+    "min_clearance_mm": null,
+    "ports_blocked": null,
+    "supported": true,
+    "retained": null,
+    "tilt_deg": 79.00058232852693,
+    "stable": null,
+    "overhang_frac": null,
+    "volume_mm3": 38843.69408121221,
+    "grams_est": null,
+    "passed": false,
+    "reasons": [
+     "tilt 79.0 deg, wanted 70 +/- 3"
+    ],
+    "score": null
+   }
+  },
+  {
+   "params": {
+    "len": 99.62949169237478,
+    "base_d": 131.32428732254013,
+    "base_h": 9.23918097207411,
+    "wall": 3.474133801136421,
+    "slot_depth": 22.426225978957568,
+    "tilt": 18.556004795646107,
+    "edge_r": 0.8349432717835107
+   },
+   "report": {
+    "params": {
+     "len": 99.62949169237478,
+     "base_d": 131.32428732254013,
+     "base_h": 9.23918097207411,
+     "wall": 3.474133801136421,
+     "slot_depth": 22.426225978957568,
+     "tilt": 18.556004795646107,
+     "edge_r": 0.8349432717835107
+    },
+    "valid_solid": true,
+    "bbox_mm": [
+     99.62949169237481,
+     131.32428732254013,
+     36.765875013880475
+    ],
+    "bed_ok": true,
+    "collision_mm3": 0.0,
+    "min_clearance_mm": null,
+    "ports_blocked": [],
+    "supported": true,
+    "retained": true,
+    "tilt_deg": 71.44399520435391,
+    "stable": true,
+    "overhang_frac": 0.022157926371513936,
+    "volume_mm3": 141350.13936577793,
+    "grams_est": 175.27417281356463,
+    "passed": true,
+    "reasons": [
+     "device mass unknown, stability uses the part only"
+    ],
+    "score": -175.27417281356463
+   }
+  },
+  {
+   "params": {
+    "len": 166.64259239614674,
+    "base_d": 122.617828553572,
+    "base_h": 3.1618528421258327,
+    "wall": 4.201271359283148,
+    "slot_depth": 13.685701223369133,
+    "tilt": 5.5528535729001085,
+    "edge_r": 3.2756772265347376
+   },
+   "report": {
+    "params": {
+     "len": 166.64259239614674,
+     "base_d": 122.617828553572,
+     "base_h": 3.1618528421258327,
+     "wall": 4.201271359283148,
+     "slot_depth": 13.685701223369133,
+     "tilt": 5.5528535729001085,
+     "edge_r": 3.2756772265347376
+    },
+    "valid_solid": true,
+    "bbox_mm": [
+     166.64259239614677,
+     122.617828553572,
+     21.903983748789827
+    ],
+    "bed_ok": true,
+    "collision_mm3": 0.0,
+    "min_clearance_mm": null,
+    "ports_blocked": null,
+    "supported": true,
+    "retained": null,
+    "tilt_deg": 84.44714642709988,
+    "stable": null,
+    "overhang_frac": null,
+    "volume_mm3": 96344.78862261091,
+    "grams_est": null,
+    "passed": false,
+    "reasons": [
+     "tilt 84.4 deg, wanted 70 +/- 3"
+    ],
+    "score": null
+   }
+  },
+  {
+   "params": {
+    "len": 76.14129382364607,
+    "base_d": 118.477297524869,
+    "base_h": 10.102309349611865,
+    "wall": 5.772782419738087,
+    "slot_depth": 24.482628175296085,
+    "tilt": 16.731787389255025,
+    "edge_r": 1.3808325359528486
+   },
+   "report": {
+    "params": {
+     "len": 76.14129382364607,
+     "base_d": 118.477297524869,
+     "base_h": 10.102309349611865,
+     "wall": 5.772782419738087,
+     "slot_depth": 24.482628175296085,
+     "tilt": 16.731787389255025,
+     "edge_r": 1.3808325359528486
+    },
+    "valid_solid": true,
+    "bbox_mm": [
+     76.14129382364608,
+     118.477297524869,
+     42.508961031561356
+    ],
+    "bed_ok": true,
+    "collision_mm3": 0.0,
+    "min_clearance_mm": null,
+    "ports_blocked": null,
+    "supported": true,
+    "retained": null,
+    "tilt_deg": 73.26821261074497,
+    "stable": null,
+    "overhang_frac": null,
+    "volume_mm3": 121176.81664499057,
+    "grams_est": null,
+    "passed": false,
+    "reasons": [
+     "tilt 73.3 deg, wanted 70 +/- 3"
+    ],
+    "score": null
+   }
+  },
+  {
+   "params": {
+    "len": 62.510198211283004,
+    "base_d": 131.60949726484483,
+    "base_h": 6.899561552819565,
+    "wall": 3.978580137823759,
+    "slot_depth": 8.795998724497613,
+    "tilt": 19.77867900380272,
+    "edge_r": 1.730382456204322
+   },
+   "report": {
+    "params": {
+     "len": 62.510198211283004,
+     "base_d": 131.60949726484483,
+     "base_h": 6.899561552819565,
+     "wall": 3.978580137823759,
+     "slot_depth": 8.795998724497613,
+     "tilt": 19.77867900380272,
+     "edge_r": 1.730382456204322
+    },
+    "valid_solid": true,
+    "bbox_mm": [
+     62.51019821128301,
+     131.60949726484483,
+     22.29499399750929
+    ],
+    "bed_ok": true,
+    "collision_mm3": 0.0,
+    "min_clearance_mm": null,
+    "ports_blocked": null,
+    "supported": true,
+    "retained": false,
+    "tilt_deg": 70.22132099619729,
+    "stable": null,
+    "overhang_frac": null,
+    "volume_mm3": 64906.51547919074,
+    "grams_est": null,
+    "passed": false,
+    "reasons": [
+     "back (+Y) face: 550 mm2 contact, top of contact 9 mm up; need 300 mm2 and 20 mm"
+    ],
+    "score": null
+   }
+  },
+  {
+   "params": {
+    "len": 123.10243700153899,
+    "base_d": 106.00872034266143,
+    "base_h": 8.56091666998846,
+    "wall": 5.223994372144697,
+    "slot_depth": 22.97691285912925,
+    "tilt": 22.954516959731336,
+    "edge_r": 1.9914320262097656
+   },
+   "report": {
+    "params": {
+     "len": 123.10243700153899,
+     "base_d": 106.00872034266143,
+     "base_h": 8.56091666998846,
+     "wall": 5.223994372144697,
+     "slot_depth": 22.97691285912925,
+     "tilt": 22.954516959731336,
+     "edge_r": 1.9914320262097656
+    },
+    "valid_solid": true,
+    "bbox_mm": [
+     123.10243700153899,
+     106.00872034266143,
+     39.04675178867358
+    ],
+    "bed_ok": true,
+    "collision_mm3": 0.0,
+    "min_clearance_mm": null,
+    "ports_blocked": [],
+    "supported": true,
+    "retained": true,
+    "tilt_deg": 67.04548304026866,
+    "stable": true,
+    "overhang_frac": 0.03133774279511328,
+    "volume_mm3": 152443.57254280092,
+    "grams_est": 189.03002995307315,
+    "passed": true,
+    "reasons": [
+     "device mass unknown, stability uses the part only"
+    ],
+    "score": -189.03002995307315
+   }
+  },
+  {
+   "params": {
+    "len": 156.679078990984,
+    "base_d": 83.84604690944508,
+    "base_h": 11.89456817490816,
+    "wall": 2.5304164581603725,
+    "slot_depth": 20.522567040842112,
+    "tilt": 6.5864127002226285,
+    "edge_r": 1.1813590711737871
+   },
+   "report": {
+    "params": {
+     "len": 156.679078990984,
+     "base_d": 83.84604690944508,
+     "base_h": 11.89456817490816,
+     "wall": 2.5304164581603725,
+     "slot_depth": 20.522567040842112,
+     "tilt": 6.5864127002226285,
+     "edge_r": 1.1813590711737871
+    },
+    "valid_solid": true,
+    "bbox_mm": [
+     156.67907899098404,
+     83.84604690944508,
+     35.71026371938625
+    ],
+    "bed_ok": true,
+    "collision_mm3": 0.0,
+    "min_clearance_mm": null,
+    "ports_blocked": null,
+    "supported": true,
+    "retained": null,
+    "tilt_deg": 83.41358729977735,
+    "stable": null,
+    "overhang_frac": null,
+    "volume_mm3": 178191.40686742924,
+    "grams_est": null,
+    "passed": false,
+    "reasons": [
+     "tilt 83.4 deg, wanted 70 +/- 3"
+    ],
+    "score": null
+   }
+  },
+  {
+   "params": {
+    "len": 91.40463267652208,
+    "base_d": 95.931379218378,
+    "base_h": 11.310626321292464,
+    "wall": 2.3591121007677804,
+    "slot_depth": 10.859459500584432,
+    "tilt": 2.412271678178804,
+    "edge_r": 2.8458002926710435
+   },
+   "report": {
+    "params": {
+     "len": 91.40463267652208,
+     "base_d": 95.931379218378,
+     "base_h": 11.310626321292464,
+     "wall": 2.3591121007677804,
+     "slot_depth": 10.859459500584432,
+     "tilt": 2.412271678178804,
+     "edge_r": 2.8458002926710435
+    },
+    "valid_solid": true,
+    "bbox_mm": [
+     91.40463267652208,
+     95.931379218378,
+     24.841944002149752
+    ],
+    "bed_ok": true,
+    "collision_mm3": 0.0,
+    "min_clearance_mm": null,
+    "ports_blocked": null,
+    "supported": true,
+    "retained": null,
+    "tilt_deg": 87.58772832182112,
+    "stable": null,
+    "overhang_frac": null,
+    "volume_mm3": 106974.39370520244,
+    "grams_est": null,
+    "passed": false,
+    "reasons": [
+     "tilt 87.6 deg, wanted 70 +/- 3"
+    ],
+    "score": null
+   }
+  },
+  {
+   "params": {
+    "len": 173.8906169256352,
+    "base_d": 83.08032562477777,
+    "base_h": 10.903168569830582,
+    "wall": 5.701093421154861,
+    "slot_depth": 13.075791161941083,
+    "tilt": 20.79307951886712,
+    "edge_r": 1.8935143483263301
+   },
+   "report": {
+    "params": {
+     "len": 173.8906169256352,
+     "base_d": 83.08032562477777,
+     "base_h": 10.903168569830582,
+     "wall": 5.701093421154861,
+     "slot_depth": 13.075791161941083,
+     "tilt": 20.79307951886712,
+     "edge_r": 1.8935143483263301
+    },
+    "valid_solid": true,
+    "bbox_mm": [
+     173.8906169256352,
+     83.08032562477777,
+     32.73373073358772
+    ],
+    "bed_ok": true,
+    "collision_mm3": 0.0,
+    "min_clearance_mm": null,
+    "ports_blocked": null,
+    "supported": true,
+    "retained": false,
+    "tilt_deg": 69.20692048113288,
+    "stable": null,
+    "overhang_frac": null,
+    "volume_mm3": 201949.38942478297,
+    "grams_est": null,
+    "passed": false,
+    "reasons": [
+     "back (+Y) face: 2274 mm2 contact, top of contact 13 mm up; need 300 mm2 and 20 mm"
+    ],
+    "score": null
+   }
+  },
+  {
+   "params": {
+    "len": 133.3256291790542,
+    "base_d": 123.19187180324595,
+    "base_h": 8.716791889622657,
+    "wall": 3.3720767625141326,
+    "slot_depth": 23.76229590187328,
+    "tilt": 1.600563161057313,
+    "edge_r": 0.6034295855188887
+   },
+   "report": {
+    "params": {
+     "len": 133.3256291790542,
+     "base_d": 123.19187180324595,
+     "base_h": 8.716791889622657,
+     "wall": 3.3720767625141326,
+     "slot_depth": 23.76229590187328,
+     "tilt": 1.600563161057313,
+     "edge_r": 0.6034295855188887
+    },
+    "valid_solid": true,
+    "bbox_mm": [
+     133.3256291790542,
+     123.19187180324595,
+     36.0841172687782
+    ],
+    "bed_ok": true,
+    "collision_mm3": 0.0,
+    "min_clearance_mm": null,
+    "ports_blocked": null,
+    "supported": true,
+    "retained": null,
+    "tilt_deg": 88.3994368389428,
+    "stable": null,
+    "overhang_frac": null,
+    "volume_mm3": 172192.78902702365,
+    "grams_est": null,
+    "passed": false,
+    "reasons": [
+     "tilt 88.4 deg, wanted 70 +/- 3"
+    ],
+    "score": null
+   }
+  },
+  {
+   "params": {
+    "len": 64.55045109481563,
+    "base_d": 64.88973692383125,
+    "base_h": 8.973633003207247,
+    "wall": 3.2139555617492377,
+    "slot_depth": 9.748840511141823,
+    "tilt": 4.266397478793504,
+    "edge_r": 3.6675816084230624
+   },
+   "report": {
+    "params": {
+     "len": 64.55045109481563,
+     "base_d": 64.88973692383125,
+     "base_h": 8.973633003207247,
+     "wall": 3.2139555617492377,
+     "slot_depth": 9.748840511141823,
+     "tilt": 4.266397478793504,
+     "edge_r": 3.6675816084230624
+    },
+    "valid_solid": true,
+    "bbox_mm": [
+     64.55045109481563,
+     64.88973692383125,
+     22.542800681912993
+    ],
+    "bed_ok": true,
+    "collision_mm3": 0.0,
+    "min_clearance_mm": null,
+    "ports_blocked": null,
+    "supported": true,
+    "retained": null,
+    "tilt_deg": 85.73360252120652,
+    "stable": null,
+    "overhang_frac": null,
+    "volume_mm3": 44891.92361090937,
+    "grams_est": null,
+    "passed": false,
+    "reasons": [
+     "tilt 85.7 deg, wanted 70 +/- 3"
+    ],
+    "score": null
+   }
+  },
+  {
+   "params": {
+    "len": 113.7237951208111,
+    "base_d": 93.24791424164081,
+    "base_h": 7.182626718841364,
+    "wall": 3.8649083595073845,
+    "slot_depth": 21.53651282420683,
+    "tilt": 14.002379006548251,
+    "edge_r": 2.3789882317720563
+   },
+   "report": {
+    "params": {
+     "len": 113.7237951208111,
+     "base_d": 93.24791424164081,
+     "base_h": 7.182626718841364,
+     "wall": 3.8649083595073845,
+     "slot_depth": 21.53651282420683,
+     "tilt": 14.002379006548251,
+     "edge_r": 2.3789882317720563
+    },
+    "valid_solid": true,
+    "bbox_mm": [
+     113.72379512081112,
+     93.24791424164081,
+     34.16166631760554
+    ],
+    "bed_ok": true,
+    "collision_mm3": 0.0,
+    "min_clearance_mm": null,
+    "ports_blocked": null,
+    "supported": true,
+    "retained": null,
+    "tilt_deg": 75.99762099345175,
+    "stable": null,
+    "overhang_frac": null,
+    "volume_mm3": 102050.96624528588,
+    "grams_est": null,
+    "passed": false,
+    "reasons": [
+     "tilt 76.0 deg, wanted 70 +/- 3"
+    ],
+    "score": null
+   }
+  },
+  {
+   "params": {
+    "len": 178.55125388936227,
+    "base_d": 99.09225816004691,
+    "base_h": 11.604580853936971,
+    "wall": 4.4615145609451625,
+    "slot_depth": 12.002549518783452,
+    "tilt": 23.51000710424491,
+    "edge_r": 2.0375525439234483
+   },
+   "report": {
+    "params": {
+     "len": 178.55125388936227,
+     "base_d": 99.09225816004691,
+     "base_h": 11.604580853936971,
+     "wall": 4.4615145609451625,
+     "slot_depth": 12.002549518783452,
+     "tilt": 23.51000710424491,
+     "edge_r": 2.0375525439234483
+    },
+    "valid_solid": true,
+    "bbox_mm": [
+     178.5512538893623,
+     99.09225816004691,
+     30.966276586084025
+    ],
+    "bed_ok": true,
+    "collision_mm3": 0.0,
+    "min_clearance_mm": null,
+    "ports_blocked": null,
+    "supported": true,
+    "retained": null,
+    "tilt_deg": 66.4899928957551,
+    "stable": null,
+    "overhang_frac": null,
+    "volume_mm3": 236923.7486006226,
+    "grams_est": null,
+    "passed": false,
+    "reasons": [
+     "tilt 66.5 deg, wanted 70 +/- 3"
+    ],
+    "score": null
+   }
+  },
+  {
+   "params": {
+    "len": 194.094372729337,
+    "base_d": 108.31810363991661,
+    "base_h": 4.560157626410672,
+    "wall": 5.507075457455681,
+    "slot_depth": 17.30559215453197,
+    "tilt": 5.292190407629125,
+    "edge_r": 3.726570729024934
+   },
+   "report": {
+    "params": {
+     "len": 194.094372729337,
+     "base_d": 108.31810363991661,
+     "base_h": 4.560157626410672,
+     "wall": 5.507075457455681,
+     "slot_depth": 17.30559215453197,
+     "tilt": 5.292190407629125,
+     "edge_r": 3.726570729024934
+    },
+    "valid_solid": true,
+    "bbox_mm": [
+     194.094372729337,
+     108.31810363991661,
+     28.295845492166006
+    ],
+    "bed_ok": true,
+    "collision_mm3": 0.0,
+    "min_clearance_mm": null,
+    "ports_blocked": null,
+    "supported": true,
+    "retained": null,
+    "tilt_deg": 84.70780959237085,
+    "stable": null,
+    "overhang_frac": null,
+    "volume_mm3": 154915.8897275472,
+    "grams_est": null,
+    "passed": false,
+    "reasons": [
+     "tilt 84.7 deg, wanted 70 +/- 3"
+    ],
+    "score": null
+   }
+  },
+  {
+   "params": {
+    "len": 142.4043101486268,
+    "base_d": 71.5752838575815,
+    "base_h": 6.199820712593478,
+    "wall": 2.966963992512521,
+    "slot_depth": 15.308966705339046,
+    "tilt": 14.22776416927592,
+    "edge_r": 2.5558700323369643
+   },
+   "report": {
+    "params": {
+     "len": 142.4043101486268,
+     "base_d": 71.5752838575815,
+     "base_h": 6.199820712593478,
+     "wall": 2.966963992512521,
+     "slot_depth": 15.308966705339046,
+     "tilt": 14.22776416927592,
+     "edge_r": 2.5558700323369643
+    },
+    "valid_solid": true,
+    "bbox_mm": [
+     142.4043101486268,
+     71.5752838575815,
+     26.038000428819746
+    ],
+    "bed_ok": true,
+    "collision_mm3": 0.0,
+    "min_clearance_mm": null,
+    "ports_blocked": null,
+    "supported": true,
+    "retained": null,
+    "tilt_deg": 75.77223583072409,
+    "stable": null,
+    "overhang_frac": null,
+    "volume_mm3": 81953.98658865411,
+    "grams_est": null,
+    "passed": false,
+    "reasons": [
+     "tilt 75.8 deg, wanted 70 +/- 3"
+    ],
+    "score": null
+   }
+  },
+  {
+   "params": {
+    "len": 79.4945478497641,
+    "base_d": 137.90024624178818,
+    "base_h": 10.335802510353204,
+    "wall": 3.012411420188723,
+    "slot_depth": 28.388616171003296,
+    "tilt": 24.520026166198168,
+    "edge_r": 2.741075480889239
+   },
+   "report": {
+    "params": {
+     "len": 79.4945478497641,
+     "base_d": 137.90024624178818,
+     "base_h": 10.335802510353204,
+     "wall": 3.012411420188723,
+     "slot_depth": 28.388616171003296,
+     "tilt": 24.520026166198168,
+     "edge_r": 2.741075480889239
+    },
+    "valid_solid": true,
+    "bbox_mm": [
+     79.4945478497641,
+     137.90024624178818,
+     42.626383238864285
+    ],
+    "bed_ok": true,
+    "collision_mm3": 0.0,
+    "min_clearance_mm": null,
+    "ports_blocked": null,
+    "supported": true,
+    "retained": null,
+    "tilt_deg": 65.47997383380184,
+    "stable": null,
+    "overhang_frac": null,
+    "volume_mm3": 129752.08323679121,
+    "grams_est": null,
+    "passed": false,
+    "reasons": [
+     "tilt 65.5 deg, wanted 70 +/- 3"
+    ],
+    "score": null
+   }
+  },
+  {
+   "params": {
+    "len": 153.68476594291116,
+    "base_d": 55.47029780240439,
+    "base_h": 3.9618303093050504,
+    "wall": 4.370580412753345,
+    "slot_depth": 12.274516588132089,
+    "tilt": 8.277156244158801,
+    "edge_r": 2.9829035521070812
+   },
+   "report": {
+    "params": {
+     "len": 153.68476594291116,
+     "base_d": 55.47029780240439,
+     "base_h": 3.9618303093050504,
+     "wall": 4.370580412753345,
+     "slot_depth": 12.274516588132089,
+     "tilt": 8.277156244158801,
+     "edge_r": 2.9829035521070812
+    },
+    "valid_solid": true,
+    "bbox_mm": [
+     153.68476594291118,
+     55.47029780240439,
+     21.871259799865957
+    ],
+    "bed_ok": true,
+    "collision_mm3": 0.0,
+    "min_clearance_mm": null,
+    "ports_blocked": null,
+    "supported": true,
+    "retained": null,
+    "tilt_deg": 81.72284375584118,
+    "stable": null,
+    "overhang_frac": null,
+    "volume_mm3": 62246.595082332344,
+    "grams_est": null,
+    "passed": false,
+    "reasons": [
+     "tilt 81.7 deg, wanted 70 +/- 3"
+    ],
+    "score": null
+   }
+  },
+  {
+   "params": {
+    "len": 164.19572494046855,
+    "base_d": 115.46048693474268,
+    "base_h": 5.513226225930328,
+    "wall": 2.493520247024461,
+    "slot_depth": 26.11031624526342,
+    "tilt": 15.21901066871295,
+    "edge_r": 0.7065435543480008
+   },
+   "report": {
+    "params": {
+     "len": 164.19572494046855,
+     "base_d": 115.46048693474268,
+     "base_h": 5.513226225930328,
+     "wall": 2.493520247024461,
+     "slot_depth": 26.11031624526342,
+     "tilt": 15.21901066871295,
+     "edge_r": 0.7065435543480008
+    },
+    "valid_solid": true,
+    "bbox_mm": [
+     164.19572494046855,
+     115.46048693474268,
+     35.247231473546655
+    ],
+    "bed_ok": true,
+    "collision_mm3": 0.0,
+    "min_clearance_mm": null,
+    "ports_blocked": null,
+    "supported": true,
+    "retained": null,
+    "tilt_deg": 74.78098933128706,
+    "stable": null,
+    "overhang_frac": null,
+    "volume_mm3": 131037.11867698608,
+    "grams_est": null,
+    "passed": false,
+    "reasons": [
+     "tilt 74.8 deg, wanted 70 +/- 3"
+    ],
+    "score": null
+   }
+  },
+  {
+   "params": {
+    "len": 189.0740907467528,
+    "base_d": 91.79519972397222,
+    "base_h": 4.687696487389987,
+    "wall": 5.072719856367563,
+    "slot_depth": 14.457276275264626,
+    "tilt": 17.66944116300977,
+    "edge_r": 3.9679883756643544
+   },
+   "report": {
+    "params": {
+     "len": 189.0740907467528,
+     "base_d": 91.79519972397222,
+     "base_h": 4.687696487389987,
+     "wall": 5.072719856367563,
+     "slot_depth": 14.457276275264626,
+     "tilt": 17.66944116300977,
+     "edge_r": 3.9679883756643544
+    },
+    "valid_solid": true,
+    "bbox_mm": [
+     189.07409074675283,
+     91.79519972397222,
+     26.684027857855277
+    ],
+    "bed_ok": true,
+    "collision_mm3": 0.0,
+    "min_clearance_mm": null,
+    "ports_blocked": null,
+    "supported": true,
+    "retained": false,
+    "tilt_deg": 72.33055883699022,
+    "stable": null,
+    "overhang_frac": null,
+    "volume_mm3": 126160.3109833759,
+    "grams_est": null,
+    "passed": false,
+    "reasons": [
+     "back (+Y) face: 2733 mm2 contact, top of contact 14 mm up; need 300 mm2 and 20 mm"
+    ],
+    "score": null
+   }
+  },
+  {
+   "params": {
+    "len": 69.80165422896874,
+    "base_d": 136.14877990612527,
+    "base_h": 3.783141407028361,
+    "wall": 4.5543793267070125,
+    "slot_depth": 15.61031519526076,
+    "tilt": 21.173333401424422,
+    "edge_r": 3.4942399943924323
+   },
+   "report": {
+    "params": {
+     "len": 69.80165422896874,
+     "base_d": 136.14877990612527,
+     "base_h": 3.783141407028361,
+     "wall": 4.5543793267070125,
+     "slot_depth": 15.61031519526076,
+     "tilt": 21.173333401424422,
+     "edge_r": 3.4942399943924323
+    },
+    "valid_solid": true,
+    "bbox_mm": [
+     69.80165422896876,
+     136.14877990612527,
+     26.45332415690688
+    ],
+    "bed_ok": true,
+    "collision_mm3": 0.0,
+    "min_clearance_mm": null,
+    "ports_blocked": null,
+    "supported": true,
+    "retained": false,
+    "tilt_deg": 68.82666659857558,
+    "stable": null,
+    "overhang_frac": null,
+    "volume_mm3": 51007.94884425713,
+    "grams_est": null,
+    "passed": false,
+    "reasons": [
+     "back (+Y) face: 1090 mm2 contact, top of contact 16 mm up; need 300 mm2 and 20 mm"
+    ],
+    "score": null
+   }
+  },
+  {
+   "params": {
+    "len": 143.8457391681663,
+    "base_d": 59.980481490809765,
+    "base_h": 9.703297712527624,
+    "wall": 4.9093100255840305,
+    "slot_depth": 17.946078530817335,
+    "tilt": 12.759379488375016,
+    "edge_r": 1.6095718793526752
+   },
+   "report": {
+    "params": {
+     "len": 143.8457391681663,
+     "base_d": 59.980481490809765,
+     "base_h": 9.703297712527624,
+     "wall": 4.9093100255840305,
+     "slot_depth": 17.946078530817335,
+     "tilt": 12.759379488375016,
+     "edge_r": 1.6095718793526752
+    },
+    "valid_solid": true,
+    "bbox_mm": [
+     143.8457391681663,
+     59.980481490809765,
+     34.370327600937834
+    ],
+    "bed_ok": true,
+    "collision_mm3": 0.0,
+    "min_clearance_mm": null,
+    "ports_blocked": null,
+    "supported": true,
+    "retained": null,
+    "tilt_deg": 77.240620511625,
+    "stable": null,
+    "overhang_frac": null,
+    "volume_mm3": 121943.64577467224,
+    "grams_est": null,
+    "passed": false,
+    "reasons": [
+     "tilt 77.2 deg, wanted 70 +/- 3"
+    ],
+    "score": null
+   }
+  },
+  {
+   "params": {
+    "len": 95.65159014634742,
+    "base_d": 110.48429843152428,
+    "base_h": 6.069531170224861,
+    "wall": 4.112018128004038,
+    "slot_depth": 25.126795733465304,
+    "tilt": 11.936222345796907,
+    "edge_r": 2.2300178369696684
+   },
+   "report": {
+    "params": {
+     "len": 95.65159014634742,
+     "base_d": 110.48429843152428,
+     "base_h": 6.069531170224861,
+     "wall": 4.112018128004038,
+     "slot_depth": 25.126795733465304,
+     "tilt": 11.936222345796907,
+     "edge_r": 2.2300178369696684
+    },
+    "valid_solid": true,
+    "bbox_mm": [
+     95.65159014634742,
+     110.48429843152428,
+     36.711683730460294
+    ],
+    "bed_ok": true,
+    "collision_mm3": 0.0,
+    "min_clearance_mm": null,
+    "ports_blocked": null,
+    "supported": true,
+    "retained": null,
+    "tilt_deg": 78.06377765420308,
+    "stable": null,
+    "overhang_frac": null,
+    "volume_mm3": 90470.90707508866,
+    "grams_est": null,
+    "passed": false,
+    "reasons": [
+     "tilt 78.1 deg, wanted 70 +/- 3"
+    ],
+    "score": null
+   }
+  },
+  {
+   "params": {
+    "len": 86.37723871424221,
+    "base_d": 88.67017744436711,
+    "base_h": 5.688369039571425,
+    "wall": 4.772741005049336,
+    "slot_depth": 27.29556633661856,
+    "tilt": 10.775157118038546,
+    "edge_r": 2.3535547114202426
+   },
+   "report": {
+    "params": {
+     "len": 86.37723871424221,
+     "base_d": 88.67017744436711,
+     "base_h": 5.688369039571425,
+     "wall": 4.772741005049336,
+     "slot_depth": 27.29556633661856,
+     "tilt": 10.775157118038546,
+     "edge_r": 2.3535547114202426
+    },
+    "valid_solid": true,
+    "bbox_mm": [
+     86.37723871424222,
+     88.67017744436711,
+     39.15856520470666
+    ],
+    "bed_ok": true,
+    "collision_mm3": 0.0,
+    "min_clearance_mm": null,
+    "ports_blocked": null,
+    "supported": true,
+    "retained": null,
+    "tilt_deg": 79.22484288196146,
+    "stable": null,
+    "overhang_frac": null,
+    "volume_mm3": 73590.22426197364,
+    "grams_est": null,
+    "passed": false,
+    "reasons": [
+     "tilt 79.2 deg, wanted 70 +/- 3"
+    ],
+    "score": null
+   }
+  },
+  {
+   "params": {
+    "len": 172.76828854733563,
+    "base_d": 62.47792263874896,
+    "base_h": 7.5933600344520205,
+    "wall": 4.630649448652525,
+    "slot_depth": 16.475278427763353,
+    "tilt": 7.727869707160563,
+    "edge_r": 1.1225356103273205
+   },
+   "report": {
+    "params": {
+     "len": 172.76828854733563,
+     "base_d": 62.47792263874896,
+     "base_h": 7.5933600344520205,
+     "wall": 4.630649448652525,
+     "slot_depth": 16.475278427763353,
+     "tilt": 7.727869707160563,
+     "edge_r": 1.1225356103273205
+    },
+    "valid_solid": true,
+    "bbox_mm": [
+     172.76828854733563,
+     62.47792263874896,
+     29.88501450945628
+    ],
+    "bed_ok": true,
+    "collision_mm3": 0.0,
+    "min_clearance_mm": null,
+    "ports_blocked": null,
+    "supported": true,
+    "retained": null,
+    "tilt_deg": 82.27213029283945,
+    "stable": null,
+    "overhang_frac": null,
+    "volume_mm3": 123122.73265493248,
+    "grams_est": null,
+    "passed": false,
+    "reasons": [
+     "tilt 82.3 deg, wanted 70 +/- 3"
+    ],
+    "score": null
+   }
+  },
+  {
+   "params": {
+    "len": 119.59041720476333,
+    "base_d": 113.16106828131547,
+    "base_h": 4.273209302363508,
+    "wall": 3.5919020095219416,
+    "slot_depth": 29.28539598050385,
+    "tilt": 16.003775212109968,
+    "edge_r": 1.3691533502326687
+   },
+   "report": {
+    "params": {
+     "len": 119.59041720476333,
+     "base_d": 113.16106828131547,
+     "base_h": 4.273209302363508,
+     "wall": 3.5919020095219416,
+     "slot_depth": 29.28539598050385,
+     "tilt": 16.003775212109968,
+     "edge_r": 1.3691533502326687
+    },
+    "valid_solid": true,
+    "bbox_mm": [
+     119.59041720476334,
+     113.16106828131547,
+     38.46701232716646
+    ],
+    "bed_ok": true,
+    "collision_mm3": 0.0,
+    "min_clearance_mm": null,
+    "ports_blocked": null,
+    "supported": true,
+    "retained": null,
+    "tilt_deg": 73.99622478789003,
+    "stable": null,
+    "overhang_frac": null,
+    "volume_mm3": 89414.66084217126,
+    "grams_est": null,
+    "passed": false,
+    "reasons": [
+     "tilt 74.0 deg, wanted 70 +/- 3"
+    ],
+    "score": null
+   }
+  },
+  {
+   "params": {
+    "len": 109.06306974388926,
+    "base_d": 51.091012714947745,
+    "base_h": 7.902545652942011,
+    "wall": 5.931711582529691,
+    "slot_depth": 18.58713587534555,
+    "tilt": 9.52754395101425,
+    "edge_r": 3.122468247192471
+   },
+   "report": {
+    "params": {
+     "len": 109.06306974388926,
+     "base_d": 51.091012714947745,
+     "base_h": 7.902545652942011,
+     "wall": 5.931711582529691,
+     "slot_depth": 18.58713587534555,
+     "tilt": 9.52754395101425,
+     "edge_r": 3.122468247192471
+    },
+    "valid_solid": true,
+    "bbox_mm": [
+     109.06306974388927,
+     51.091012714947745,
+     34.0240971235195
+    ],
+    "bed_ok": true,
+    "collision_mm3": 0.0,
+    "min_clearance_mm": null,
+    "ports_blocked": null,
+    "supported": true,
+    "retained": null,
+    "tilt_deg": 80.47245604898576,
+    "stable": null,
+    "overhang_frac": null,
+    "volume_mm3": 81494.23312490266,
+    "grams_est": null,
+    "passed": false,
+    "reasons": [
+     "tilt 80.5 deg, wanted 70 +/- 3"
+    ],
+    "score": null
+   }
+  },
+  {
+   "params": {
+    "len": 126.07836210812937,
+    "base_d": 128.4242729631107,
+    "base_h": 8.066585735560633,
+    "wall": 5.280845180675898,
+    "slot_depth": 29.73720513945283,
+    "tilt": 3.285969121433533,
+    "edge_r": 2.6846122160521517
+   },
+   "report": {
+    "params": {
+     "len": 126.07836210812937,
+     "base_d": 128.4242729631107,
+     "base_h": 8.066585735560633,
+     "wall": 5.280845180675898,
+     "slot_depth": 29.73720513945283,
+     "tilt": 3.285969121433533,
+     "edge_r": 2.6846122160521517
+    },
+    "valid_solid": true,
+    "bbox_mm": [
+     126.07836210812938,
+     128.4242729631107,
+     43.64223386348485
+    ],
+    "bed_ok": true,
+    "collision_mm3": 0.0,
+    "min_clearance_mm": null,
+    "ports_blocked": null,
+    "supported": true,
+    "retained": null,
+    "tilt_deg": 86.71403087856649,
+    "stable": null,
+    "overhang_frac": null,
+    "volume_mm3": 183854.25507312684,
+    "grams_est": null,
+    "passed": false,
+    "reasons": [
+     "tilt 86.7 deg, wanted 70 +/- 3"
+    ],
+    "score": null
+   }
+  }
+ ]
+}
