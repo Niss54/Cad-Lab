@@ -1,0 +1,17 @@
+{
+  "request": "A desk stand that holds this screen at 70 degrees, keeps the USB-C port open, and prints without supports",
+  "device_id": "zenscreen",
+  "sheet": {
+    "part_type": "stand",
+    "device_id": "zenscreen",
+    "orientation": {"tilt_deg": 70, "face_up": "-Y"},
+    "clearance_mm": 0.3,
+    "min_wall_mm": 1.6,
+    "bed_mm": [220, 220, 250],
+    "open_ports": ["usb_c"],
+    "must_be_stable": true,
+    "max_overhang_frac": 0.1,
+    "objective": "min_material",
+    "notes": ""
+  }
+}

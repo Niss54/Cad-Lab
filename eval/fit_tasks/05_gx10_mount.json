@@ -1,0 +1,17 @@
+{
+  "request": "An under-desk mount for this mini PC that prints without supports",
+  "device_id": "gx10",
+  "sheet": {
+    "part_type": "mount",
+    "device_id": "gx10",
+    "orientation": {"tilt_deg": null, "face_up": "+Z"},
+    "clearance_mm": 0.3,
+    "min_wall_mm": 1.6,
+    "bed_mm": [220, 220, 250],
+    "open_ports": [],
+    "must_be_stable": false,
+    "max_overhang_frac": 0.1,
+    "objective": "min_material",
+    "notes": "Fixed under a desk, so it doesn't have to stand. The device rests on its bottom face and slides in from the front (-Y)."
+  }
+}

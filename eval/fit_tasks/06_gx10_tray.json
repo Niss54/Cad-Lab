@@ -1,0 +1,17 @@
+{
+  "request": "A simple tray this mini PC sits in",
+  "device_id": "gx10",
+  "sheet": {
+    "part_type": "stand",
+    "device_id": "gx10",
+    "orientation": {"tilt_deg": null, "face_up": "+Z"},
+    "clearance_mm": 0.3,
+    "min_wall_mm": 1.6,
+    "bed_mm": [220, 220, 250],
+    "open_ports": [],
+    "must_be_stable": true,
+    "max_overhang_frac": 0.1,
+    "objective": "min_material",
+    "notes": "The device lies flat on its bottom face in a shallow tray with a low rim."
+  }
+}

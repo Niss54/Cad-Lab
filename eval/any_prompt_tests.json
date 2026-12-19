@@ -1,0 +1,221 @@
+{
+ "about": "Requests for scripts/any_prompt_test.py: each goes through the same pipeline as the website's Run. kind groups the results (device, freestanding, edge). expect is what a sensible outcome looks like (design = a run that should be able to pass, question = the request lacks a number only the person knows, fail = the numbers can't be printed, either = both are fine); it is only printed next to the outcome and never changes how a request is handled. device_id is the device picked in the UI, null for 'From the request'.",
+ "settings": {
+  "n_designers": 4,
+  "max_iters": 3,
+  "time_budget_s": 180,
+  "k": 64
+ },
+ "tests": [
+  {
+   "id": "d01_phone_stand",
+   "kind": "device",
+   "expect": "design",
+   "device_id": null,
+   "request": "A desk stand for my phone. The phone is 71 mm wide, 147 mm tall and 8 mm thick."
+  },
+  {
+   "id": "d02_router_mount_cm",
+   "kind": "device",
+   "expect": "design",
+   "device_id": null,
+   "request": "A wall mount for my router. It is 22 cm wide, 16 cm tall and 4 cm thick."
+  },
+  {
+   "id": "d03_hub_tray",
+   "kind": "device",
+   "expect": "design",
+   "device_id": null,
+   "request": "A tray my USB hub sits in. The hub is 110 mm wide, 22 mm tall and 45 mm deep."
+  },
+  {
+   "id": "d04_tablet_stand_inches",
+   "kind": "device",
+   "expect": "design",
+   "device_id": null,
+   "request": "A stand that holds my tablet at 65 degrees. The tablet is 6.6 inches wide, 9.7 inches tall and 0.3 inches thick."
+  },
+  {
+   "id": "d05_controller_dock",
+   "kind": "device",
+   "expect": "design",
+   "device_id": null,
+   "request": "A dock for my game controller: 150 mm wide, 105 mm tall, 60 mm thick."
+  },
+  {
+   "id": "d06_powerbank_sleeve",
+   "kind": "device",
+   "expect": "design",
+   "device_id": null,
+   "request": "A sleeve that my power bank slides into from the top. It is 68 mm wide, 140 mm tall and 16 mm thick."
+  },
+  {
+   "id": "q01_phone_no_size",
+   "kind": "device",
+   "expect": "question",
+   "device_id": null,
+   "request": "A stand for my phone"
+  },
+  {
+   "id": "q02_pi_case",
+   "kind": "device",
+   "expect": "question",
+   "device_id": null,
+   "request": "A case for my Raspberry Pi"
+  },
+  {
+   "id": "q03_headphones",
+   "kind": "device",
+   "expect": "question",
+   "device_id": null,
+   "request": "A holder that my headphones hang on, sized to their headband"
+  },
+  {
+   "id": "q04_laptop_partial",
+   "kind": "device",
+   "expect": "question",
+   "device_id": null,
+   "request": "A vertical stand for my laptop. It is 310 mm wide."
+  },
+  {
+   "id": "l01_zenscreen_stand_picked",
+   "kind": "device",
+   "expect": "design",
+   "device_id": "zenscreen",
+   "request": "A desk stand that holds this screen at 70 degrees, keeps the USB-C port open, and prints without supports"
+  },
+  {
+   "id": "l02_gx10_vertical_picked",
+   "kind": "device",
+   "expect": "design",
+   "device_id": "gx10",
+   "request": "A vertical stand that holds this mini PC upright on its side"
+  },
+  {
+   "id": "l03_zenscreen_named",
+   "kind": "device",
+   "expect": "design",
+   "device_id": null,
+   "request": "A desk stand for my ASUS ZenScreen MB169CK at 70 degrees with the USB-C port left open"
+  },
+  {
+   "id": "l04_gx10_named",
+   "kind": "device",
+   "expect": "design",
+   "device_id": null,
+   "request": "A simple tray my ASUS Ascent GX10 sits in"
+  },
+  {
+   "id": "f01_wall_hook",
+   "kind": "freestanding",
+   "expect": "design",
+   "device_id": null,
+   "request": "A wall hook for a coat, with two screw holes"
+  },
+  {
+   "id": "f02_cable_clip",
+   "kind": "freestanding",
+   "expect": "design",
+   "device_id": null,
+   "request": "A clip that holds a 6 mm cable against the edge of a desk"
+  },
+  {
+   "id": "f03_cup",
+   "kind": "freestanding",
+   "expect": "design",
+   "device_id": null,
+   "request": "A cup"
+  },
+  {
+   "id": "f04_vase",
+   "kind": "freestanding",
+   "expect": "design",
+   "device_id": null,
+   "request": "A vase 150 mm tall with a narrow neck"
+  },
+  {
+   "id": "f05_knob",
+   "kind": "freestanding",
+   "expect": "design",
+   "device_id": null,
+   "request": "A round knob for a drawer, 30 mm across, with a hole for an M4 screw"
+  },
+  {
+   "id": "f06_box_with_lid",
+   "kind": "freestanding",
+   "expect": "design",
+   "device_id": null,
+   "request": "A small box with a lid, 80 x 60 x 40 mm"
+  },
+  {
+   "id": "f07_pen_holder",
+   "kind": "freestanding",
+   "expect": "design",
+   "device_id": null,
+   "request": "A pen holder for my desk"
+  },
+  {
+   "id": "f08_doorstop",
+   "kind": "freestanding",
+   "expect": "design",
+   "device_id": null,
+   "request": "A doorstop wedge"
+  },
+  {
+   "id": "f09_coaster",
+   "kind": "freestanding",
+   "expect": "design",
+   "device_id": null,
+   "request": "A coaster with a raised rim, 95 mm across"
+  },
+  {
+   "id": "f10_spacer_ring",
+   "kind": "freestanding",
+   "expect": "design",
+   "device_id": null,
+   "request": "A spacer ring: 40 mm outside, 20 mm hole, 10 mm thick, with 6 small holes around it"
+  },
+  {
+   "id": "x01_vague",
+   "kind": "edge",
+   "expect": "either",
+   "device_id": null,
+   "request": "something useful for my desk"
+  },
+  {
+   "id": "x02_gibberish",
+   "kind": "edge",
+   "expect": "question",
+   "device_id": null,
+   "request": "asdkjh qwe zzxv ;; lkj"
+  },
+  {
+   "id": "x03_spanish_phone",
+   "kind": "edge",
+   "expect": "design",
+   "device_id": null,
+   "request": "Un soporte de escritorio para mi teléfono. Mide 71 mm de ancho, 147 mm de alto y 8 mm de grosor."
+  },
+  {
+   "id": "x04_german_bowl",
+   "kind": "edge",
+   "expect": "design",
+   "device_id": null,
+   "request": "Eine kleine flache Schale für Schlüssel"
+  },
+  {
+   "id": "x05_zero_size",
+   "kind": "edge",
+   "expect": "question",
+   "device_id": null,
+   "request": "A stand for my phone. The phone is 0 mm wide, 147 mm tall and 8 mm thick."
+  },
+  {
+   "id": "x06_taller_than_printer",
+   "kind": "edge",
+   "expect": "fail",
+   "device_id": null,
+   "request": "A cup 900 mm tall"
+  }
+ ]
+}

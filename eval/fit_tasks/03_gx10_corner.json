@@ -1,0 +1,17 @@
+{
+  "request": "A stacking corner bracket for this mini PC: it wraps one corner so a second unit can stack on top",
+  "device_id": "gx10",
+  "sheet": {
+    "part_type": "bracket",
+    "device_id": "gx10",
+    "orientation": {"tilt_deg": null, "face_up": "+Z"},
+    "clearance_mm": 0.3,
+    "min_wall_mm": 1.6,
+    "bed_mm": [220, 220, 250],
+    "open_ports": [],
+    "must_be_stable": true,
+    "max_overhang_frac": 0.1,
+    "objective": "min_material",
+    "notes": "Wraps one bottom corner of the device: a floor under the corner and walls on its two sides. Four of them carry one unit."
+  }
+}

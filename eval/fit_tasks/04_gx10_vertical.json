@@ -1,0 +1,17 @@
+{
+  "request": "A vertical stand that holds this mini PC upright on its side",
+  "device_id": "gx10",
+  "sheet": {
+    "part_type": "stand",
+    "device_id": "gx10",
+    "orientation": {"tilt_deg": 0, "face_up": "+Y"},
+    "clearance_mm": 0.3,
+    "min_wall_mm": 1.6,
+    "bed_mm": [220, 220, 250],
+    "open_ports": [],
+    "must_be_stable": true,
+    "max_overhang_frac": 0.1,
+    "objective": "min_material",
+    "notes": "The device stands on a thin side, 150 mm tall on a 150 x 51 mm footprint. Its own height axis is then level, so tilt_deg is 0."
+  }
+}

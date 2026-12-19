@@ -1,0 +1,17 @@
+{
+  "request": "A clip that grips the screen's top edge and holds a cable along the back, with the USB-C port left open",
+  "device_id": "zenscreen",
+  "sheet": {
+    "part_type": "clip",
+    "device_id": "zenscreen",
+    "orientation": {"tilt_deg": null, "face_up": "-Y"},
+    "clearance_mm": 0.3,
+    "min_wall_mm": 1.6,
+    "bed_mm": [220, 220, 250],
+    "open_ports": ["usb_c"],
+    "must_be_stable": false,
+    "max_overhang_frac": 0.1,
+    "objective": "min_material",
+    "notes": "Grips the screen's top edge; a channel behind the back (+Y) face holds a 5 mm cable running along X."
+  }
+}
