@@ -1,0 +1,17 @@
+experiment,condition,metric,value,ci_lo,ci_hi,n_tasks,n_runs
+L1,loop_off,solved_rate,0.6667,0.3333,0.9167,6,12
+L1,loop_off,solved_in_budget_rate,0.6667,0.3333,0.9167,6,12
+L1,loop_off,time_to_first_pass_s,54.1150,40.5134,84.3635,6,8
+L1,loop_off,pass_rate_iter_0,0.6667,0.3333,0.9167,6,12
+L1,loop_off,lineage_pass_rate_iter_0,0.2917,0.1250,0.5000,6,48
+L1,loop_on,solved_rate,0.6667,0.3333,0.9167,6,12
+L1,loop_on,solved_in_budget_rate,0.6667,0.3333,0.9167,6,12
+L1,loop_on,time_to_first_pass_s,51.8074,36.9878,75.7578,6,8
+L1,loop_on,pass_rate_iter_0,0.6667,0.3333,0.9167,6,12
+L1,loop_on,lineage_pass_rate_iter_0,0.2708,0.1250,0.4375,6,48
+L1,loop_on,pass_rate_iter_1,0.6667,0.3333,0.9167,6,12
+L1,loop_on,lineage_pass_rate_iter_1,0.2708,0.1250,0.4375,6,48
+L1,loop_on,pass_rate_iter_2,0.6667,0.3333,0.9167,6,12
+L1,loop_on,lineage_pass_rate_iter_2,0.2917,0.1250,0.4583,6,48
+L1,loop_on,pass_rate_iter_3,0.6667,0.3333,0.9167,6,12
+L1,loop_on,lineage_pass_rate_iter_3,0.3125,0.1458,0.4792,6,48
