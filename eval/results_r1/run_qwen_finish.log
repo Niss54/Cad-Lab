@@ -1,0 +1,55 @@
+start 10:55:36 at commit b39b467
+10:56:10 51 inputs, 36 already in runs_qwen.jsonl, 1 to review (with Qwen, with the bridge and the pose fix, pool of 4)
+[1/1] 96d39e79b815 live zenscreen stand: no_gain (bed_fit 141 mm over the bed -> bed_fit 141 mm over the bed, 32.0 s)
+10:56:44 51 inputs, 37 already in runs_qwen.jsonl, 1 to review (with Qwen, with the bridge and the pose fix, pool of 4)
+[1/1] c0718315f84a live zenscreen stand: no_gain (retained 200 % short -> retained 200 % short, 31.6 s)
+10:57:40 51 inputs, 38 already in runs_qwen.jsonl, 1 to review (with Qwen, with the bridge and the pose fix, pool of 4)
+[1/1] ba6d0ed6acb8 live zenscreen stand: improved (bed_fit 224 mm over the bed -> bed_fit 154 mm over the bed, 53.8 s)
+10:57:59 51 inputs, 39 already in runs_qwen.jsonl, 1 to review (with Qwen, with the bridge and the pose fix, pool of 4)
+[1/1] e63c58f0aac5 live zenscreen stand: passes (retained 45 % short -> passes (245.7 g), 16.9 s)
+11:01:24 51 inputs, 40 already in runs_qwen.jsonl, 1 to review (with Qwen, with the bridge and the pose fix, pool of 4)
+[1/1] d5204d2e8ffe live zenscreen stand: improved (doesn't build (2 pieces) -> collision 9,694 mm3, 202.5 s)
+11:01:24 a live run or review is going: waiting
+11:01:44 a live run or review is going: waiting
+11:02:04 a live run or review is going: waiting
+11:02:24 a live run or review is going: waiting
+11:02:44 a live run or review is going: waiting
+11:03:04 a live run or review is going: waiting
+11:03:24 a live run or review is going: waiting
+11:03:44 a live run or review is going: waiting
+11:04:04 a live run or review is going: waiting
+11:04:24 a live run or review is going: waiting
+11:04:44 a live run or review is going: waiting
+11:05:05 a live run or review is going: waiting
+11:05:25 a live run or review is going: waiting
+11:05:45 a live run or review is going: waiting
+11:06:05 a live run or review is going: waiting
+11:06:25 a live run or review is going: waiting
+11:06:45 a live run or review is going: waiting
+11:17:48 51 inputs, 41 already in runs_qwen.jsonl, 1 to review (with Qwen, with the bridge and the pose fix, pool of 4)
+[1/1] 7f2958d0806c live zenscreen stand: improved (collision 1.18 mm3 -> supported 8.8 % short, 43.9 s)
+11:24:24 51 inputs, 42 already in runs_qwen.jsonl, 1 to review (with Qwen, with the bridge and the pose fix, pool of 4)
+[1/1] 64d2ff25a078 live zenscreen stand: improved (retained 200 % short -> retained 187 % short, 52.5 s)
+11:28:11 51 inputs, 43 already in runs_qwen.jsonl, 1 to review (with Qwen, with the bridge and the pose fix, pool of 4)
+[1/1] c0ffb08021ab live zenscreen stand: improved (collision 8,504 mm3 -> collision 249 mm3, 224.1 s)
+11:28:11 a live run or review is going: waiting
+11:28:31 a live run or review is going: waiting
+11:28:51 a live run or review is going: waiting
+11:29:11 a live run or review is going: waiting
+11:29:31 a live run or review is going: waiting
+11:34:02 51 inputs, 44 already in runs_qwen.jsonl, 1 to review (with Qwen, with the bridge and the pose fix, pool of 4)
+[1/1] 388b75d40249 live zenscreen stand: improved (doesn't build (3 pieces) -> collision 34,022 mm3, 48.1 s)
+11:39:57 51 inputs, 45 already in runs_qwen.jsonl, 1 to review (with Qwen, with the bridge and the pose fix, pool of 4)
+[1/1] 794ad1947c74 live zenscreen stand: improved (retained 70 % short -> retained 35 % short, 48.4 s)
+11:41:05 51 inputs, 46 already in runs_qwen.jsonl, 1 to review (with Qwen, with the bridge and the pose fix, pool of 4)
+[1/1] 9dc3a9eb278c live zenscreen stand: improved (doesn't build (4 pieces) -> bed_fit 55 mm over the bed, 65.8 s)
+11:41:44 51 inputs, 47 already in runs_qwen.jsonl, 1 to review (with Qwen, with the bridge and the pose fix, pool of 4)
+[1/1] 5704feccd3fc live zenscreen stand: no_gain (retained 200 % short -> retained 200 % short, 37.4 s)
+11:42:47 51 inputs, 48 already in runs_qwen.jsonl, 1 to review (with Qwen, with the bridge and the pose fix, pool of 4)
+[1/1] e99f611172d1 live zenscreen stand: improved (bed_fit 83.8 mm over the bed -> supported 8.6 % short, 60.8 s)
+11:43:38 51 inputs, 49 already in runs_qwen.jsonl, 1 to review (with Qwen, with the bridge and the pose fix, pool of 4)
+[1/1] 00a6c976901a live zenscreen stand: improved (doesn't build (3 pieces) -> supported 15 % short, 48.5 s)
+11:44:29 51 inputs, 50 already in runs_qwen.jsonl, 1 to review (with Qwen, with the bridge and the pose fix, pool of 4)
+[1/1] 81cab5c71704 live zenscreen stand: improved (doesn't build (2 pieces) -> bed_fit 141 mm over the bed, 49.5 s)
+11:44:30 51 inputs, 51 already in runs_qwen.jsonl, 0 to review (with Qwen, with the bridge and the pose fix, pool of 4)
+R1Q DONE 11:44:30

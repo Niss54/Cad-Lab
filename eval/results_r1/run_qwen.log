@@ -1,0 +1,194 @@
+51 inputs, 0 already in runs_qwen.jsonl, 51 to review (with Qwen, with the bridge and the pose fix, pool of 4)
+[1/51] 840e393e8486 01_zenscreen_stand: improved (collision 49,355 mm3 -> supported 14.8 % short, 71.3 s)
+[2/51] b304733c2acf 06_gx10_tray: no_gain (supported 15 % short -> supported 15 % short, 30.6 s)
+[3/51] 2cefecd1c312 01_zenscreen_stand: improved (collision 16,725 mm3 -> supported 15 % short, 58.7 s)
+[4/51] 93337b898f9b 03_gx10_corner: no_gain (doesn't build (3 pieces) -> doesn't build (3 pieces), 26.1 s)
+[5/51] 7f03f725504a 04_gx10_vertical: improved (doesn't build (4 pieces) -> collision 3,540 mm3, 50.2 s)
+[6/51] 79066af28b19 01_zenscreen_stand: improved (collision 61.5 mm3 -> supported 15 % short, 54.5 s)
+[7/51] a826038cdf0b live zenscreen stand: improved (doesn't build (3 pieces) -> supported 10.3 % short, 39.3 s)
+[8/51] 350abd42af54 live zenscreen stand: improved (doesn't build (3 pieces) -> supported 15 % short, 58.1 s)
+[9/51] bb67b011d037 live zenscreen stand: improved (doesn't build (2 pieces) -> supported 11.2 % short, 48.5 s)
+[10/51] 2036ac30788a live zenscreen stand: no_gain (doesn't build (3 pieces) -> doesn't build (3 pieces), 31.3 s)
+[11/51] 56383a73582f live zenscreen stand: improved (retained 60 % short -> retained 15 % short, 69.2 s)
+[12/51] 96e499e3df93 live zenscreen stand: no_gain (retained 90 % short -> retained 90 % short, 34.9 s)
+[13/51] 09338036943e live zenscreen stand: no_gain (retained 200 % short -> retained 200 % short, 41.5 s)
+[14/51] 1ac76fccdf8d live zenscreen stand: improved (collision 5,800 mm3 -> supported 10.1 % short, 63.3 s)
+[15/51] 2d3ba1f4cd11 live zenscreen stand: improved (doesn't build (4 pieces) -> doesn't build (2 pieces), 40.6 s)
+[16/51] 8f32be4b80f5 live zenscreen stand: no_gain (retained 200 % short -> retained 200 % short, 38.6 s)
+[17/51] a1e093403ec6 live zenscreen stand: improved (collision 4,634 mm3 -> supported 11.7 % short, 51.6 s)
+[18/51] ed8f0f3e13d4 live zenscreen stand: improved (collision 339 mm3 -> supported 4.5 % short, 58.7 s)
+[19/51] 6f0ddcc18dd5 live zenscreen stand: no_gain (retained 90 % short -> retained 90 % short, 31.9 s)
+[20/51] cab8110f75e1 live zenscreen stand: passes (retained 25 % short -> passes (26.9 g), 25.6 s)
+[21/51] c7cb844443c3 live zenscreen stand: improved (bed_fit 141 mm over the bed -> bed_fit 140 mm over the bed, 50.1 s)
+[22/51] a4dabc2d7ad2 live zenscreen stand: no_gain (retained 200 % short -> retained 200 % short, 41.4 s)
+[23/51] fc43d7ddfd7c live zenscreen stand: passes (orientation 43.5 deg off -> passes (230.8 g), 14.8 s)
+[24/51] 8abce9c18274 live zenscreen stand: passes (doesn't build -> passes (123.3 g), 41.7 s)
+[25/51] 1612f6b8e0a8 live zenscreen stand: improved (doesn't build (2 pieces) -> supported 13.2 % short, 114.7 s)
+[26/51] a1dd824114b8 live zenscreen stand: no_gain (bed_fit 140 mm over the bed -> bed_fit 140 mm over the bed, 32.7 s)
+[27/51] 9aba0c657e99 live zenscreen stand: improved (doesn't build (2 pieces) -> supported 6.9 % short, 54.0 s)
+[28/51] 740b952b9c79 live zenscreen stand: no_gain (retained 200 % short -> retained 200 % short, 32.1 s)
+[29/51] b916204d529f live zenscreen stand: improved (doesn't build (2 pieces) -> retained 85 % short, 43.7 s)
+[30/51] 16e8966ab67a live zenscreen stand: improved (collision 25 mm3 -> supported 14.4 % short, 63.3 s)
+[31/51] 24b236d9c558 live zenscreen stand: no_gain (retained 200 % short -> retained 200 % short, 32.1 s)
+[32/51] 9c64245b231f live zenscreen stand: no_gain (bed_fit 140 mm over the bed -> bed_fit 140 mm over the bed, 30.1 s)
+[33/51] 0e8e62239d6d live zenscreen stand: improved (supported 15 % short -> supported 11.3 % short, 55.6 s)
+[34/51] e3fbc27ca8b0 live zenscreen stand: passes (orientation 44.1 deg off -> passes (532.2 g), 43.8 s)
+[35/51] bec46fccda9d live zenscreen stand: improved (collision 331 mm3 -> supported 3 % short, 45.0 s)
+[36/51] 26cf119dc925 live zenscreen stand: improved (collision 433 mm3 -> supported 2 % short, 44.4 s)
+Process SpawnProcess-4:
+Process SpawnProcess-1:
+Process SpawnProcess-2:
+Process SpawnProcess-3:
+Traceback (most recent call last):
+Traceback (most recent call last):
+Traceback (most recent call last):
+Traceback (most recent call last):
+  File "/usr/lib/python3.12/multiprocessing/process.py", line 314, in _bootstrap
+    self.run()
+  File "/usr/lib/python3.12/multiprocessing/process.py", line 108, in run
+    self._target(*self._args, **self._kwargs)
+  File "/usr/lib/python3.12/concurrent/futures/process.py", line 251, in _process_worker
+    call_item = call_queue.get(block=True)
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.12/multiprocessing/queues.py", line 102, in get
+    with self._rlock:
+  File "/usr/lib/python3.12/multiprocessing/synchronize.py", line 95, in __enter__
+    return self._semlock.__enter__()
+           ^^^^^^^^^^^^^^^^^^^^^^^^^
+KeyboardInterrupt
+  File "/usr/lib/python3.12/multiprocessing/process.py", line 314, in _bootstrap
+    self.run()
+  File "/usr/lib/python3.12/multiprocessing/process.py", line 108, in run
+    self._target(*self._args, **self._kwargs)
+  File "/usr/lib/python3.12/concurrent/futures/process.py", line 251, in _process_worker
+    call_item = call_queue.get(block=True)
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.12/multiprocessing/queues.py", line 103, in get
+    res = self._recv_bytes()
+          ^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.12/multiprocessing/connection.py", line 216, in recv_bytes
+    buf = self._recv_bytes(maxlength)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.12/multiprocessing/connection.py", line 430, in _recv_bytes
+    buf = self._recv(4)
+          ^^^^^^^^^^^^^
+  File "/usr/lib/python3.12/multiprocessing/connection.py", line 395, in _recv
+    chunk = read(handle, remaining)
+            ^^^^^^^^^^^^^^^^^^^^^^^
+KeyboardInterrupt
+  File "/usr/lib/python3.12/multiprocessing/process.py", line 314, in _bootstrap
+    self.run()
+  File "/usr/lib/python3.12/multiprocessing/process.py", line 108, in run
+    self._target(*self._args, **self._kwargs)
+  File "/usr/lib/python3.12/concurrent/futures/process.py", line 251, in _process_worker
+    call_item = call_queue.get(block=True)
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.12/multiprocessing/queues.py", line 102, in get
+    with self._rlock:
+  File "/usr/lib/python3.12/multiprocessing/synchronize.py", line 95, in __enter__
+    return self._semlock.__enter__()
+           ^^^^^^^^^^^^^^^^^^^^^^^^^
+KeyboardInterrupt
+  File "/usr/lib/python3.12/multiprocessing/process.py", line 314, in _bootstrap
+    self.run()
+  File "/usr/lib/python3.12/multiprocessing/process.py", line 108, in run
+    self._target(*self._args, **self._kwargs)
+  File "/usr/lib/python3.12/concurrent/futures/process.py", line 251, in _process_worker
+    call_item = call_queue.get(block=True)
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.12/multiprocessing/queues.py", line 102, in get
+    with self._rlock:
+  File "/usr/lib/python3.12/multiprocessing/synchronize.py", line 95, in __enter__
+    return self._semlock.__enter__()
+           ^^^^^^^^^^^^^^^^^^^^^^^^^
+KeyboardInterrupt
+Traceback (most recent call last):
+  File "/usr/lib/python3.12/asyncio/runners.py", line 118, in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.12/asyncio/base_events.py", line 687, in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+  File "/home/asus/caliper-dev/search/review.py", line 544, in review_design
+    rnd, carried = await _round(number, current, base, twin, sheet, box, k, chat, use_render, artifacts,
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/asus/caliper-dev/search/review.py", line 438, in _round
+    recs = await recommender.recommend(current, base.best_report, sheet, twin, png, feedback=escalation, **ask)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/asus/caliper-dev/agents/recommender.py", line 98, in recommend
+    recs, info = await chat(messages, temperature=0.4, max_tokens=2500, images=images, **shape)
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/asus/caliper-dev/llm/client.py", line 157, in chat_json
+    choice = await _post(client, body, info)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/asus/caliper-dev/llm/client.py", line 114, in _post
+    r = await client.post(url, json=body)
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/asus/caliper-venv/lib/python3.12/site-packages/httpx/_client.py", line 1859, in post
+    return await self.request(
+           ^^^^^^^^^^^^^^^^^^^
+  File "/home/asus/caliper-venv/lib/python3.12/site-packages/httpx/_client.py", line 1540, in request
+    return await self.send(request, auth=auth, follow_redirects=follow_redirects)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/asus/caliper-venv/lib/python3.12/site-packages/httpx/_client.py", line 1629, in send
+    response = await self._send_handling_auth(
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/asus/caliper-venv/lib/python3.12/site-packages/httpx/_client.py", line 1657, in _send_handling_auth
+    response = await self._send_handling_redirects(
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/asus/caliper-venv/lib/python3.12/site-packages/httpx/_client.py", line 1694, in _send_handling_redirects
+    response = await self._send_single_request(request)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/asus/caliper-venv/lib/python3.12/site-packages/httpx/_client.py", line 1730, in _send_single_request
+    response = await transport.handle_async_request(request)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/asus/caliper-venv/lib/python3.12/site-packages/httpx/_transports/default.py", line 394, in handle_async_request
+    resp = await self._pool.handle_async_request(req)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/asus/caliper-venv/lib/python3.12/site-packages/httpcore/_async/connection_pool.py", line 256, in handle_async_request
+    raise exc from None
+  File "/home/asus/caliper-venv/lib/python3.12/site-packages/httpcore/_async/connection_pool.py", line 236, in handle_async_request
+    response = await connection.handle_async_request(
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/asus/caliper-venv/lib/python3.12/site-packages/httpcore/_async/connection.py", line 103, in handle_async_request
+    return await self._connection.handle_async_request(request)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/asus/caliper-venv/lib/python3.12/site-packages/httpcore/_async/http11.py", line 136, in handle_async_request
+    raise exc
+  File "/home/asus/caliper-venv/lib/python3.12/site-packages/httpcore/_async/http11.py", line 106, in handle_async_request
+    ) = await self._receive_response_headers(**kwargs)
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/asus/caliper-venv/lib/python3.12/site-packages/httpcore/_async/http11.py", line 177, in _receive_response_headers
+    event = await self._receive_event(timeout=timeout)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/asus/caliper-venv/lib/python3.12/site-packages/httpcore/_async/http11.py", line 217, in _receive_event
+    data = await self._network_stream.read(
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/asus/caliper-venv/lib/python3.12/site-packages/httpcore/_backends/anyio.py", line 35, in read
+    return await self._stream.receive(max_bytes=max_bytes)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/asus/caliper-venv/lib/python3.12/site-packages/anyio/_backends/_asyncio.py", line 1407, in receive
+    await self._protocol.read_event.wait()
+  File "/usr/lib/python3.12/asyncio/locks.py", line 212, in wait
+    await fut
+asyncio.exceptions.CancelledError
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "/home/asus/caliper-dev/scripts/review_batch.py", line 416, in <module>
+    sys.exit(main())
+             ^^^^^^
+  File "/home/asus/caliper-dev/scripts/review_batch.py", line 405, in main
+    row = review_one(item, pool, chat=chat_json if args.qwen else None, bridge=args.bridge, pose=args.pose)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/asus/caliper-dev/scripts/review_batch.py", line 192, in review_one
+    result = asyncio.run(review_design(
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.12/asyncio/runners.py", line 194, in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.12/asyncio/runners.py", line 123, in run
+    raise KeyboardInterrupt()
+KeyboardInterrupt
+stopped Sun Oct 11 03:59:33 AM PDT 2026
