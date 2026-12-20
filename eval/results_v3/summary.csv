@@ -1,0 +1,12 @@
+experiment,condition,metric,value,ci_lo,ci_hi,n_tasks,n_runs
+L1n1v3,loop_on,solved_rate,0.6667,0.0000,1.0000,3,6
+L1n1v3,loop_on,solved_in_budget_rate,0.6667,0.0000,1.0000,3,6
+L1n1v3,loop_on,time_to_first_pass_s,13.8153,13.4420,14.1885,3,4
+L1n1v3,loop_on,pass_rate_iter_0,0.6667,0.0000,1.0000,3,6
+L1n1v3,loop_on,lineage_pass_rate_iter_0,0.6667,0.0000,1.0000,3,6
+L1n1v3,loop_on,pass_rate_iter_1,0.6667,0.0000,1.0000,3,6
+L1n1v3,loop_on,lineage_pass_rate_iter_1,0.6667,0.0000,1.0000,3,6
+L1n1v3,loop_on,pass_rate_iter_2,0.6667,0.0000,1.0000,3,6
+L1n1v3,loop_on,lineage_pass_rate_iter_2,0.6667,0.0000,1.0000,3,6
+L1n1v3,loop_on,pass_rate_iter_3,0.6667,0.0000,1.0000,3,6
+L1n1v3,loop_on,lineage_pass_rate_iter_3,0.6667,0.0000,1.0000,3,6

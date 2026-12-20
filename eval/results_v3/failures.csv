@@ -1,0 +1,4 @@
+experiment,condition,level,tag,count
+L1n1v3,loop_on,run,orientation,2
+L1n1v3,loop_on,lineage,orientation,2
+L1n1v3,loop_on,patch,no_gain,12

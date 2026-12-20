@@ -1,0 +1,173 @@
+plan: 24 runs, 0 already in eval/results_v2/runs.jsonl, 24 to go
+  L1N1 loop_off  n=1  max_iters=1 k=64 6/6 to run (old loop)
+  L1N1 loop_on   n=1  max_iters=4 k=64 6/6 to run (old loop)
+  L1n1v2 loop_off  n=1  max_iters=1 k=64 6/6 to run (new loop)
+  L1n1v2 loop_on   n=1  max_iters=4 k=64 6/6 to run (new loop)
+estimated time: 24 runs x 240 s budget = 96 min; at most 144 min if Qwen calls run past the budget
+[1/24] L1N1 loop_off 01_zenscreen_stand s0: not solved, closest fails valid_solid (12 s) | elapsed 12 s, ETA 5 min
+[2/24] L1N1 loop_on 01_zenscreen_stand s0: not solved, closest fails valid_solid (36 s) | elapsed 48 s, ETA 9 min
+[3/24] L1N1 loop_off 04_gx10_vertical s0: not solved, closest fails orientation (14 s) | elapsed 62 s, ETA 7 min
+[4/24] L1N1 loop_on 04_gx10_vertical s0: not solved, closest fails orientation (44 s) | elapsed 2 min, ETA 9 min
+[5/24] L1N1 loop_off 06_gx10_tray s0: not solved, closest fails supported (15 s) | elapsed 2 min, ETA 8 min
+[6/24] L1N1 loop_on 06_gx10_tray s0: not solved, closest fails supported (37 s) | elapsed 3 min, ETA 8 min
+[7/24] L1N1 loop_off 01_zenscreen_stand s1: not solved, closest fails retained (8 s) | elapsed 3 min, ETA 7 min
+[8/24] L1N1 loop_on 01_zenscreen_stand s1: not solved, closest fails retained (34 s) | elapsed 3 min, ETA 7 min
+[9/24] L1N1 loop_off 04_gx10_vertical s1: not solved, closest fails collision (11 s) | elapsed 4 min, ETA 6 min
+[10/24] L1N1 loop_on 04_gx10_vertical s1: not solved, closest fails collision (46 s) | elapsed 4 min, ETA 6 min
+[11/24] L1N1 loop_off 06_gx10_tray s1: solved in 6.8 s at iteration 0 (7 s) | elapsed 4 min, ETA 5 min
+[12/24] L1N1 loop_on 06_gx10_tray s1: solved in 6.8 s at iteration 0 (7 s) | elapsed 5 min, ETA 5 min
+[13/24] L1n1v2 loop_off 01_zenscreen_stand s0: not solved, closest fails valid_solid (10 s) | elapsed 5 min, ETA 4 min
+[14/24] L1n1v2 loop_on 01_zenscreen_stand s0: not solved, closest fails valid_solid (35 s) | elapsed 5 min, ETA 4 min
+[15/24] L1n1v2 loop_off 04_gx10_vertical s0: not solved, closest fails orientation (14 s) | elapsed 6 min, ETA 3 min
+[16/24] L1n1v2 loop_on 04_gx10_vertical s0: not solved, closest fails orientation (46 s) | elapsed 6 min, ETA 3 min
+[17/24] L1n1v2 loop_off 06_gx10_tray s0: not solved, closest fails supported (15 s) | elapsed 7 min, ETA 3 min
+[18/24] L1n1v2 loop_on 06_gx10_tray s0: not solved, closest fails supported (39 s) | elapsed 7 min, ETA 2 min
+[19/24] L1n1v2 loop_off 01_zenscreen_stand s1: not solved, closest fails retained (8 s) | elapsed 7 min, ETA 2 min
+[20/24] L1n1v2 loop_on 01_zenscreen_stand s1: not solved, closest fails retained (31 s) | elapsed 8 min, ETA 2 min
+[21/24] L1n1v2 loop_off 04_gx10_vertical s1: not solved, closest fails collision (10 s) | elapsed 8 min, ETA 69 s
+[22/24] L1n1v2 loop_on 04_gx10_vertical s1: not solved, closest fails supported (40 s) | elapsed 9 min, ETA 47 s
+[23/24] L1n1v2 loop_off 06_gx10_tray s1: solved in 7.0 s at iteration 0 (7 s) | elapsed 9 min, ETA 23 s
+[24/24] L1n1v2 loop_on 06_gx10_tray s1: solved in 6.8 s at iteration 0 (7 s) | elapsed 9 min, ETA 0 s
+done: 24 rows added to eval/results_v2/runs.jsonl in 9 min
+24 runs -> eval/results_v2/summary.csv, eval/results_v2/failures.csv
+  L1N1 loop_off  solved_rate               0.1667 [0.0000, 0.5000]  3 tasks, 6 runs
+  L1N1 loop_off  solved_in_budget_rate     0.1667 [0.0000, 0.5000]  3 tasks, 6 runs
+  L1N1 loop_off  time_to_first_pass_s      6.8120 [6.8120, 6.8120]  3 tasks, 1 runs
+  L1N1 loop_off  pass_rate_iter_0          0.1667 [0.0000, 0.5000]  3 tasks, 6 runs
+  L1N1 loop_on   solved_rate               0.1667 [0.0000, 0.5000]  3 tasks, 6 runs
+  L1N1 loop_on   solved_in_budget_rate     0.1667 [0.0000, 0.5000]  3 tasks, 6 runs
+  L1N1 loop_on   time_to_first_pass_s      6.8310 [6.8310, 6.8310]  3 tasks, 1 runs
+  L1N1 loop_on   pass_rate_iter_0          0.1667 [0.0000, 0.5000]  3 tasks, 6 runs
+  L1N1 loop_on   pass_rate_iter_1          0.1667 [0.0000, 0.5000]  3 tasks, 6 runs
+  L1N1 loop_on   pass_rate_iter_2          0.1667 [0.0000, 0.5000]  3 tasks, 6 runs
+  L1N1 loop_on   pass_rate_iter_3          0.1667 [0.0000, 0.5000]  3 tasks, 6 runs
+  L1n1v2 loop_off  solved_rate               0.1667 [0.0000, 0.5000]  3 tasks, 6 runs
+  L1n1v2 loop_off  solved_in_budget_rate     0.1667 [0.0000, 0.5000]  3 tasks, 6 runs
+  L1n1v2 loop_off  time_to_first_pass_s      7.0210 [7.0210, 7.0210]  3 tasks, 1 runs
+  L1n1v2 loop_off  pass_rate_iter_0          0.1667 [0.0000, 0.5000]  3 tasks, 6 runs
+  L1n1v2 loop_on   solved_rate               0.1667 [0.0000, 0.5000]  3 tasks, 6 runs
+  L1n1v2 loop_on   solved_in_budget_rate     0.1667 [0.0000, 0.5000]  3 tasks, 6 runs
+  L1n1v2 loop_on   time_to_first_pass_s      6.8200 [6.8200, 6.8200]  3 tasks, 1 runs
+  L1n1v2 loop_on   pass_rate_iter_0          0.1667 [0.0000, 0.5000]  3 tasks, 6 runs
+  L1n1v2 loop_on   pass_rate_iter_1          0.1667 [0.0000, 0.5000]  3 tasks, 6 runs
+  L1n1v2 loop_on   pass_rate_iter_2          0.1667 [0.0000, 0.5000]  3 tasks, 6 runs
+  L1n1v2 loop_on   pass_rate_iter_3          0.1667 [0.0000, 0.5000]  3 tasks, 6 runs
+# Caliper results
+
+Generated 2026-10-11T01:29:10 by eval/summarize.py at commit 2a6dd2e, from eval/results_v2/runs.jsonl (24 rows). Intervals are 95% bootstrap intervals over tasks (eval/metrics.py). Regenerate rather than edit.
+
+## E1
+
+Grammar + schema-enforced decoding vs free-form CadQuery code: same model, same task text, one design each.
+
+Not run yet.
+
+## L1
+
+The fix loop on vs off: the same designers, either repairing their designs or stopping at the first template.
+
+Not run yet.
+
+## E2
+
+Template only (its default params) vs template + parameter sweep.
+
+Not run yet.
+
+## E3
+
+How many designers run in parallel, under the same time budget.
+
+Not run yet.
+
+## L1v2
+
+L1 with the new repair steps: seat the device, the sweep's own range fixes, no set_param, collision report.
+
+Not run yet.
+
+## L1n1v2
+
+L1v2 with one designer, so the loop can't hide behind other first templates.
+
+12 rows over 3 tasks (01_zenscreen_stand, 04_gx10_vertical, 06_gx10_tray).
+Commit of the rows: 2a6dd2e (12 rows).
+
+| condition | n | max_iters | k | budget_s | no_set_param | sweep_fixes | seat_fix | collision_report |
+|---|---|---|---|---|---|---|---|---|
+| loop_off | 1 | 1 | 64 | 240.0 | true | true | true | true |
+| loop_on | 1 | 4 | 64 | 240.0 | true | true | true | true |
+
+| condition | metric | value | 95% CI | tasks | runs |
+|---|---|---|---|---|---|
+| loop_off | solved_rate | 16.7% | [0.0%, 50.0%] | 3 | 6 |
+| loop_off | solved_in_budget_rate | 16.7% | [0.0%, 50.0%] | 3 | 6 |
+| loop_off | time_to_first_pass_s | 7.0 | [7.0, 7.0] | 3 | 1 |
+| loop_off | pass_rate_iter_0 | 16.7% | [0.0%, 50.0%] | 3 | 6 |
+| loop_off | lineage_pass_rate_iter_0 | 16.7% | [0.0%, 50.0%] | 3 | 6 |
+| loop_on | solved_rate | 16.7% | [0.0%, 50.0%] | 3 | 6 |
+| loop_on | solved_in_budget_rate | 16.7% | [0.0%, 50.0%] | 3 | 6 |
+| loop_on | time_to_first_pass_s | 6.8 | [6.8, 6.8] | 3 | 1 |
+| loop_on | pass_rate_iter_0 | 16.7% | [0.0%, 50.0%] | 3 | 6 |
+| loop_on | lineage_pass_rate_iter_0 | 16.7% | [0.0%, 50.0%] | 3 | 6 |
+| loop_on | pass_rate_iter_1 | 16.7% | [0.0%, 50.0%] | 3 | 6 |
+| loop_on | lineage_pass_rate_iter_1 | 16.7% | [0.0%, 50.0%] | 3 | 6 |
+| loop_on | pass_rate_iter_2 | 16.7% | [0.0%, 50.0%] | 3 | 6 |
+| loop_on | lineage_pass_rate_iter_2 | 16.7% | [0.0%, 50.0%] | 3 | 6 |
+| loop_on | pass_rate_iter_3 | 16.7% | [0.0%, 50.0%] | 3 | 6 |
+| loop_on | lineage_pass_rate_iter_3 | 16.7% | [0.0%, 50.0%] | 3 | 6 |
+
+First failing check of each unsolved run:
+
+- loop_off: collision 1, orientation 1, retained 1, supported 1, valid_solid 1
+- loop_on: supported 2, orientation 1, retained 1, valid_solid 1
+
+## L1N1
+
+
+
+12 rows over 3 tasks (01_zenscreen_stand, 04_gx10_vertical, 06_gx10_tray).
+Commit of the rows: 2a6dd2e (12 rows).
+
+| condition | n | max_iters | k | budget_s | no_set_param | sweep_fixes | seat_fix | collision_report |
+|---|---|---|---|---|---|---|---|---|
+| loop_off | 1 | 1 | 64 | 240.0 | false | false | false | false |
+| loop_on | 1 | 4 | 64 | 240.0 | false | false | false | false |
+
+| condition | metric | value | 95% CI | tasks | runs |
+|---|---|---|---|---|---|
+| loop_off | solved_rate | 16.7% | [0.0%, 50.0%] | 3 | 6 |
+| loop_off | solved_in_budget_rate | 16.7% | [0.0%, 50.0%] | 3 | 6 |
+| loop_off | time_to_first_pass_s | 6.8 | [6.8, 6.8] | 3 | 1 |
+| loop_off | pass_rate_iter_0 | 16.7% | [0.0%, 50.0%] | 3 | 6 |
+| loop_off | lineage_pass_rate_iter_0 | 16.7% | [0.0%, 50.0%] | 3 | 6 |
+| loop_on | solved_rate | 16.7% | [0.0%, 50.0%] | 3 | 6 |
+| loop_on | solved_in_budget_rate | 16.7% | [0.0%, 50.0%] | 3 | 6 |
+| loop_on | time_to_first_pass_s | 6.8 | [6.8, 6.8] | 3 | 1 |
+| loop_on | pass_rate_iter_0 | 16.7% | [0.0%, 50.0%] | 3 | 6 |
+| loop_on | lineage_pass_rate_iter_0 | 16.7% | [0.0%, 50.0%] | 3 | 6 |
+| loop_on | pass_rate_iter_1 | 16.7% | [0.0%, 50.0%] | 3 | 6 |
+| loop_on | lineage_pass_rate_iter_1 | 16.7% | [0.0%, 50.0%] | 3 | 6 |
+| loop_on | pass_rate_iter_2 | 16.7% | [0.0%, 50.0%] | 3 | 6 |
+| loop_on | lineage_pass_rate_iter_2 | 16.7% | [0.0%, 50.0%] | 3 | 6 |
+| loop_on | pass_rate_iter_3 | 16.7% | [0.0%, 50.0%] | 3 | 6 |
+| loop_on | lineage_pass_rate_iter_3 | 16.7% | [0.0%, 50.0%] | 3 | 6 |
+
+First failing check of each unsolved run:
+
+- loop_off: collision 1, orientation 1, retained 1, supported 1, valid_solid 1
+- loop_on: collision 1, orientation 1, retained 1, supported 1, valid_solid 1
+
+## L1 at ? s, no seeds yet, before the device_pose prompt fix
+
+An earlier L1 run from the ~/caliper-eval checkout, made before the designer prompt's device_pose fix. From runs_l1_240s_before_fix.jsonl.
+
+Not copied in yet.
+
+## Loop smoke tests (scripts/loop_stats.py)
+
+Single smoke runs of the loop on one task, with no intervals: for checking the loop, not for claims.
+
+None saved.
+
+== done 2026-10-11 01:29:10

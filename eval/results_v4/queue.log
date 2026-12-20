@@ -1,0 +1,15 @@
+started Sun Oct 11 03:29:43 AM PDT 2026 at commit 97996fa; other evals: 0
+plan: 6 runs, 0 already in eval/results_v4/runs.jsonl, 6 to go
+  L1n1v4 loop_on   n=1  max_iters=4 k=64 6/6 to run (loop v4)
+estimated time: 6 runs x 240 s budget = 24 min; at most 36 min if Qwen calls run past the budget
+[1/6] L1n1v4 loop_on 01_zenscreen_stand s0: solved in 19.6 s at iteration 0 (21 s) | elapsed 21 s, ETA 2 min
+[2/6] L1n1v4 loop_on 04_gx10_vertical s0: solved in 17.6 s at iteration 1 (18 s) | elapsed 38 s, ETA 77 s
+[3/6] L1n1v4 loop_on 06_gx10_tray s0: solved in 14.4 s at iteration 0 (14 s) | elapsed 53 s, ETA 53 s
+[4/6] L1n1v4 loop_on 01_zenscreen_stand s1: solved in 8.8 s at iteration 0 (9 s) | elapsed 61 s, ETA 31 s
+[5/6] L1n1v4 loop_on 04_gx10_vertical s1: solved in 16.5 s at iteration 1 (16 s) | elapsed 78 s, ETA 16 s
+[6/6] L1n1v4 loop_on 06_gx10_tray s1: solved in 11.9 s at iteration 0 (12 s) | elapsed 90 s, ETA 0 s
+done: 6 rows added to eval/results_v4/runs.jsonl in 90 s
+6 runs -> eval/results_v4/summary.csv, eval/results_v4/failures.csv
+  L1n1v4 loop_on   solved_rate               1.0000 [1.0000, 1.0000]  3 tasks, 6 runs
+  L1n1v4 loop_on   solved_in_budget_rate     1.0000 [1.0000, 1.0000]  3 tasks, 6 runs
+  L1n1v4 loop_on   time_to_first_pass_s     14.7897 [13.1345, 17.0345]  3 tasks, 6 runs

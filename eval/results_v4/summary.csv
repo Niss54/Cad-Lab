@@ -1,0 +1,4 @@
+experiment,condition,metric,value,ci_lo,ci_hi,n_tasks,n_runs
+L1n1v4,loop_on,solved_rate,1.0000,1.0000,1.0000,3,6
+L1n1v4,loop_on,solved_in_budget_rate,1.0000,1.0000,1.0000,3,6
+L1n1v4,loop_on,time_to_first_pass_s,14.7897,13.1345,17.0345,3,6
