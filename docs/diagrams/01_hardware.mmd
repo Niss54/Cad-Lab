@@ -1,0 +1,79 @@
+---
+config:
+  layout: elk
+  flowchart:
+    wrappingWidth: 420
+---
+flowchart TB
+  SITE["Anyone with the public site's address<br/>the Vercel site and its bundled replay: diagram 13"]
+  VOICE["ElevenLabs and Twilio: the cloud services of Caliper Voice<br/>optional. Off at the check: GET /voice/status said enabled false<br/>diagram 12 shows what crosses and what never does"]
+
+  subgraph LAPTOP["Laptop on the same LAN, outside the boundary"]
+    direction LR
+    LBROWSER["Browser: http://169.233.72.176:8080/"]
+    DEPLOY["scripts/deploy_ui.ps1: npm run build, scp ui/dist, restart tmux api"]
+    EXPORT["scripts/export_tonight.ps1: scp results back"]
+    GIT["git push origin main (the GX10 only pulls)"]
+  end
+
+  subgraph GX10["PRIVACY BOUNDARY: the ASUS Ascent GX10. One NVIDIA GB10 chip, 128 GB unified memory shared by GPU and CPU"]
+    PRIV["What never leaves: the model and Caliper's own prompts to Qwen (llm/client.py posts to LLM_URL, http://127.0.0.1:8001, and llama-server listens on 127.0.0.1 only), every check (the pool), caliper.db, .env<br/>What leaves, and only when a client asks: the API's answers (events, designs, STL, PNG, results)<br/>Open to the network at the check: only :8080 (the API) and :22 (sshd). Every other listener is on loopback<br/>While tmux tunnel runs, :8080 also has a public address. There is no passcode: anyone can run Caliper. api/access.py counts the visitors who are not local (is_local): RUN_RULES on run starts, VOICE_RULES on voice, and POST /voice/call only from the venue<br/>One door reaches llama-server from outside: POST /llm/v1/chat/completions with the token CALIPER_LLM_TOKEN (api/agent_llm.py)<br/>Outside calls from the GX10: the tunnel, git pull, and scripts/smoke.py's git ls-remote. With Caliper Voice on, also ElevenLabs. It was off at the check: no ELEVENLABS_API_KEY in .env<br/>No design, mesh, check or device twin goes to a cloud service"]
+    KIOSK["scripts/kiosk.sh: Firefox --kiosk on the GX10's own screen<br/>opens http://localhost:8080 (not open at the check)"]
+
+    subgraph CPU["20 Arm cores: 10 Cortex-X925 + 10 Cortex-A725"]
+      subgraph APIS["tmux api: uvicorn api.main:app on 0.0.0.0:8080, in ~/caliper-api (scripts/start_api.sh)"]
+        ROUTES["api/access.py Access in front of every route<br/>REST: POST /runs, /runs/{run_id}/cancel, /review, /warmup<br/>GET /runs, /runs/{run_id}, /runs/{run_id}/twin, /status, /twins, /tasks, /telemetry, /review/examples<br/>GET /results, /results/files/{name}<br/>GET /designs/{design_id}/stl, /png, /step, /report.json, /template.json, /dims.csv, /print, /print.stl, /print.3mf, /print.md<br/>GET /reviews/{review_id}/stl, /png, /json, /step, /print, /print.stl, /print.3mf<br/>bring your own CAD (api/imports.py): POST /imports, /imports/{import_id}/units, /twins/from-import<br/>GET /imports/{import_id}, /stl, /step, and GET /twins/{twin_id}/stl<br/>Caliper Voice (api/voice.py): GET /voice/status, POST /voice/transcribe, /voice/speak, /voice/call<br/>the phone agent's door (api/agent_llm.py): POST /llm/v1/chat/completions, /llm/chat/completions<br/>the proof panel (api/proof.py): GET /proof, POST /proof/ping<br/>WebSocket /ws/runs/{run_id} (api/ws.py)<br/>app.frontend serves the built UI (ui/dist) at /"]
+        LIVE["api/live.py launch: a thread running asyncio.run(main()), where main awaits search.loop.run_design<br/>live.claim: one live run or one review at a time, live.cancel stops the run, live.replace makes room for a newer request"]
+        REV["api/review.py run: search.review.review_design"]
+        TEL["api/telemetry.run every 0.5 s: psutil, nvidia-smi, llama-server /slots"]
+        PROOF["api/proof.py: GET /proof reads nvidia-smi, llama-server /props and /slots, and telemetry.latest<br/>POST /proof/ping sends one fixed sentence, PING_PROMPT, to Qwen: diagram 17"]
+      end
+      POOL["checks/pool.make_pool: ProcessPoolExecutor, spawn start<br/>N_WORKERS=16 workers that preload cadquery<br/>run_checks, render_views, export_stl, and search/diagnose.py's plans"]
+      TUN["tmux tunnel: scripts/tunnel.sh<br/>cloudflared tunnel --no-autoupdate --url http://127.0.0.1:8080<br/>running at the check (Oct 11, 09:49 PDT)"]
+      UPD["scripts/auto_update.sh (tmux updater): off<br/>AUTO_UPDATE=0 in .env and no updater session at the check"]
+      EXPS["At the check (Oct 11, 09:49 PDT) the GX10 ran three sessions: tmux api, tmux qwen and tmux tunnel<br/>Other sessions come and go and are not part of the demo. Earlier that morning (07:58 PDT) tests of other work ran as<br/>tmux uxapi1, uxapi2, byoapi, byoapi2 (test APIs on 127.0.0.1:8094 to 8097)<br/>Experiments ran the same way, one session each with its own make_pool(16): tmux l5, e4 and e5 have finished<br/>not running: tmux evals, the session scripts/queue_evals.sh starts"]
+      TEMP["Only while a check runs: scripts/replay_check.py<br/>a temporary uvicorn with REPLAY=true on 0.0.0.0:8090 (scripts/finalize_demo.sh) or :8091 (scripts/smoke.py)<br/>its own DB_PATH and ARTIFACT_DIR, it stops itself"]
+    end
+
+    subgraph GPU["Blackwell GPU"]
+      QWEN["tmux qwen: llama-server on 127.0.0.1:8001 (scripts/start_qwen.sh)<br/>Qwen3.6-35B-A3B-UD-Q4_K_XL.gguf + mmproj-F16.gguf (vision)<br/>-ngl 999, --parallel 16, -c 262144, --jinja, --reasoning-budget 0, -fa on<br/>POST /v1/chat/completions, GET /slots, /props, /health, /v1/models"]
+    end
+    OLLAMA["Ollama on 127.0.0.1:11434: on the box, not part of Caliper<br/>scripts/hwcheck.sh only lists its models"]
+
+    subgraph DISK["Files on the GX10, in ~/caliper-api"]
+      DB[("caliper.db (SQLite): run, design, sample, report")]
+      ART[/"artifacts/: design_id.stl and .png, design_id_print.json, .stl and .3mf,<br/>runs/run_id.jsonl event logs, reviews/, imports/, twins_user/, voice/"/]
+      TWINS[/"twins/library/*.json, eval/fit_tasks/*.json"/]
+      RES[/"eval/results_final/ (RESULTS_DIR in .env): RESULTS.md, CLAIMS.md, SUMMARY.md, summary.csv, fig_*.png<br/>it comes in with git pull"/]
+      OUT[/"export/demo/run_id/ (scripts/finalize_demo.sh): first_green.txt, fixtures/, print/"/]
+    end
+  end
+
+  SITE == "HTTPS: only what api/access.py lets through" ==> TUN
+  TUN --> ROUTES
+  UPD -. "would restart tmux api" .-> APIS
+  LBROWSER == "HTTP + WebSocket over the LAN" ==> ROUTES
+  KIOSK -- "HTTP + WebSocket" --> ROUTES
+  ROUTES --> LIVE
+  ROUTES --> REV
+  ROUTES -. "api/voice.py, only with ELEVENLABS_API_KEY in .env" .-> VOICE
+  ROUTES -- "api/agent_llm.py _chat: the phone agent's questions, only with the token" --> QWEN
+  PROOF -- "GET /props, GET /slots, llm.client.chat_text" --> QWEN
+  LIVE -- "llm.client.chat_json: JSON + json_schema (+ PNG)" --> QWEN
+  REV -- "llm.client.chat_json" --> QWEN
+  EXPS -- "llm.client.chat_json" --> QWEN
+  TEL -- "GET /slots: n_decoded for tok/s" --> QWEN
+  LIVE -- "sweep jobs, a pool per run" --> POOL
+  REV -- "sweep jobs, review.shared_pool" --> POOL
+  POOL -- "STL, PNG" --> ART
+  TWINS -- "load_twin" --> ROUTES
+  LIVE -- "Recorder rows, store.append_run_log" --> DB
+  ROUTES -- "api/results.collect reads RESULTS_DIR" --> RES
+  ROUTES -- "api/print.py: print files" --> ART
+  DEPLOY == "ssh, scp" ==> APIS
+  EXPORT == "scp" ==> ART
+  GIT -. "git pull on the GX10" .-> APIS
+  OUT -. "its fixtures/ are played back" .-> TEMP
+
+  style GX10 stroke:#b42318,stroke-width:4px,stroke-dasharray: 12 6
+  style PRIV stroke:#b42318,stroke-width:2px

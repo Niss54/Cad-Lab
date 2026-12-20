@@ -1,0 +1,60 @@
+sequenceDiagram
+  autonumber
+  participant RP as ReviewPanel.tsx<br/>reviewApi.ts
+  participant API as api/main.py<br/>review_design route
+  participant SVC as api/review.py<br/>run, make_files
+  participant RD as search/review.py<br/>review_design
+  participant QWEN as llama-server :8001<br/>agents/recommender
+  participant POOL as checker pool<br/>review.shared_pool
+
+  RP->>API: GET /twins, GET /tasks, GET /review/examples
+  API-->>RP: twins, fit tasks, failed designs from grammar/examples/review/
+  RP->>API: POST /review {template, twin_id, task, rounds: 2} (postReview)
+  API->>API: load_twin(twin_id), sheet from eval/fit_tasks/task.json
+  API->>API: live.claim(review_id, kind="review") (409 while a live run or review holds it)
+  API->>SVC: asyncio.to_thread(review.run, review_id, template, twin, sheet, rounds)
+  SVC->>RD: asyncio.run(review_design(template, twin, sheet, k=64, pool=shared_pool(), artifact_dir=review_dir()))
+  RD->>POOL: baseline: sweep(template, k=64, seed=0)
+  POOL-->>RD: SweepResult, then measure() gives the baseline Measure
+
+  loop rounds while time is left (time_limit_s=240)
+    RD->>POOL: _round: render_views 768 px, or explain_pieces if it doesn't build
+    opt the first failure is collision
+      RD->>POOL: search/diagnose.collision_report: which ops overlap the device, by how many mm3, where in the device frame
+      POOL-->>RD: the report, as text
+    end
+    RD->>QWEN: recommender.recommend(collision_report, allowed_actions=REVIEW_ACTIONS, no set_param)
+    Note over RD,QWEN: schema_for_actions removes the other actions from the json_schema<br/>and limited_set refuses them, so chat_json retries once
+    QWEN-->>RD: RecommendationSet
+    opt a set_param lands inside its param's range (_covered)
+      RD->>RD: skip it (the sweep already tried those values) and ask once for replacements
+    end
+    opt not the structural round (sweep_fixes, on by default)
+      RD->>RD: search/sweep.range_recommendations: up to 2 set_range moves from the sweep's own samples, no LLM (source "sweep")
+    end
+    par asyncio.gather(_prove) for Qwen's fixes and the sweep's
+      RD->>RD: grammar/patch.apply_patch (PatchError means bad_patch)
+      RD->>POOL: sweep(patched, k=64, seed=0)
+      POOL-->>RD: verdict: proven_fix (now passes), improves (_better), no_gain, or bad_patch
+    end
+    RD->>RD: sort fixes, applied = the best proven_fix or improves
+    alt applied is a proven_fix
+      RD->>RD: stop: "passes"
+    else applied improves
+      RD->>RD: its sweep becomes the next round's baseline, stop when rounds are used up
+    else nothing helped, first time
+      RD->>RD: one structural round: STRUCTURAL_ACTIONS (replace_op, insert_ops, remove_op), told what the stalled round said
+    else nothing helped again
+      RD->>RD: stop: "no fix improved"
+    end
+  end
+  Note over RD: other stops: "time limit", "rounds used up", "recommender failed" (LLMError)
+
+  RD-->>SVC: ReviewResult {baseline, rounds, best_template, final, chain, stopped}
+  SVC->>POOL: make_files: export_stl + render_views 1024 px of best_template
+  SVC->>SVC: write artifacts/reviews/review_id.json, .stl, .png
+  SVC-->>API: JSON + stl_url, png_url
+  API->>API: live.release(review_id)
+  API-->>RP: 200 JSON (503 if Qwen can't be reached)
+  RP->>RP: chain line, rounds, verdict badges per fix
+  RP->>API: View best design: onShowDesign, GET /reviews/{review_id}/stl and /png

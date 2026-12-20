@@ -1,0 +1,64 @@
+sequenceDiagram
+  autonumber
+  participant UI as Browser UI<br/>App.tsx, useRunSocket.ts
+  participant API as api/main.py<br/>uvicorn :8080
+  participant LIVE as api/live.py<br/>run thread + _Bridge
+  participant DR as search/loop.py<br/>run_design
+  participant QWEN as llama-server :8001<br/>llm.client.chat_json
+  participant POOL as checker pool<br/>search/sweep.sweep
+
+  UI->>API: POST /runs {request, device_id, mode, n_designers}
+  API->>API: load_twin, live.claim(run_id) (409 if a run or review holds it)
+  API->>API: store.save_run(source="live"), ws.open_run, telemetry.start_logging
+  API->>LIVE: live.launch(run_id, request, twin, n, max_iters, time_budget_s)
+  API-->>UI: {run_id}
+  UI->>API: WebSocket /ws/runs/{run_id}
+  LIVE->>DR: threading.Thread, asyncio.run(run_design(..., emit=_Bridge.emit))
+  Note over LIVE,UI: every event goes _Emitter to _Bridge.emit, parse_event (api/events.py),<br/>call_soon_threadsafe, then ws.publish + store.append_run_log + Recorder.see
+
+  DR->>QWEN: agents/spec_agent.make_sheet: json_schema ConstraintSheet, temperature 0.1
+  QWEN-->>DR: ConstraintSheet
+  DR-->>UI: spec_ready {sheet}
+
+  par N lineages: asyncio.create_task(_lineage), hint_for(j), temperature 0.6 to 1.0
+    DR-->>UI: designer_started {designer_id, hint}
+    DR->>QWEN: agents/designer.propose: shared_prefix + hint, json_schema DesignTemplate
+    QWEN-->>DR: JSON, then grammar/fixup.tidy_template, then pydantic DesignTemplate (one retry)
+    DR-->>UI: template_ready {designer_id, template}
+    DR->>POOL: _sweep: sweep(template, k=64, seed=designer_id)
+    Note over POOL: sample_params: the defaults + 64 Latin hypercube samples (scipy qmc)<br/>checks/pool.check_many, batches of 64, timeout 5 s per sample
+    Note over POOL: checks/run_checks.run_checks per sample, stops at the first failure:<br/>1 valid_solid (compile_part, grammar/compile.compile_template)<br/>2 bed_fit, 3 collision, 4 clearance (enclosure, clip)<br/>5 supported (stand, mount), 6 orientation (when the sheet asks a tilt)<br/>7 retained (stand, mount), 8 ports_open, 9 stable (must_be_stable)<br/>10 printable, 11 material (grams_est, score)
+    POOL-->>DR: CheckReports ranked by search/fitness.fitness, SweepResult
+    DR-->>UI: sweep_progress {evaluated, passed, total} after each batch
+    opt the best sample doesn't build
+      DR-->>UI: compile_failed {error}
+    end
+
+    loop iterations 1 to max_iters - 1, while nothing passes
+      DR-->>UI: repair_started {summary, attempt}
+      DR->>POOL: render_views 768 px (4 views), or explain_pieces if it doesn't build
+      DR->>QWEN: agents/recommender.recommend: json_schema RecommendationSet + PNG
+      QWEN-->>DR: RecommendationSet, 1 to 6 recommendations, each a PatchOp
+      DR-->>UI: recommendations_ready {designer_id, iteration, recs}
+      loop each recommendation, best first, until one is kept
+        DR->>DR: grammar/patch.apply_patch (PatchError means bad_patch)
+        DR->>POOL: sweep the patched template, same seed
+        POOL-->>DR: SweepResult
+        DR->>DR: _better(new, best): kept, else no_gain
+      end
+      DR-->>UI: template_ready (only when a patch was kept)
+      DR-->>UI: iteration_done {designer_id, iteration, report, png_urls, kept}
+    end
+
+    alt a sample passed
+      DR->>POOL: export_stl + render_views 1024 px to artifacts/design_id.stl and .png
+      DR-->>UI: candidate_passed {designer_id, design_id, report, stl_url}
+    else 2 iterations without gain, max_iters used, time budget, or no valid template
+      DR-->>UI: designer_dead {designer_id, reason}
+    end
+  end
+
+  DR-->>UI: run_done {winners}
+  LIVE->>API: live.release(run_id), telemetry.stop_logging (_thread sends run_done itself if the run crashed)
+  Note over UI,DR: meanwhile api/telemetry.run sends telemetry {gpu_util, tok_per_s, cpu_cores, checks_per_s, mem_used_gb} every 0.5 s
+  UI->>API: GET /designs/{design_id}/stl and /png for the 3D viewer

@@ -1,0 +1,62 @@
+stateDiagram-v2
+  direction TB
+  state "Propose (iteration 0): agents/designer.propose" as Propose
+  state "Sweep: search/sweep.sweep, k=64, seed=designer_id" as Sweep0
+  state "Did any sample pass?" as Pass0
+  state "Iteration it starts: run.out_of_time()?" as Budget
+  state "Recommend: render_views or explain_pieces, then agents/recommender.recommend" as Recommend
+  state "Next recommendation, best first" as Next
+  state "grammar/patch.apply_patch" as Apply
+  state "bad_patch: PatchError" as BadPatch
+  state "Sweep the patch, same seed" as SweepPatch
+  state "search/loop._better(result, best)?" as Better
+  state "kept: the patch is the new current design (template_ready)" as Kept
+  state "no_gain: undo, keep the old design" as NoGain
+  state "Record: _record, iteration_done" as Record
+  state "Passed now?" as Pass1
+  state "Stop? no_gain = 0 if kept, else no_gain + 1" as Stop
+  state "Win: _win, export_stl + render_views 1024 px, candidate_passed" as Win
+  state "Dead: _dead, designer_dead" as Dead
+
+  [*] --> Propose: designer_started
+  Propose --> Dead: LLMError, "no valid template"
+  Propose --> Sweep0: template_ready
+  Sweep0 --> Pass0
+  Pass0 --> Win: n_passed > 0
+  Pass0 --> Budget: no sample passed, it = 1
+  Budget --> Dead: yes, "time budget used up after it iterations"
+  Budget --> Recommend: no, repair_started
+  Recommend --> Next: RecommendationSet, recommendations_ready
+  Recommend --> Record: LLMError, "recommender failed" (keep the last version)
+  Next --> Apply: one left and time remains
+  Next --> Record: none left, or out of time
+  Apply --> BadPatch: invalid patch
+  Apply --> SweepPatch: patched template
+  BadPatch --> Next
+  SweepPatch --> Better
+  Better --> Kept: higher fitness, or fewer separate pieces
+  Better --> NoGain: not better
+  NoGain --> Next
+  Kept --> Record: stop trying the rest
+  Record --> Pass1
+  Pass1 --> Win: n_passed > 0
+  Pass1 --> Stop: still failing
+  Stop --> Dead: no_gain reaches 2, "2 iterations without gain"
+  Stop --> Dead: it = max_iters - 1, "max_iters iterations without passing"
+  Stop --> Budget: otherwise it + 1
+  Win --> [*]
+  Dead --> [*]
+
+  note left of Next
+    Qwen's recommendations first. With run_design(sweep_fixes=True)
+    the list also gets search/sweep.range_recommendations
+    (set_range moves from the sweep's samples, no LLM).
+    Since 451c145 it is on by default, and the exact fixes
+    (pose, seat, bridge, sweep) are tried before Qwen: see diagram 09.
+  end note
+
+  note right of Dead
+    Also dead: "crashed" (an exception in the lineage)
+    and "stopped at the time budget" (run_design waits
+    time_budget_s + 120 s, then cancels what is left)
+  end note
