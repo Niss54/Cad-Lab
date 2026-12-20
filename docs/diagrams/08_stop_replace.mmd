@@ -1,0 +1,67 @@
+sequenceDiagram
+  autonumber
+  participant RF as RequestForm.tsx<br/>submit, sendAnswer
+  participant APP as App.tsx<br/>onRun, onStop
+  participant API as api/main.py<br/>uvicorn :8080
+  participant LIVE as api/live.py<br/>_Bridge, _thread, replace
+  participant DR as search/loop.py<br/>run_design
+
+  Note over RF,DR: Run A is live: live.claim(run_id) holds the one slot. The newest request wins: a POST /runs replaces run A.<br/>Only two things answer 409 in create_run: a review holding the slot (_busy_message), and a run a script started with "source": "eval" (live.replaceable)
+  Note over RF,API: On run A's page, running = runId !== null && !finished (finished = run.winners !== null),<br/>so RequestForm.tsx shows a Stop button next to Run. Run still sends
+
+  opt A new request sent on run A's page (Run, or Enter in the Design task box)
+    RF->>APP: submit: send(request), which calls onRun(req). No dialog. (In the site's own replay submit plays the recording again)
+    APP->>API: onRun: startRun in api.ts, POST /runs {request, device_id, n_designers, mode}. device_id is null for "From the request"
+    opt device_id is null: the request itself says what the part fits
+      API->>API: create_run: spec_agent.plan_request(request), one Qwen call with the GeneralSpec schema, then resolve() keeps only numbers written in the request
+      alt a number only the person knows is missing
+        API-->>APP: 200 {question, missing_info} with the header x-caliper-nothing-started. Nothing starts and run A goes on
+        APP->>RF: setQuestion(res): the question shows under the task box. sendAnswer adds the answer on a new line and calls onRun again
+      else the request is complete
+        API->>API: the twin is a library twin, a twin from the person's sizes (save_temp_twin, "tmp_" id), or none (device_id "none")
+      end
+    end
+    API->>LIVE: live.replace(run A): cancel(run_id, REPLACED) sets bridge.reason = "replaced by a new request", store.set_stopped
+    LIVE->>DR: bridge.loop.call_soon_threadsafe(bridge.task.cancel)
+    alt run A lets go within REPLACE_WAIT_S (5 s)
+      DR-->>LIVE: run_design is cancelled at its await. _thread except: errors[run_id] = bridge.reason
+      LIVE-->>APP: _thread finally: RunDoneEvent(winners so far) on /ws/runs/{run A}, then release(run A)
+    else run A is stuck in a worker after 5 s
+      LIVE-->>APP: replace sends run A's RunDoneEvent itself and sets bridge.abandoned: whatever run A still emits is dropped
+      LIVE->>LIVE: telemetry.stop_logging(run A), errors[run A] = REPLACED, release(run A)
+    end
+    API->>API: create_run: live.claim(run B), store.save_run, ws.open_run, telemetry.start_logging
+    API->>LIVE: live.launch(run B, request, twin, n, max_iters, time_budget_s, and plan.run_args() for a request the spec read)
+    API-->>APP: {run_id}
+    APP->>APP: setRunId, setUrlRun, setReplacedBy: "Stopped the previous run and started this one." shows for 5 s
+    APP->>API: WebSocket /ws/runs/{run B}
+    opt api/access.py refuses the POST (a visitor through the tunnel, not the kiosk)
+      API-->>APP: 429 from RUN_RULES: one start every 30 s and 20 an hour per visitor. A question gave its hit back, so its answer is not refused
+      APP->>APP: setStartError: "Couldn't start the run: " and the 429 text. Run A goes on
+    end
+  end
+
+  Note over RF,DR: Stop. The Stop button runs only this block: no new run starts
+  RF->>APP: Stop button: onStop() (newDesign calls the same function)
+  APP->>API: cancelRun in api.ts: POST /runs/{run_id}/cancel
+  API->>LIVE: cancel_run: live.current() == run_id, then live.cancel(run_id)
+  LIVE->>LIVE: cancel: bridge.stopped = True, bridge.reason = STOPPED, store.set_stopped
+  LIVE->>DR: bridge.loop.call_soon_threadsafe(bridge.task.cancel)
+  API-->>APP: 200 {run_id, stopped: true} at once (409 "run_id isn't running, so there is nothing to stop" for any other id)
+  DR-->>LIVE: run_design is cancelled at its await. asyncio.run(main()) cancels the lineage tasks, raises asyncio.CancelledError
+  LIVE->>LIVE: _thread except: errors[run_id] = bridge.reason ("stopped by user")
+  LIVE-->>APP: _thread finally: bridge.emit(RunDoneEvent(winners=list(bridge.winners))), then _deliver: ws.publish on /ws/runs/{run_id}
+  LIVE->>LIVE: telemetry.stop_logging, _bridges.pop(run_id), release(run_id): the slot is free
+  APP->>APP: useRunSocket, run.ts applyEvent: run.winners is set, so finished is true and Stop is gone
+  APP->>API: fetchRun: GET /runs/{run_id}
+  API-->>APP: get_run: run.error = live.errors.get(run_id), or the stored run.stopped after a restart: "stopped by user"
+  APP->>APP: role="alert" under the form: "The run stopped early: stopped by user"
+
+  opt "+ New design" in the header, while the page's run is going
+    Note over RF,API: running is true, so the button calls setConfirmNew(true): dialog "Stop the current run?"<br/>with Stop and start new and Keep it running. Keep it running: setConfirmNew(false), nothing is sent
+    APP->>APP: Stop and start new: newDesign(true), which awaits onStop() (the Stop block above)
+    APP->>RF: clearShown, setRunId(null), setUrlRun(null), setQuestion(null), setResetKey: the brief empties. No POST /runs is sent
+  end
+
+  Note over APP,DR: Only a live run can be stopped or replaced. With REPLAY=true create_run never calls live.claim,<br/>and a review claims the slot as kind "review", so live.current() isn't that id and cancel_run answers 409.<br/>In the site's own replay (backend.ts isReplay), onStop returns at once
+  Note over RF,DR: tests/test_api.py test_cancel_ends_the_run_and_the_next_one_starts covers cancel, run_done, /status, run.error and the next POST /runs.<br/>tests/test_api_any_prompt.py covers replace, a stuck run, a script's run, the question and the run limit

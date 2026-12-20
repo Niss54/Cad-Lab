@@ -1,0 +1,209 @@
+classDiagram
+  direction LR
+
+  class DesignTemplate {
+    <<grammar/schema.py, frozen>>
+    strategy: str, max 120
+    params: list~Param~, 1 to 8. May be empty only when an op is imported
+    device_pose: DevicePose
+    ops: list~AnyOp~, 1 to 25. AnyOp is every Op plus ImportedOp
+    output: Ref
+  }
+  class Param {
+    name: str
+    min: float
+    max: float
+    default: float
+    unit: mm or deg
+  }
+  class DevicePose {
+    at: Vec3
+    rotate_deg: Vec3
+  }
+  class Op {
+    <<one of 16 op types>>
+    op: box, cylinder, polygon_extrude, hole, union, cut, intersect, fillet, chamfer, shell, translate, rotate, mirror, revolve, loft, hole_pattern
+    id: Id
+    fields of that op, e.g. size, at, a, b, target
+  }
+  class ImportedOp {
+    <<approved addition, never written by a designer>>
+    op: imported
+    id: Id
+    import_id: imp_ and 12 hex digits, made by POST /imports
+  }
+  class PatchedTemplate {
+    <<grammar/patch.py>>
+    notes: list~str~
+  }
+
+  class DeviceTwin {
+    <<twins/models.py, frozen>>
+    id: TwinId
+    name: str
+    mass_g: float or None
+    body: list~Primitive~
+    ports: list~Port~
+    support_face: Face
+    bbox_mm() tuple
+  }
+  class Primitive {
+    shape: box, cylinder or mesh
+    size: Vec3f or None
+    radius: float or None
+    height: float or None
+    at: Vec3f
+    file: str or None. Only a mesh has one, in MESH_SUFFIXES. Then size and at are its bounding box
+  }
+  class Port {
+    id: PortId
+    face: Face
+    center_uv: Vec2f
+    size_wh: Vec2f
+    keepout_depth_mm: float
+  }
+  class ConstraintSheet {
+    <<twins/models.py, frozen>>
+    part_type: stand, mount, bracket, enclosure, clip, object
+    device_id: TwinId. none means no device (NO_DEVICE)
+    orientation: Orientation
+    clearance_mm: float = 0.3
+    min_wall_mm: float = 1.6
+    bed_mm: Vec3f = 220, 220, 250
+    open_ports: list~PortId~
+    must_be_stable: bool
+    max_overhang_frac: float = 0.10
+    objective: min_material or max_wall
+    notes: str
+  }
+  class Orientation {
+    tilt_deg: float or None
+    face_up: Face
+  }
+
+  class CheckReport {
+    <<checks/report.py, frozen>>
+    design_id: str
+    sample_id: str
+    params: dict str to float
+    valid_solid: bool
+    bbox_mm: list~float~ or None
+    bed_ok: bool or None
+    collision_mm3: float or None
+    min_clearance_mm: float or None
+    ports_blocked: list~str~ or None
+    supported: bool or None
+    retained: bool or None
+    tilt_deg: float or None
+    stable: bool or None
+    overhang_frac: float or None
+    volume_mm3: float or None
+    grams_est: float or None
+    passed: bool
+    reasons: list~str~
+    score: float or None
+  }
+
+  class RecommendationSet {
+    <<grammar/patch.py>>
+    summary: str, max 200
+    recommendations: list~Recommendation~, 1 to 6
+  }
+  class Recommendation {
+    kind: fix, improve, add_feature
+    issue: str, max 200
+    evidence: check name, render view, or spec
+    change: PatchOp
+    expected: str, max 160
+    confidence: float 0 to 1
+  }
+  class PatchOp {
+    <<one of 7 actions>>
+    set_param: name, value
+    set_range: name, min, max
+    add_param: param
+    replace_op: id, op
+    insert_ops: after_id, ops 1 to 6
+    remove_op: id
+    set_pose: device_pose
+  }
+
+  class ReviewResult {
+    <<search/review.py>>
+    baseline: Measure
+    summary: str
+    fixes: list~ReviewedFix~
+    best_template: DesignTemplate or None
+    seconds: float
+    qwen_calls: int
+    error: str or None
+    rounds: list~ReviewRound~
+    final: Measure or None
+    chain: str
+    stopped: str
+    wasted_fixes: int
+  }
+  class ReviewRound {
+    round: int
+    baseline: Measure
+    summary: str
+    fixes: list~ReviewedFix~
+    applied: ReviewedFix or None
+    qwen_calls: int
+    error: str or None
+    structural: bool
+    allowed_actions: list~str~
+    rejected_replies: int
+    collision_report: str or None
+    seat_note: str or None
+    bridge_note: str or None
+    pose_note: str or None
+  }
+  class ReviewedFix {
+    kind: str
+    issue: str
+    evidence: str
+    expected: str
+    confidence: float
+    change: PatchOp
+    verdict: proven_fix, improves, no_gain, bad_patch
+    before_after: str
+    after: Measure or None
+    error: str or None
+    notes: list~str~
+    template: DesignTemplate or None
+    skipped: bool
+    source: qwen, sweep, seat, bridge, pose, cut
+  }
+  class Measure {
+    checks_passed: int
+    checks_total: int
+    first_failure: str
+    violation: float or None
+    unit: str
+    reason: str
+    pieces: int or None
+    grams: float or None
+    samples_passed: int
+    samples: int
+    params: dict str to float
+  }
+
+  DesignTemplate *-- Param
+  DesignTemplate *-- DevicePose
+  DesignTemplate *-- Op
+  DesignTemplate *-- ImportedOp
+  DesignTemplate <|-- PatchedTemplate
+  DeviceTwin *-- Primitive
+  DeviceTwin *-- Port
+  ConstraintSheet *-- Orientation
+  ConstraintSheet ..> DeviceTwin : device_id
+  RecommendationSet *-- Recommendation
+  Recommendation *-- PatchOp
+  PatchOp ..> PatchedTemplate : apply_patch(template, patch)
+  CheckReport ..> DesignTemplate : run_checks(template, params, twin, sheet)
+  ReviewResult *-- ReviewRound
+  ReviewResult *-- Measure
+  ReviewRound *-- ReviewedFix
+  ReviewedFix *-- PatchOp
+  ReviewedFix ..> DesignTemplate : template

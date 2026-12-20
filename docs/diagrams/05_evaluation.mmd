@@ -1,0 +1,52 @@
+---
+config:
+  layout: elk
+  flowchart:
+    wrappingWidth: 380
+---
+flowchart TB
+  TASKS[/"eval/fit_tasks/*.json<br/>request, device_id, frozen ConstraintSheet"/]
+
+  subgraph QUEUE["tmux evals: scripts/queue_evals.sh"]
+    PRE["checks first: llama-server /v1/models answers,<br/>/slots shows 0 busy, no other eval running"]
+    RUN["eval/run_eval.py --only L1, then E3, then E2<br/>--seeds 0,1 --budget 300 --reuse"]
+    PRE --> RUN
+  end
+
+  EXP["EXPERIMENTS:<br/>L1 loop_off (n=4, max_iters=1) vs loop_on (n=4, max_iters=4)<br/>E3 n1, n4, n16 (max_iters=4)<br/>E2 sweep_off (k=0) vs sweep_on (k=64)<br/>L1N1: L1 with n=1, only with --only L1N1 (not in the queue)"]
+  RUN -.- EXP
+  RUN -- "run_one: the task's sheet goes in, the spec agent never runs" --> LOOPF["search.loop.run_design<br/>(the same loop as a live run)"]
+  LOOPF -- "RunResult, build_row, append_row" --> RUNS
+  LOOPF -- "passed designs" --> AEVAL[/"artifacts/eval/*.stl"/]
+
+  E1["eval/e1.py --tasks --seeds<br/>(run by hand)"]
+  E1 -- "grammar arm: chat_json DesignTemplate + tidy_template, then sweep" --> RUNS
+  E1 -- "free-form arm: agents/freeform.write_code" --> SAND["eval/sandbox.run_freeform<br/>python -I in its own process, network guard,<br/>RLIMIT_CPU, RLIMIT_AS, timeout<br/>then check_freeform"]
+  SAND --> RUNS
+  E1 --> AE1[/"artifacts/e1/"/]
+
+  TASKS --> RUN
+  TASKS --> E1
+
+  RUNS[/"eval/results/runs.jsonl<br/>one row per run"/]
+  STATS[/"loop_stats*.json (scripts/loop_stats.py)<br/>runs_l1_240s_before_fix.jsonl"/]
+
+  RUNS --> METRICS["eval/metrics.py<br/>bootstrap_ratio, summarize, failure_counts"]
+  METRICS --> CSV[/"summary.csv, failures.csv"/]
+  RUNS --> FIGS["eval/figures.py"]
+  FIGS --> PNGS[/"fig_loop_by_iteration.png, fig_e3_parallel.png,<br/>fig_e2_sweep.png, fig_e1_grammar.png"/]
+  RUNS --> SUMM["eval/summarize.py (uses eval.metrics)"]
+  STATS --> SUMM
+  SUMM --> MD[/"RESULTS.md, stamped with the git commit"/]
+  RUN -. "at the end of the queue" .-> METRICS
+  RUN -. "at the end of the queue" .-> FIGS
+
+  subgraph APIR["api/results.py, RESULTS_DIR (default ~/caliper/eval/results; on the GX10 ~/caliper-api/eval/results_final)"]
+    COLLECT["collect(): RESULTS.md text, figures, summary rows,<br/>tables, file list, commit"]
+    FILES["file_path(name): only .png, .csv, .md inside the folder"]
+  end
+  MD --> COLLECT
+  CSV --> COLLECT
+  PNGS --> FILES
+  COLLECT -- "GET /results" --> TAB["ui/src/results/ResultsTab.tsx<br/>resultsApi.getResults, Markdown.tsx"]
+  FILES -- "GET /results/files/{name}" --> TAB

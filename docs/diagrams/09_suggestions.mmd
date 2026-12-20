@@ -1,0 +1,50 @@
+---
+config:
+  layout: elk
+  flowchart:
+    wrappingWidth: 400
+---
+flowchart TB
+  subgraph LOOP["search/loop.py _grow: one repair iteration of one lineage (no sample passes yet)"]
+    subgraph ORDER["Tried in this order. Each one runs only while nothing is kept yet"]
+      POSE["1. pose (run.pose_fix)<br/>first failure in POSE_CHECKS: orientation<br/>search/diagnose.pose_plan, pose_recommendation<br/>a set_pose that turns the device to the sheet's tilt_deg, then seats it"]
+      SEAT["2. seat (run.seat_fix)<br/>first failure in SEAT_CHECKS: supported, collision, retained<br/>search/diagnose.seat_plan, seat_recommendation<br/>a set_pose that moves the device along Z onto the part"]
+      BRIDGE["3. bridge (run.bridge_fix)<br/>the compile error says 'got N solids'<br/>search/diagnose.bridge_plan, bridge_recommendation<br/>insert_ops: a box that joins the two closest pieces"]
+      SWEEP["4. sweep (run.sweep_fixes)<br/>search/sweep.range_recommendations<br/>up to 2 set_range moves that the sweep's own samples point to"]
+      QWEN["5. qwen<br/>agents/recommender.recommend, RecommendationSet<br/>allowed_actions: NO_SET_PARAM, or STRUCTURAL_ACTIONS after a stall<br/>kinds fix, improve, add_feature<br/>LLMError: one PatchTry, action none, 'recommender failed'"]
+      POSE --> SEAT --> BRIDGE --> SWEEP --> QWEN
+    end
+    TRY["_try_in_order(run, lin, it, rep, candidates)<br/>for each (Recommendation, kind):<br/>grammar/patch.apply_patch, _sweep with the same seed, _better(result, rep.best)<br/>stops at the first kept one, or when run.out_of_time()"]
+    PT["PatchTry {action, kind, evidence, issue, outcome, fitness, detail, before, after}<br/>outcome: kept, no_gain, or bad_patch (PatchError)<br/>before, after: _state(result), 'passes' or 'check: reason'"]
+    EVT["_tries_for_event(tries)<br/>source = kind when it is in CHEAP_KINDS (pose, seat, bridge, sweep), else qwen<br/>summary = issue, or detail when there is no issue"]
+    POSE -- "(rec, pose)" --> TRY
+    SEAT -- "(rec, seat)" --> TRY
+    BRIDGE -- "(rec, bridge)" --> TRY
+    SWEEP -- "(rec, sweep)" --> TRY
+    QWEN -- "(rec, rec.kind)" --> TRY
+    TRY --> PT --> EVT
+  end
+
+  subgraph APIS["API on :8080"]
+    BR["api/live.py _Bridge.emit: parse_event (api/events.py)<br/>IterationDoneEvent.tries: list of TryInfo<br/>TryInfo {source, action, summary, outcome, before, after}<br/>_Bridge._deliver: ws.publish + store.append_run_log + Recorder.see"]
+    LOG[/"artifacts/runs/run_id.jsonl"/]
+    FIX[/"fixtures/demo_run.jsonl"/]
+    SOCK["WebSocket /ws/runs/{run_id}<br/>api/ws.py run_socket: the run's history first, then live"]
+    BR --> LOG
+    LOG -- "scripts/export_run.py" --> FIX
+    BR --> SOCK
+    FIX -- "REPLAY=true: api/replay.py play, parse_event, ws.publish" --> SOCK
+  end
+
+  subgraph UI["Browser UI"]
+    HIST["ui/src/useTelemetryHistory.ts, a socket of its own<br/>add(e), case iteration_done:<br/>h.tries[e.designer_id].push({iteration, tries})<br/>setHistory every 250 ms<br/>ui/src/types.ts TryInfo mirrors the event"]
+    APP["ui/src/App.tsx<br/>history = useTelemetryHistory(runId)"]
+    SUG["ui/src/components/Suggestions.tsx<br/>newest first, SHOWN = 6, then 'Show all N'<br/>each row: SOURCE (Pose, Seat, Bridge, Sweep, Qwen),<br/>VERDICT (kept, no gain, bad), iteration,<br/>ACTION for the patch action, summary, before → after<br/>the same fix again in one iteration is one row with × N"]
+    TILE["ui/src/components/DesignGrid.tsx fixesFor,<br/>then DesignTile.tsx fixes<br/>badge 'N fixes tried' when fixes > 0"]
+    HIST --> APP
+    APP -- "rounds = history.tries[designer.id], the selected designer" --> SUG
+    APP -- "fixesFor(designerId): the sum of tries.length" --> TILE
+  end
+
+  EVT -- "iteration_done {designer_id, iteration, report, png_urls, kept, tries}" --> BR
+  SOCK --> HIST

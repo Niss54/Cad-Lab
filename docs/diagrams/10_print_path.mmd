@@ -1,0 +1,60 @@
+---
+config:
+  layout: elk
+  flowchart:
+    wrappingWidth: 420
+---
+flowchart TB
+  subgraph SRC["1. A design passed: its mesh and its record"]
+    WIN["search/loop.py _win: a sample passed every check<br/>checks/geometry.export_stl in the pool: compile_part, then cq.exporters.export<br/>event candidate_passed {design_id, report, stl_url}"]
+    STL[/"artifacts/design_id.stl (ARTIFACT_DIR)"/]
+    REC["api/recorder.py Recorder.see<br/>store.set_constraint, save_design, save_sample, save_report"]
+    DB[("caliper.db<br/>run: constraint_json, device_id<br/>report: report_json, stl_path")]
+    RSTL[/"artifacts/reviews/review_id.stl<br/>review_id.json {twin_id, sheet, final}<br/>api/review.py make_files: export_stl of best_template"/]
+    WIN --> STL
+    WIN -- "spec_ready, candidate_passed" --> REC --> DB
+  end
+
+  subgraph APIP["2a. In the UI: api/print.py behind api/main.py. This path never slices"]
+    DREP["design_report(design_id)<br/>store.find_stl, store.design_record:<br/>the run's sheet and device, the best report"]
+    RREP["review_report(review_id)<br/>review.file_path for the .stl and the .json"]
+    CACHE["_report(key, stl, sheet, sheet_from, twin, grams_est, overhang_frac_check)<br/>one at a time (_lock)<br/>key_print.json next to the STL, made again when the STL or the twin file is newer<br/>key_print.stl and key_print.3mf beside it<br/>a replay fixture's STL: its files go to artifacts/print/"]
+    ROUTES["GET /designs/{design_id}/print, /print.stl, /print.3mf, /print.md<br/>GET /reviews/{review_id}/print, /print.stl, /print.3mf<br/>_print_lookup: NotFound is 404, ValueError is 422<br/>no 3MF: 404 with three_mf_note<br/>design_print_md: loads scripts/print_bundle.py and returns its print_md of the report"]
+    DREP --> CACHE
+    RREP --> CACHE
+    CACHE --> ROUTES
+  end
+
+  PANEL["ui/src/print/PrintPanel.tsx with printApi.ts getPrintReport, printFileUrl<br/>App.tsx shows it for a passed design (designId) or a review's best design (reviewId)<br/>Print-ready, or Not print-ready with reasons[0], then the Checklist rows<br/>Download STL, and Download 3MF when three_mf is true<br/>warnings from placeholder_twin, twin_accuracy, twin_newer_than_design<br/>its Slicer estimate row needs slicer = sliced, which api/print.py never sets<br/>ui/src/components/DownloadMenu.tsx, for a passed design: Print file (STL), Print file (3MF), PRINT.md<br/>both go through apiUrl, so the site's replay reads the bundled copies"]
+
+  subgraph BUNDLE["2b. For the printer: scripts/print_bundle.py"]
+    BUILD["build(target, twin_id, task, out, slice_it)<br/>target: a design id (store.find_stl) or a path to an STL<br/>_sheet_for: --task, else the run's sheet, else the fit task its id names"]
+    MD["print_md(report): the first line, from report_accuracy(report)<br/>placeholder: DO NOT PRINT: made for a placeholder device twin, not the real screen.<br/>estimated: CHECK_BEFORE_PRINTING (twins/accuracy.py)<br/>else, when twin_newer_than_design: DO NOT PRINT: made before the current device twin was saved<br/>else no warning: the file starts with # Print: design_id"]
+    FILES[/"export/print/design_id/ (or --out)<br/>part.stl, part.3mf, print_report.json, PRINT.md"/]
+    SLICE["slice_bundle(folder, report)<br/>find_slicer: $PRUSA_SLICER, then PATH, then WINDOWS_SLICER<br/>slice_command: --export-gcode, nozzle 0.4, layers 0.2, PLA at 210 and 60, 15% infill, 2 perimeters, supports off<br/>read_gcode: slicer_time, slicer_grams, slicer_version, slicer_settings, from the G-code's own comments<br/>no PrusaSlicer: slicer stays not sliced, slicer_error = no PrusaSlicer on this machine"]
+    ONLY["python scripts/print_bundle.py --slice-only FOLDER<br/>on a laptop that has PrusaSlicer. Standard library only<br/>adds part.gcode, writes print_report.json and PRINT.md again"]
+    BUILD --> MD --> FILES
+    BUILD -- "unless --no-slice" --> SLICE --> FILES
+    FILES -- "scp to the laptop" --> ONLY
+    ONLY --> SLICE
+  end
+
+  subgraph PR["3. Both call checks/print_ready.py: trimesh and numpy only, no CadQuery"]
+    PLACE["load(stl_path), then place(mesh)<br/>lowest point to z = 0, XY box centered on the origin, never rotated"]
+    CHECK["check_placed(mesh, moved, sheet, material, ...) returns a PrintReport<br/>watertight, is_volume, open_edges, bodies (body_count)<br/>fits_bed: the sheet's bed_mm less BED_MARGIN_MM = 5 on each side<br/>bed_contact_ok: bed_contact_mm2 at least MIN_BED_CONTACT_MM2 = 200<br/>needs_supports: overhang_fraction (checks/printability.py) over the sheet's max_overhang_frac<br/>grams at DENSITY_G_CM3 PLA 1.24. grams_agree: within GRAMS_AGREE_FRAC = 5% of the checker's grams_est<br/>twin_accuracy and placeholder_twin (twins/accuracy.py)<br/>print_ready: closed, one body, fits the bed, enough flat contact, no supports"]
+    WRITE["write_placed(mesh, folder, stem)<br/>stem.stl, and stem.3mf when trimesh can write one (else three_mf_note)<br/>twin_newer(stl_path, twin) fills twin_newer_than_design"]
+    PLACE --> CHECK --> WRITE
+  end
+
+  USERS["Who runs the bundle script<br/>scripts/finalize_demo.sh step c: print_bundle.py WINNER --twin zenscreen --out export/demo/run_id/print/WINNER<br/>scripts/smoke.py check_print: print_bundle.py --no-slice on the fixture's winner, then print_line<br/>the committed bundle: docs/print/mb169ck_stand/"]
+
+  STL -- "store.find_stl" --> DREP
+  DB -- "store.design_record" --> DREP
+  RSTL --> RREP
+  STL -- "store.find_stl, or any STL path" --> BUILD
+  DB -- "store.design_record" --> BUILD
+  USERS --> BUILD
+  CACHE -- "place, check_placed, write_placed, twin_newer" --> PLACE
+  BUILD -- "the same four calls" --> PLACE
+  ROUTES --> PANEL
+  ROUTES -- "/print.md" --> MD

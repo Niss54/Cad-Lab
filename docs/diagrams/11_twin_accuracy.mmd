@@ -1,0 +1,50 @@
+---
+config:
+  layout: elk
+  flowchart:
+    wrappingWidth: 400
+---
+flowchart TB
+  SET["scripts/set_twin.py --id --size --port --name<br/>writes the twin file"]
+  LIB[/"twins/library/*.json: each twin's name<br/>gx10.json: ASUS Ascent GX10<br/>zenscreen.json: ASUS ZenScreen MB169CK (spec size; USB-C position estimated, not measured)"/]
+  ACC["twins/accuracy.py twin_accuracy(twin): read from the name<br/>PLACEHOLDER in the name: placeholder<br/>ESTIMATED or NOT MEASURED in the name: estimated<br/>anything else: measured<br/>also accuracy_note, CHECK_BEFORE_PRINTING, ESTIMATED_NOTE, PLACEHOLDER_NOTE<br/>python3 -m twins.accuracy FILE prints the accuracy, a tab, the name"]
+  SET --> LIB --> ACC
+
+  subgraph UIL["1. Labels in the UI"]
+    TW["GET /twins (api/main.py list_twins)<br/>each twin, its bbox_mm and accuracy"]
+    FT["ui/src/components/FeatureTree.tsx<br/>twinAccuracy(twin): the accuracy field, else the same rule on the name<br/>approximate(twin): true unless measured<br/>approximateNote(twin): USB-C position estimated, not measured<br/>or Placeholder numbers, not measured"]
+    RFORM["components/RequestForm.tsx<br/>device option: name · approximate<br/>size line: W × D × H mm · approximate: the note"]
+    SCENE["components/SceneList.tsx<br/>twin row: · approximate (twinQualifier), the note in its tooltip"]
+    REVIEW["review/ReviewPanel.tsx<br/>twin option: name · approximate"]
+    TW --> FT
+    FT --> RFORM
+    FT --> SCENE
+    FT --> REVIEW
+  end
+
+  subgraph PRINT["2. The print guard"]
+    PRC["checks/print_ready.py check_placed<br/>PrintReport.twin_accuracy, placeholder_twin"]
+    PP["ui/src/print/PrintPanel.tsx, from GET /designs/{design_id}/print or /reviews/{review_id}/print<br/>placeholder_twin: Made for an approximate device twin: don't print yet<br/>estimatedTwin(report): Check before printing: the USB-C position on this device twin was estimated, not measured<br/>Twin used: name · approximate"]
+    PB["scripts/print_bundle.py report_accuracy(report), then print_md<br/>PRINT.md's first line. placeholder: DO NOT PRINT: made for a placeholder device twin, not the real screen.<br/>estimated: CHECK_BEFORE_PRINTING<br/>main prints the same warning"]
+    SMOKE["scripts/smoke.py<br/>twins_line: FAIL when GET /twins gives a twin no accuracy<br/>print_line: FAIL when PRINT.md's first line doesn't match the report's twin_accuracy"]
+    PRC --> PP
+    PRC --> PB --> SMOKE
+  end
+
+  subgraph FINAL["3. The finalize guard"]
+    FIN["bash scripts/finalize_demo.sh run_id [--allow-estimated] [--allow-placeholder]<br/>it stops with demo_facts.py's exit code when that isn't 0"]
+    FACTS["scripts/demo_facts.py check run_id --out DIR<br/>facts(run_id): twin_at_run, twin_accuracy. An unknown twin counts as placeholder<br/>accuracy(f), then refusal(f, allow_placeholder, allow_estimated)<br/>placeholder without --allow-placeholder: REFUSED, exit PLACEHOLDER_EXIT = 3<br/>estimated without --allow-estimated: REFUSED, exit ESTIMATED_EXIT = 4"]
+    OUTS[/"With the flag, every output in export/demo/run_id/ says the accuracy<br/>first_green.txt: twin accuracy: ...<br/>fixtures/README.md, written by readme(f): Twin accuracy: ...<br/>the closing summary: CHECK_BEFORE_PRINTING, or DO NOT PRINT for a placeholder"/]
+    FIN --> FACTS --> OUTS
+  end
+
+  subgraph PRE["4. Before a demo"]
+    PREF["scripts/preflight.sh check 3<br/>python3 -m twins.accuracy twins/library/zenscreen.json<br/>placeholder: FAIL, so NO-GO<br/>estimated: WARN twin: spec size, USB-C estimated. Still GO<br/>measured: OK<br/>file missing or unreadable: FAIL"]
+    READY["scripts/demo_ready.sh runs preflight.sh first"]
+    READY --> PREF
+  end
+
+  ACC --> TW
+  ACC --> PRC
+  ACC --> FACTS
+  ACC --> PREF

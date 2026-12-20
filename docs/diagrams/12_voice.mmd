@@ -1,0 +1,62 @@
+---
+config:
+  layout: elk
+  flowchart:
+    wrappingWidth: 420
+---
+flowchart TB
+  subgraph CLOUD["Outside the GX10: ElevenLabs and Twilio, the cloud services of Caliper Voice"]
+    STT["ElevenLabs speech to text, Scribe<br/>STT_MODEL scribe_v2"]
+    TTS["ElevenLabs text to speech, Flash<br/>TTS_MODEL eleven_flash_v2_5"]
+    AGENT["ElevenLabs Agents: the phone agent, AGENT_NAME Caliper<br/>first_message is {{summary}}. SYSTEM_PROMPT: Answer ONLY from this run summary: {{details}}<br/>its llm is custom-llm: it has no model of its own. It turns speech into text, posts the conversation to the GX10 and speaks the answer<br/>it hangs up after MAX_CALL_S (180 s), or after SILENCE_HANGUP_S (20 s) of silence"]
+    TWILIO["Twilio: the phone line<br/>ElevenLabs dials out through the Twilio number it imported (ELEVENLABS_PHONE_NUMBER_ID), outbound only"]
+    PHONE(["The phone that rings: CALIPER_NOTIFY_PHONE<br/>the page shows only its last 4 digits (mask_phone)"])
+  end
+
+  subgraph PAGE["The page, ui/src/voice/. On the kiosk (http://localhost:8080) it is on the GX10. On the public site it reaches the GX10 through the tunnel"]
+    VS["voiceApi.ts useVoiceStatus: GET /voice/status once per page load<br/>App.tsx: voiceOn = voice?.enabled === true. Every voice control here is drawn only when it is true"]
+    MIC["VoiceControls.tsx MicButton, in RequestForm.tsx: Speak the design task<br/>click, or hold V when no box has focus (holdKey)<br/>useRecorder: getUserMedia and MediaRecorder, MAX_RECORD_S (30 s) at most. micBlocked: the microphone only works on https or localhost<br/>transcribe(audio, seconds), then onSpoken: isRunCommand (run it, go) presses Run, any other text fills the Design task box"]
+    NARR["NarrateControl in the status bar (ChipDashboard.tsx): Narrate, off by default, and Mute<br/>useNarration reads the run's own /ws/runs/{run_id}<br/>narrate.ts Narrator: sentences built only from the run's events. No LLM writes them<br/>SpeechQueue: one sentence every 6 s at most, the most important first<br/>speaker.ts say: speak(text), then the browser plays the MP3"]
+    RV["ReviewVoice in ReviewPanel.tsx: say review it or read it (reviewCommand)<br/>Read aloud: speaker.sayAll(reviewSentences(result))"]
+    CM["CallMePanel, drawn only when call_enabled is true<br/>Call me when it's done: off by default, kept as caliper.callme in localStorage, rings once per run<br/>Call me now: for the last finished run<br/>callMe(runId, auto)"]
+    SET["VoiceSettings, in the Settings tab: shows status.privacy, the API's own PRIVACY sentence"]
+    OFFUI["When voice is off (enabled is false), or no API answers and the page plays the site's replay:<br/>no mic, no Narrate, no Read aloud, no Voice section in Settings, no phone panel<br/>RequestForm.tsx shows the plain Design task label"]
+  end
+
+  subgraph GX10["PRIVACY BOUNDARY: the GX10"]
+    ST["GET /voice/status (api/voice.py status): VoiceStatus {enabled, call_enabled, privacy, phone}<br/>enabled(): ELEVENLABS_API_KEY and ELEVENLABS_VOICE_ID are set<br/>call_enabled(): also ELEVENLABS_AGENT_ID, ELEVENLABS_PHONE_NUMBER_ID and CALIPER_NOTIFY_PHONE<br/>to a client that is not local, call_enabled is false and phone is empty"]
+    TR["POST /voice/transcribe (transcribe)<br/>webm, ogg or wav (AUDIO_TYPES), MAX_AUDIO_S (30 s) and MAX_AUDIO_BYTES (2 MB) at most, else 415 or 413<br/>client.speech_to_text.convert with STT_MODEL. Answers {text}"]
+    SP["POST /voice/speak (speak): SpeakRequest {text}, MAX_SPEAK_CHARS (400) at most<br/>cache_path: artifacts/voice/sha256.mp3. A sentence said before is served from the GX10 and sends nothing<br/>a new one: client.text_to_speech.convert with TTS_MODEL"]
+    LIMITS["Limits on the two routes above, for a client that is not local (is_local)<br/>api/access.py VOICE_RULES: 30 in 3600 s per visitor, each route<br/>_public_budget, shared by all of them: PUBLIC_TRANSCRIBE_RULES 6 a minute and 60 an hour,<br/>PUBLIC_SPEAK_RULES 20 a minute and 300 an hour (new sentences only)"]
+    CALL["POST /voice/call (call): CallRequest {run_id, auto}<br/>403 CALL_REFUSED unless is_local: api/access.py _guard, and the route again. 503 unless call_enabled(). 409 before run_done<br/>auto rings once per run (_called, artifacts/voice/calls.jsonl). CALL_COOLDOWN_S: 60 s between calls. VOICE_CALL_RULES: 3 in 3600 s<br/>run_events, run_facts, then summary = done_sentence(facts) and details = call_details(run_id, facts)<br/>client.conversational_ai.twilio.outbound_call, never retried"]
+    DOOR["api/agent_llm.py _chat: the one door from outside to llama-server<br/>POST /llm/v1/chat/completions (or /llm/chat/completions) with the bearer token CALIPER_LLM_TOKEN<br/>no token in .env: 404. Wrong or missing token: 401. RATE_RULES: 60 a minute. MAX_BODY_BYTES: 64 KB<br/>clean_messages: only role and text, the last MAX_MESSAGES (60)<br/>upstream_body: our model, temperature 0, MAX_TOKENS (120), thinking off. Nothing else from the caller is passed on<br/>_record: the question and the answer go to artifacts/voice/agent_llm.jsonl, which stays here"]
+    QWEN["tmux qwen: llama-server on 127.0.0.1:8001"]
+    TUN["tmux tunnel (scripts/tunnel.sh)"]
+    SETUP["Setup, run by hand on the GX10<br/>bash scripts/voice_env.sh: asks for each key with hidden input and writes ~/caliper-api/.env. --show lists them masked<br/>python scripts/voice_agent.py balance, twilio, verify, voices, token, llm, setup or agent<br/>token: make_token writes CALIPER_LLM_TOKEN. llm: check_llm asks Qwen through the tunnel and expects 401 without the token<br/>setup, only after check_llm passes: store_secret, custom_llm(url, model, secret_id), conversation_config, then agents.create or agents.update,<br/>and phone_numbers.create for the Twilio number, only for a Trial account (twilio_check)"]
+    NOW["On this GX10 at the check (Oct 11, 09:49 PDT) voice was off<br/>GET /voice/status said enabled false and call_enabled false<br/>.env had CALIPER_LLM_TOKEN and CALIPER_NOTIFY_PHONE, but no ELEVENLABS_API_KEY. artifacts/voice/ held no file<br/>so no voice control is drawn, and the voice routes answer 503 (_need_voice) before any call to ElevenLabs"]
+    NOTE["WHAT CROSSES THE BOUNDARY (the thick arrows). 1 to 3 only when voice is on, 4 only to a caller that holds the token<br/>1. the audio of a spoken request. Its text comes back<br/>2. one sentence at a time to read aloud. The page sends narrate.ts's sentences: counts, times, grams, the device's name, the name of a check and how far it missed, a fix in words<br/>3. for a call: the number to ring (to_number), summary and details. details is plain text: the request's first 300 characters, the device's name, designers and passed, run time, first passing design, lightest weight, print-ready yes or no, twin accuracy<br/>4. during a call: Qwen's answers, MAX_TOKENS (120) at most each. The agent's questions come in as text<br/>at setup: CALIPER_LLM_TOKEN as an ElevenLabs secret, the tunnel's address, the model's name, and the Twilio number with its SID and auth token<br/>To Twilio from the GX10: only scripts/voice_agent.py, in twilio_check and verify. The API never calls Twilio: ElevenLabs places the call<br/>The call's audio runs between the phone, Twilio and ElevenLabs. It never passes through the GX10<br/>NEVER CROSSES: the device twin (its dimensions and ports), a DesignTemplate, a mesh or a render (STL, 3MF, PNG), a CheckReport, Caliper's own prompts to Qwen, caliper.db<br/>tests/test_voice.py test_call_sends_only_the_summary_text, tests/test_agent_llm.py test_a_wrong_or_missing_token_never_reaches_qwen"]
+    TR ~~~ LIMITS
+    DOOR -- "llm_url(): LLM_URL + /v1/chat/completions" --> QWEN
+    TUN --> DOOR
+  end
+
+  VS -- "GET /voice/status" --> ST
+  MIC -- "POST /voice/transcribe: audio, duration_s" --> TR
+  NARR -- "POST /voice/speak {text}" --> SP
+  RV -- "POST /voice/speak {text}" --> SP
+  CM -- "POST /voice/call {run_id, auto}" --> CALL
+  TR == "1. the recording" ==> STT
+  STT -- "its text" --> TR
+  SP == "2. one sentence, as text" ==> TTS
+  TTS -- "MP3" --> SP
+  CALL == "3. to_number, dynamic_variables {summary, details}" ==> AGENT
+  AGENT -- "places the call" --> TWILIO
+  TWILIO -- "rings, speech both ways" --> PHONE
+  AGENT -- "the conversation as text, with the token" --> TUN
+  DOOR == "4. Qwen's answer, streamed back" ==> AGENT
+  SETUP -. "agents.create: SYSTEM_PROMPT, custom_llm, the secret" .-> AGENT
+  SETUP -. "twilio_check, verify" .-> TWILIO
+
+  style GX10 stroke:#b42318,stroke-width:4px,stroke-dasharray: 12 6
+  style NOTE stroke:#b42318,stroke-width:2px
+  style CLOUD stroke-dasharray: 6 4

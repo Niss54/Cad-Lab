@@ -1,0 +1,37 @@
+---
+config:
+  layout: elk
+  flowchart:
+    wrappingWidth: 380
+---
+flowchart TB
+  subgraph REC["1. Record: any live run"]
+    BRIDGE["api/live.py _Bridge._deliver:<br/>ws.publish + store.append_run_log + Recorder.see"]
+    LOG[/"artifacts/runs/run_id.jsonl<br/>every event, telemetry included"/]
+    ART[/"artifacts/design_id.stl and .png"/]
+    BRIDGE --> LOG
+  end
+
+  subgraph EXP["2. Export: python scripts/export_run.py run_id (on the GX10)"]
+    EXPORT["export(run_id, out_dir):<br/>parse_event per line, sort by t,<br/>copy the STL + PNG of each winner (candidate_passed)<br/>and the PNG of each reviewed design (iteration_done png_urls)"]
+  end
+  LOG --> EXPORT
+  ART --> EXPORT
+  EXPORT --> FIX[/"fixtures/demo_run.jsonl"/]
+  EXPORT --> ASSETS[/"fixtures/demo_assets/design_id.stl and .png"/]
+  SAMPLE[/"fixtures/sample_events.jsonl<br/>(used when demo_run.jsonl is missing)"/]
+
+  subgraph PLAY["3. Play: REPLAY=true in .env, no Qwen and no checks needed"]
+    POST["POST /runs: _replay_mode() is true<br/>store.save_run(source=replay), ws.open_run,<br/>telemetry.mark_replay (no live telemetry for this run)"]
+    REPLAY["api/replay.play(run_id, speed=REPLAY_SPEED)<br/>fixture_path(), parse_event, renamed():<br/>design and sample ids get the prefix run_id-<br/>sleeps until each event's recorded t"]
+    POST --> REPLAY
+  end
+  FIX --> REPLAY
+  SAMPLE -. "fallback" .-> REPLAY
+
+  REPLAY -- "ws.publish: the same event types as a live run" --> SOCK["WebSocket /ws/runs/{run_id}"]
+  REPLAY -- "Recorder.see" --> DB[("caliper.db rows")]
+  SOCK --> UI["Browser UI: useRunSocket, run.ts applyEvent<br/>the same grid, tiles, report and telemetry as live"]
+  UI -- "GET /runs/{run_id}" --> BADGE["source = replay: App.tsx shows the REPLAY badge"]
+  UI -- "GET /designs/{design_id}/stl and /png" --> FIND["store.find_asset: strips the run_id- prefix,<br/>looks in ARTIFACT_DIR, then fixtures/demo_assets"]
+  ASSETS --> FIND
