@@ -1,0 +1,46 @@
+sequenceDiagram
+  autonumber
+  participant APP as App.tsx, RequestForm.tsx<br/>onRun, sendAnswer
+  participant API as api/main.py<br/>create_run
+  participant SPEC as agents/spec_agent.py<br/>plan_request, resolve
+  participant TMP as twins/tmp.py<br/>make_temp_twin, find_twin
+  participant DR as search/loop.py<br/>run_design
+  participant CHK as checks/run_checks.py<br/>run_checks
+
+  APP->>API: startRun: POST /runs {request, device_id, n_designers, mode}
+  alt device_id is a twin's id (a device picked in the list)
+    API->>DR: live.launch(run_id, request, twin, ...): the run writes its own sheet (spec_agent.make_sheet) and uses search/hints.py, as in diagram 2
+  else device_id is null ("From the request")
+    API->>SPEC: plan_request(request): one chat_json call with the GeneralSpec schema and agents/prompts/spec_general.md, the library twins listed in it
+    SPEC->>SPEC: resolve: numbers_in(request). A size, a tilt or a bed size counts only when its number is written in the request
+    alt the text names a library device
+      SPEC-->>API: Plan(twin = the library twin, library = True). run_args() is empty, so the run goes as with a picked device
+    else a device of the person's own, with width, height and thickness in the text
+      SPEC->>TMP: make_temp_twin(name, width, height, thickness): a box in the twin frame, id "tmp_...", name ends "(from your numbers, not measured)"
+      SPEC-->>API: Plan(sheet, twin, hints = the spec's approaches, new_twin = True)
+      API->>TMP: save_temp_twin: artifacts/twins_tmp/{id}.json, for this run only
+    else no device (a cup, a hook, a knob)
+      SPEC-->>API: Plan(sheet with device_id "none", part_type "object" and part_size_mm if the request names sizes, twin = None, hints)
+    else a size is missing, or the text names no part
+      SPEC-->>API: Plan(question, missing_info), from question_for or NOT_CLEAR
+      API-->>APP: 200 {question, missing_info} with the header x-caliper-nothing-started. No run starts
+      APP->>APP: setQuestion: the question shows under the task box. sendAnswer adds the answer on a new line and sends the request again
+    end
+    API->>DR: live.launch(run_id, request, twin, ..., plan.run_args()): sheet, hints and tell_request = True
+  end
+
+  DR->>DR: _grow: designer.propose(sheet, twin, hint, request). twin_text says "none" when there is no device, request_text adds the person's own words
+  DR->>CHK: sweep, then run_checks(template, params, twin, sheet) for every sample
+  alt twin is None
+    Note over DR,CHK: valid_solid, bed_fit, size (size_reason, when the sheet has part_size_mm), then _part_checks:<br/>stable (when must_be_stable), printable, material
+    CHK-->>DR: CheckReport with collision_mm3, min_clearance_mm, supported, retained, tilt_deg and ports_blocked left null
+  else a library twin or a "tmp_" twin
+    CHK-->>DR: every check, as before. A "tmp_" twin has no ports and no mass, so stability counts the part only
+  end
+  DR-->>APP: spec_ready (the sheet), candidate_passed, run_done on /ws/runs/{run_id}
+  APP->>API: fetchRunTwin: GET /runs/{run_id}/twin when the sheet's device is not in GET /twins
+  API->>TMP: run_twin: find_twin(device_id). 404 when the run has no device
+  Note over APP,API: Run label: "Fits: (the device's name)" or "Freestanding part: checked for printability".<br/>With device_id "none" ReportPanel.tsx shows the device checks as "Not applicable"
+
+  Note over APP,CHK: No check looks for the features a request names (a lid, a handle, holes).<br/>search/free_part.py generate_free_part(request) runs the no-device path for a script and never asks a question
+  Note over APP,CHK: tests/test_spec_general.py, tests/test_api_any_prompt.py, tests/test_loop_nodevice.py and tests/test_nodevice.py cover this path.<br/>What happened on 30 requests: eval/results_any_prompt/RESULTS.md (scripts/any_prompt_test.py)

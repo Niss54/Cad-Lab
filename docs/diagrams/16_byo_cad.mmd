@@ -1,0 +1,43 @@
+flowchart TB
+  UI["UI: Import CAD (view rail button) or drop a file on the viewport<br/>imports/importApi.uploadCad: XMLHttpRequest with upload progress"]
+
+  subgraph UPLOAD["POST /imports: api/imports.py, upload"]
+    GATE["refused before parsing: suffix not .step .stp .stl .3mf .obj (415)<br/>over 50 MB (413), bytes that don't match the format (_sniff)<br/>binary STL header over 2,000,000 triangles, 3MF zip bomb (_zip_ok)"]
+    WORKER["read_upload in a worker process (checks.pool.make_pool, 180 s limit)<br/>nothing in the file is ever run"]
+    STEP["STEP: cq.importers.importStep, every solid fused<br/>units from the file (OpenCascade reads mm)"]
+    MESH["STL, 3MF, OBJ: trimesh.load(force=mesh)<br/>merge_vertices, fix_normals; mm assumed"]
+    NORM["scaled (POST /imports/{id}/units: mm, cm, in)<br/>moved so its bottom centre is the origin"]
+    SOLID["twins/shapes.check_solid for a mesh<br/>not watertight: fill_holes, else convex hull (flagged)<br/>over 6,000 triangles: fast_simplification<br/>mesh_solid: a face per triangle, BRepBuilderAPI_Sewing, MakeSolid"]
+    FILES[/"artifacts/imports/imp_id/<br/>original file, meta.json, model.stl (shown)<br/>check.brep (checked), model.step (STEP uploads)"/]
+  end
+
+  DIALOG["imports/ImportDialog: size in mm and inches, units switch, watertight warning<br/>Use as: Device to fit, Part to review, View only"]
+
+  subgraph DEVICE["Device to fit"]
+    FROM["POST /twins/from-import: name, rest face, ports, mass<br/>make_twin: DOWN_TURNS turn, then the twin frame"]
+    TWIN[/"artifacts/twins_user/cad_id/ (not in git)<br/>twin.json: body shape mesh, file body.brep, size, at<br/>body.brep, body.stl, meta.json"/]
+    LOAD["twins/models.load_twin falls back to the user folder<br/>grammar/compile._primitive: load_shape(body.brep)"]
+    CHECK["checks run on the real shape (collision, clearance, support)<br/>GET /twins lists it: accuracy from_cad, shape_note<br/>POST /runs with its device_id"]
+  end
+
+  subgraph REVIEW["Part to review"]
+    TPL["template: params [], device_pose (Auto-seat or exact)<br/>ops: imported op (grammar/schema.ImportedOp), output part"]
+    POST["POST /review; no task: imported_sheet (steady, every port clear)"]
+    FIX["search/review.review_design, IMPORT_ACTIONS insert_ops, set_pose<br/>seat and pose fixes; port cut (search/imported.port_cut_recommendations)<br/>Qwen's patches, all proven like the loop's"]
+    OUTR[/"best_template; /reviews/{id}/stl and /reviews/{id}/step"/]
+  end
+
+  VIEW["View only: a grey reference body (Viewer3D Reference, SceneList row)"]
+  STEPX["GET /designs/{id}/step, /reviews/{id}/step<br/>checks/geometry.export_step: cq.exporters.export STEP"]
+
+  UI --> GATE --> WORKER
+  WORKER --> STEP --> NORM
+  WORKER --> MESH --> NORM
+  NORM --> SOLID --> FILES
+  NORM --> FILES
+  FILES --> DIALOG
+  DIALOG --> FROM --> TWIN --> LOAD --> CHECK
+  DIALOG --> TPL --> POST --> FIX --> OUTR
+  DIALOG --> VIEW
+  CHECK --> STEPX
+  OUTR --> STEPX

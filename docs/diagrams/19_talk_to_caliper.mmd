@@ -1,0 +1,23 @@
+flowchart LR
+  %% Talk to Caliper: a phone call or the browser widget designs a part live on the GX10
+  CALLER["Caller's phone<br/>dials (762) 438-0998"]
+  WIDGET["Talk to Caliper button<br/>ui/src/voice/TalkButton.tsx<br/>ElevenLabs widget, https or localhost only"]
+  TWILIO["Twilio trial number<br/>incoming calls -> ElevenLabs<br/>(trial notice first: press a key)"]
+  subgraph CLOUD["ElevenLabs (cloud): the voice only"]
+    AGENT["Agent 'Caliper Talk'<br/>speech to text, text to speech<br/>LLM = Custom LLM, tools = 3 webhooks"]
+  end
+  TUNNEL["cloudflared tunnel<br/>scripts/tunnel.sh"]
+  subgraph GX10["ASUS Ascent GX10: every word and every number"]
+    DOOR["/llm/v1/chat/completions<br/>api/agent_llm.py, bearer token<br/>passes only start_design, run_status, devices"]
+    QWEN["Qwen3.6-35B-A3B<br/>llama-server 127.0.0.1:8001"]
+    TOOLS["/voice/tools/*<br/>api/voice_tools.py, x-caliper-tool-token<br/>start_design: like POST /runs, 4 designers, or a question<br/>run_status: counts, first pass, best grams, print-ready<br/>devices: the twins by name"]
+    NARR["api/narrate.py<br/>the narrator's sentences from the run's events"]
+    RUN["a real run<br/>designers + sweep + checks<br/>events, STL, print report"]
+  end
+  CALLER --> TWILIO --> AGENT
+  WIDGET --> AGENT
+  AGENT -- "conversation" --> TUNNEL --> DOOR --> QWEN
+  QWEN -- "tool call" --> DOOR -- "tool call back to ElevenLabs" --> AGENT
+  AGENT -- "webhook + token" --> TUNNEL --> TOOLS
+  TOOLS --> RUN
+  RUN --> NARR --> TOOLS

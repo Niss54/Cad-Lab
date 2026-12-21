@@ -1,0 +1,84 @@
+---
+config:
+  layout: elk
+  flowchart:
+    wrappingWidth: 400
+---
+flowchart TB
+  TASKS[/"eval/fit_tasks/*.json<br/>request, device_id, the frozen sheet"/]
+
+  subgraph RUNNERS["1. Who writes the rows, on the GX10"]
+    E1["E1: grammar vs free-form CadQuery<br/>eval/e1.py --tasks --seeds<br/>free-form arm: agents/freeform.write_code, eval/sandbox.run_freeform, check_freeform"]
+    RE["eval/run_eval.py --only NAME, from EXPERIMENTS<br/>E2: sweep_off, sweep_on. E3: n1, n4, n16. L1: loop_off, loop_on (OLD_LOOP)<br/>one designer: L1N1 (OLD_LOOP), L1n1v2 (V2_LOOP), L1n1v3 (V3_LOOP), L1n1v4 (V4_LOOP)<br/>L5: n1_loop_off, n1_loop_on, n4_loop_off, n4_loop_on (V4_LOOP). E4: see its own box<br/>run_one: search.loop.run_design with the task's sheet, then build_row, append_row<br/>--out, by default eval/results/runs.jsonl"]
+    R1["R1: review mode on real failed designs<br/>scripts/review_batch.py collect, run, summarize<br/>collect: failed first templates from E1's designs and the API's run logs<br/>run --bridge is R1v2, run --pose is R1v3, run --qwen adds Qwen<br/>review_one: search.review.review_design"]
+    OV["GPU and CPU overlap in live runs<br/>eval/overlap.py --logs --db: extract<br/>reads the API's artifacts/runs/*.jsonl and caliper.db"]
+    E4["E4: GPU and CPU work overlapped vs in turns<br/>eval/run_eval.py --only E4: overlap_on, overlap_off (n = 8, max_iters 1, k = 64, V4_LOOP)<br/>TIMED: plan() swaps the two conditions from one task and seed pair to the next<br/>run_one: _prime(sheet, twin, n) warms n of Qwen's slots, then class Watch<br/>Watch.emit keeps the run's events. Watch.sample calls api/telemetry.py's sample every WATCH_PERIOD_S = 0.5 s<br/>Watch.measures adds the busy shares and the times to the row. Watch.record is one line of telemetry.jsonl<br/>search/loop.py run_design(overlap=False): _Phases, so _on(run, 'gpu') and _on(run, 'cpu') take turns"]
+    E5["E5: the CADPrompt subset, no device, grammar vs free-form (and E1 again on the same prompts)<br/>eval/e5.py subset, truth, run, summarize<br/>truth: build_truth runs each expert script in eval/sandbox.run_freeform, then brep_job<br/>run: class E5, one design per prompt and mode<br/>grammar: chat_json, then grammar_job: sample_params (SWEEP_K = 32), compile_template, pick_sample<br/>freeform: chat_text, run_freeform, brep_job<br/>eval/cadprompt/score.py: one_solid, shape_points, chamfer against the expert's points"]
+  end
+
+  DATA[/"The CADPrompt dataset is not in this repo<br/>e5.py --data: the dataset's CADPrompt folder (eval/cadprompt/README.md says where it comes from)<br/>eval/cadprompt/subset.json holds only the ids that e5.py subset picked: 40 of 200, random.Random(0)<br/>read per prompt: PROMPT_FILE, and CODE_FILE (the expert's script)"/]
+
+  subgraph ROWS["2. The rows in git, one folder per session"]
+    OVN[/"eval/results_overnight/runs.jsonl<br/>E1, E2, E3, L1"/]
+    V2[/"eval/results_v2/runs.jsonl<br/>L1N1, L1n1v2"/]
+    V34[/"eval/results_v3/runs.jsonl: L1n1v3<br/>eval/results_v4/runs.jsonl: L1n1v4"/]
+    V5[/"eval/results_v5/runs.jsonl<br/>L5"/]
+    RR[/"eval/results_r1/<br/>inputs.jsonl, inputs_stats.json<br/>runs.jsonl (R1), runs_v2.jsonl (R1v2), runs_v3.jsonl (R1v3), runs_qwen.jsonl"/]
+    OS[/"eval/results_final/overlap_samples.jsonl"/]
+    E4R[/"eval/results_e4/<br/>runs.jsonl: E4<br/>telemetry.jsonl: each timed run's events and samples"/]
+    E5R[/"eval/results_e5/<br/>runs.jsonl: E5. ground_truth.jsonl: which expert scripts built<br/>RESULTS.md and fig_e5_cadprompt.png, from e5.py summarize"/]
+    OLD[/"Kept for the record, not read by build_final.py<br/>eval/results_l1/ (L1), eval/archive/caliper_eval_d0fe4c0/ (L1, L1v2, L1N1, L1n1v2)"/]
+  end
+
+  PERF["Per folder, after a session<br/>eval/metrics.py: summary.csv, failures.csv<br/>eval/figures.py: fig_*.png. eval/summarize.py: RESULTS.md<br/>scripts/queue_evals.sh runs all three after L1, E3, E2 (tmux evals)<br/>review_batch.py summarize: eval/results_r1/RESULTS.md"]
+
+  subgraph BUILD["3. python eval/build_final.py: build()"]
+    BF["OVERNIGHT and V2 are read by name<br/>_found(exp): rows of NEWER_LOOPS (L1n1v3, L1n1v4), claims.FULL_LOOP (L5), claims.TIMED (E4) and claims.BENCHMARK (E5) in any eval/results_*/runs.jsonl<br/>also by name: eval/results_e4/telemetry.jsonl, eval/results_e5/ground_truth.jsonl<br/>_reviews(): every runs*.jsonl in eval/results_r1*<br/>overlap.load(OUT), overlap.write, overlap.summary<br/>RESULTS.md sections: _section, _full_loop_section, _review_section, _timed_section (E4), _benchmark_section (E5)"]
+    MET["eval/metrics.py<br/>load_runs, summarize, failure_counts, write_csv<br/>bootstrap_ratio: the 95% interval, resampling tasks<br/>TIMED_METRICS (E4), bootstrap_median (E5)"]
+    CL["eval/claims.py<br/>build(): the Say and Don't say lines of CLAIMS.md<br/>full_loop_stats and _full_loop_sentence (L5), _loop_sentence, _r1_sentence, _overlap_sentence<br/>timed_sentences and _paired (E4), benchmark_sentences (E5)<br/>summary(): SUMMARY.md, one line per claim, then build_final.py's _negatives"]
+    FG["eval/figures.py<br/>fig_headline (with the review points), fig_loop_full (L5)<br/>fig_e4_overlap with e4_pair (E4's telemetry), fig_e5_cadprompt<br/>build_final.py's FIGURES: the other figures are copied from results_overnight and results_v2"]
+    BF --> MET
+    BF --> CL
+    BF --> FG
+    CL -- "rates and intervals" --> MET
+  end
+
+  FINAL[/"eval/results_final/<br/>RESULTS.md, CLAIMS.md, SUMMARY.md, README.md<br/>summary.csv, failures.csv, overlap.csv<br/>fig_headline.png, fig_e1_grammar.png, fig_e2_sweep.png, fig_e3_parallel.png,<br/>fig_loop_by_iteration.png, fig_loop_v1_v2.png, fig_loop_v4.png,<br/>fig_e4_overlap.png, fig_e5_cadprompt.png"/]
+
+  subgraph SHOW["4. Where the package is read"]
+    API["api/results.py<br/>results_dir(): RESULTS_DIR, on the GX10 ~/caliper-api/eval/results_final<br/>collect(): RESULTS.md's text and commit, figures, tables, files<br/>file_path(name): only .png, .csv and .md inside the folder"]
+    TAB["ui/src/results/ResultsTab.tsx<br/>resultsApi.ts getResults, Markdown.tsx<br/>shows the commit, every figure and RESULTS.md"]
+    SYNC["python scripts/sync_claims.py<br/>read_claims, then sync: the claims:say block and each claim: label<br/>--check changes nothing and exits 1 when a doc is out of date"]
+    DOCS[/"README.md, docs/DEVPOST.md, docs/PITCH.md"/]
+    API -- "GET /results, GET /results/files/{name}" --> TAB
+    SYNC --> DOCS
+  end
+
+  TASKS --> E1
+  TASKS --> RE
+  TASKS --> E4
+  DATA -.-> E5
+  E4 --> E4R
+  E5 --> E5R
+  E4R --> BF
+  E5R --> BF
+  E1 --> OVN
+  RE -- "E2, E3, L1" --> OVN
+  RE -- "L1N1, L1n1v2" --> V2
+  RE -- "L1n1v3, L1n1v4" --> V34
+  RE -- "L5" --> V5
+  R1 --> RR
+  OV --> OS
+  OVN --> PERF
+  V2 --> PERF
+  V34 --> PERF
+  OVN --> BF
+  V2 --> BF
+  V34 --> BF
+  V5 --> BF
+  RR --> BF
+  OS --> BF
+  BF --> FINAL
+  FINAL --> API
+  FINAL -- "CLAIMS.md" --> SYNC
+  style DATA stroke-dasharray: 6 4

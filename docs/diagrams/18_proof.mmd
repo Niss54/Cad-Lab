@@ -1,0 +1,32 @@
+sequenceDiagram
+  autonumber
+  participant PP as ProofPanel.tsx<br/>ProofButton, Panel
+  participant API as api/proof.py<br/>proof, ping
+  participant SMI as nvidia-smi
+  participant TEL as api/telemetry.py<br/>latest
+  participant QW as tmux qwen<br/>llama-server on 127.0.0.1:8001
+
+  Note over PP,QW: ChipDashboard.tsx, the status bar, holds ProofButton. Its label is "Proof: running on the ASUS GX10" when GET /status says machine is aarch64,<br/>else "Proof: where this runs". A link with ?proof=1 opens the panel at once. In the site's own replay (isReplay) there is no button: no machine answers
+
+  loop every 2 s while the panel is open
+    PP->>API: GET /proof
+    API->>SMI: gpu(): GPU_QUERY, one nvidia-smi call, 2 s at most
+    SMI-->>API: name, utilization.gpu, memory.used, memory.total
+    API->>QW: llm(): GET /props for model, n_ctx and total_slots, then GET /slots for is_processing
+    API->>TEL: telemetry.latest(): tok_per_s and cpu_cores from the 0.5 s sampler
+    API-->>PP: the readings
+  end
+  Note over PP,QW: GET /proof answers {hostname, machine, gpu, memory, llm, cpu, checker_pool_size, uptime_s, note}. note is NOTE: "No cloud AI is used for design or checking."<br/>checker_pool_size is N_WORKERS, 16 unless .env says otherwise. The GB10 prints [N/A] for memory, read as null: it is shared with the CPU.<br/>A value the machine can't give comes back null and shows as a dash
+
+  opt "Run a tiny live prompt"
+    PP->>API: POST /proof/ping
+    Note over PP,QW: The page sends no text: PING_PROMPT is fixed on the server.<br/>access.limiter.take: PING_RULES, 1 in 3 s and 60 in 3600 s per client_ip, and _ping_lock. Else 429
+    API->>SMI: _gpu_util() first, then _watch_gpu every 0.15 s
+    API->>QW: llm.client.chat_text(messages, max_tokens=PING_MAX_TOKENS), PING_TIMEOUT_S (20 s) at most
+    QW-->>API: text and info: tokens_out, seconds, tok_per_s
+    API-->>PP: the reply and its numbers
+  end
+  Note over PP,QW: POST /proof/ping answers {prompt, reply, tokens, seconds, tokens_per_s, gpu_before, gpu_peak, error}.<br/>gpu_before is the first reading and gpu_peak the highest one _watch_gpu saw. A slow or failed ping is shown in the panel as error, never raised
+
+  Note over PP,QW: Everything here is read on the GX10. The prompt goes to llama-server on 127.0.0.1:8001 like every other Qwen call
+  Note over PP,QW: tests/test_proof.py: test_proof_reads_the_gx10, test_unified_memory_reads_as_null, test_ping_sends_the_fixed_prompt, test_ping_is_limited_per_visitor

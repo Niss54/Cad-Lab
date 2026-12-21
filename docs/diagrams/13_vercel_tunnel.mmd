@@ -1,0 +1,61 @@
+---
+config:
+  layout: elk
+  flowchart:
+    wrappingWidth: 420
+---
+flowchart TB
+  subgraph PUBLIC["Outside the GX10: anyone with the site's address"]
+    subgraph PAGE["The page in a visitor's browser"]
+      MAIN["ui/src/main.tsx: decideBackend() before the first render"]
+      BACKEND["ui/src/backend.ts<br/>probeStatus: asks VITE_STATUS_PROXY (/api/gx10) first, else GET /status on API_URL, 4 s at most<br/>decideBackend: live when the GX10 answers, else replay (why: offline). #replay asks for the replay (why: asked)<br/>apiUrl(path): during a replay, staticUrl(path) gives the bundled copy of a read-only path<br/>switchTo(mode) reloads the page on the other backend"]
+      ACC["ui/src/components/AccessControls.tsx: there is no passcode and nothing to unlock<br/>BackendBanner: The GX10 is offline: showing a replay of a real run recorded on it<br/>useGx10Back asks every 30 s, then offers GX10 is back: switch to live<br/>a refused POST shows the API's own sentence: getJson in ui/src/api.ts throws the reply's detail"]
+      REPLAY["ui/src/replay.ts: loadRecording reads static/run.json and static/demo_run.jsonl<br/>startPlay, then ReplaySocket plays the events at their recorded times<br/>ui/src/api.ts openRunSocket: a ReplaySocket when isReplay(), else the GX10's /ws/runs/{run_id}"]
+      MAIN --> BACKEND
+    end
+
+    subgraph VERCEL["The Vercel site: static files and one function"]
+      VJSON["ui/vercel.json<br/>buildCommand: node scripts/build_static_data.mjs && npm run build, outputDirectory dist<br/>VITE_API_URL, the tunnel's address, is baked in at build time"]
+      STATIC[/"ui/public/static/, the bundled replay, served as /static/. Made by ui/scripts/build_static_data.mjs from<br/>fixtures/demo_run.jsonl, fixtures/demo_assets/ (png, stl)<br/>fixtures/static/: run.json, runs.json, twins.json, tasks.json, review_examples.json, results.json, designs/, print/<br/>and the results files that results.json names. A missing file fails the build"/]
+      FN["ui/api/gx10.js: GET /api/gx10, a Vercel Function<br/>asks VITE_API_URL/status from Vercel's side, 3.5 s at most<br/>answers {online: true, status} or {online: false, why}"]
+      VJSON --> STATIC
+    end
+
+    subgraph LAPTOP["On the laptop"]
+      EXPORT["python scripts/export_static.py [--api] [--check]<br/>saves the API's own answers for the recorded run into fixtures/static/<br/>--check only says whether they still match"]
+      VURL["bash scripts/vercel_api_url.sh URL, where the vercel CLI is logged in<br/>sets VITE_API_URL for production and preview, then vercel redeploy<br/>needed after every start of a quick tunnel: its address changes"]
+    end
+  end
+
+  subgraph GX10["PRIVACY BOUNDARY: the GX10"]
+    TUN["tmux tunnel: bash scripts/tunnel.sh start|stop|status<br/>cloudflared tunnel --no-autoupdate --url http://127.0.0.1:8080, a quick tunnel<br/>or ngrok on NGROK_DOMAIN when ngrok_ready<br/>start reads no passcode. It prints NOTE anyone who opens the site can start a run<br/>keeps artifacts/tunnel_url.txt and artifacts/tunnel.log"]
+    ACCESS["api/access.py Access: the middleware in front of every route (api/main.py)<br/>CORS_ORIGINS: OriginPolicy, exact origins and * patterns. Empty allows every origin<br/>a WebSocket whose Origin is not allowed, and not same_origin, is closed with 4403<br/>There is no passcode: anyone may use every route. _guard looks only at a POST<br/>is_local(scope): the peer address is in LOCAL_NETS and the request has no FORWARDING header<br/>LOCAL_NETS: 127.0.0.0/8, ::1/128, 10.0.0.0/8, 172.16.0.0/12, 192.168.0.0/16, 169.254.0.0/16 and the venue's 169.233.0.0/16<br/>FORWARDING: what cloudflared or ngrok adds on the way in, such as x-forwarded-for, cf-connecting-ip and cf-ray<br/>local (the kiosk, a laptop on the venue's network): _bucket gives None, so nothing is counted<br/>not local (every visitor through the tunnel): counted per client_ip"]
+    OPENR["Open to everyone the origin rule lets in, and never counted by _guard<br/>every GET: /status, /twins, /tasks, /runs, /runs/{run_id}, /runs/{run_id}/twin, /results, /results/files/{name}, /telemetry, /review/examples, /proof, /voice/status,<br/>and the files under /designs/{design_id}/, /reviews/{review_id}/, /imports/{import_id}/ and /twins/{twin_id}/stl<br/>WebSocket /ws/runs/{run_id}<br/>POST /runs/{run_id}/cancel, /review, /warmup<br/>bring your own CAD: POST /imports, /imports/{import_id}/units, /twins/from-import<br/>POST /proof/ping has its own limit in api/proof.py: PING_RULES"]
+    LIMITR["Counted or refused by _guard when the client is not local<br/>POST /runs: RUN_RULES, 1 in 30 s and 20 in 3600 s, then 429 with Retry-After. A start that failed, or a question in place of a run (NOTHING_STARTED), is given back<br/>POST /voice/transcribe and POST /voice/speak: VOICE_RULES, 30 in 3600 s each<br/>POST /voice/call: 403 CALL_REFUSED, Phone calls are only available at the venue.<br/>a local POST /voice/call is counted too: VOICE_CALL_RULES, 3 in 3600 s for everyone together"]
+    DOOR["api/agent_llm.py: the one door from outside to llama-server<br/>POST /llm/v1/chat/completions, only with the bearer token CALIPER_LLM_TOKEN<br/>no token in .env: 404. Wrong or missing token: 401<br/>diagram 12 shows who uses it"]
+    QWEN["tmux qwen: llama-server on 127.0.0.1:8001"]
+    API["tmux api: uvicorn api.main:app on :8080<br/>GET /status says call_allowed: true only to a local client"]
+    INSIDE["Leaves through the tunnel: the API's answers to a client that asked (events, designs, STL, PNG, results),<br/>and Qwen's short answers to a caller that holds CALIPER_LLM_TOKEN (the door)<br/>With Caliper Voice on, the API itself also calls ElevenLabs: diagram 12 lists what it sends<br/>Never leaves the GX10, tunnel or not<br/>the model and Caliper's own prompts to Qwen: llm/client.py posts to LLM_URL, http://127.0.0.1:8001<br/>the checks (the pool), caliper.db, .env"]
+    UPD["scripts/auto_update.sh, in tmux updater. Off unless AUTO_UPDATE=1 in .env<br/>every UPDATE_INTERVAL (120 s): check, and only when busy finds no live run and no review<br/>git pull --ff-only origin main, smoke (scripts/smoke.sh), then restart_api<br/>a failed smoke goes back to the old commit. Log: artifacts/auto_update.log"]
+    TUN --> ACCESS
+    ACCESS --> OPENR --> API
+    ACCESS --> LIMITR --> API
+    ACCESS --> DOOR
+    DOOR -- "llm_url(): LLM_URL + /v1/chat/completions" --> QWEN
+    UPD -. "restarts tmux api" .-> API
+  end
+
+  BACKEND -- "GET /api/gx10" --> FN
+  FN == "GET /status" ==> TUN
+  BACKEND == "live: every API call and the run socket go to VITE_API_URL" ==> TUN
+  ACC -- "useGx10Back: probeStatus" --> BACKEND
+  BACKEND -- "replay: only static files" --> STATIC
+  REPLAY --> STATIC
+  EXPORT -- "GET, over the LAN" --> API
+  EXPORT -- "committed in fixtures/static/" --> STATIC
+  TUN -. "start prints the new address" .-> VURL
+  VURL --> VJSON
+  API ~~~ INSIDE
+
+  style GX10 stroke:#b42318,stroke-width:4px,stroke-dasharray: 12 6
+  style INSIDE stroke:#b42318,stroke-width:2px
