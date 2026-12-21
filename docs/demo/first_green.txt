@@ -1,0 +1,7 @@
+run run_6d631895, 8 designers, finished
+first green: 73.5 s (run_6d631895-d03i0)
+winners: 2
+total: 186.7 s
+Qwen tokens/s: 74 while generating, 73 mean over the run, 113 peak (365 samples; counts every request on llama-server)
+twin: ASUS ZenScreen MB169CK (spec size; USB-C position estimated, not measured)
+twin accuracy: estimated
