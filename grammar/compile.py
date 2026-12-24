@@ -9,6 +9,7 @@ from cadquery import Vector
 from pydantic import ValidationError
 
 from grammar.exprs import ExprError, eval_val
+from perf.dag import IncrementalDAG, IncrementalReport, TopoId, _extract_param_refs
 from grammar.schema import (
     MAX_HOLES,
     MAX_MM,
@@ -56,6 +57,150 @@ class CompileResult:
     op_index: int | None = None
     # fillets and chamfers that were left out because they couldn't be built ("op 7 fillet skipped: ...")
     notes: list[str] = field(default_factory=list)
+    # populated when compiled with an IncrementalCompileSession
+    incremental_report: IncrementalReport | None = None
+
+
+class IncrementalCompileSession:
+    """Caches real CadQuery op solids across repeated compilations using perf.dag.IncrementalDAG.
+
+    Uses Red-Green verification and output-hash backdating so parameter edits only rebuild
+    downstream OpenCascade solids whose inputs or resolved numeric expressions actually changed.
+    """
+
+    def __init__(self, template: DesignTemplate | dict) -> None:
+        self.template = template if isinstance(template, DesignTemplate) else DesignTemplate.model_validate(template)
+        self.dag = IncrementalDAG()
+        self.last_report: IncrementalReport | None = None
+        self._signature: str = self.template.model_dump_json()
+        self._ctx: tuple[dict[str, float], DeviceTwin | None, float] = ({}, None, 0.0)
+
+    def matches(self, template: DesignTemplate) -> bool:
+        return template.model_dump_json() == self._signature
+
+
+def _shape_hash(entry: dict) -> str:
+    """Deterministic fingerprint for a cached CadQuery op entry (supports backdating)."""
+    import hashlib
+    import json
+
+    if entry.get("error") is not None:
+        raw = json.dumps({"error": entry["error"], "op_index": entry.get("op_index")}, sort_keys=True)
+        return hashlib.sha256(raw.encode("utf-8")).hexdigest()
+
+    shape = entry.get("shape")
+    resolved = entry.get("resolved")
+    geom_sig: dict | None = None
+    if shape is not None:
+        try:
+            bb = shape.BoundingBox()
+            geom_sig = {
+                "vol": round(float(shape.Volume()), 6),
+                "area": round(float(shape.Area()), 6),
+                "bbox": [round(float(v), 5) for v in (bb.xmin, bb.ymin, bb.zmin, bb.xmax, bb.ymax, bb.zmax)],
+                "solids": len(shape.Solids()),
+            }
+        except Exception:
+            geom_sig = None
+    raw = json.dumps({"resolved": resolved, "geom": geom_sig, "notes": entry.get("notes", [])}, sort_keys=True, default=str)
+    return hashlib.sha256(raw.encode("utf-8")).hexdigest()
+
+
+def _resolve_op_value(val, ev: Ev):
+    if isinstance(val, list):
+        return [_resolve_op_value(x, ev) for x in val]
+    if isinstance(val, dict):
+        return {k: _resolve_op_value(v, ev) for k, v in val.items()}
+    if isinstance(val, (int, float)):
+        return float(val)
+    if isinstance(val, str):
+        try:
+            return round(float(ev(val)), 8)
+        except Exception:
+            return val
+    return val
+
+
+def _build_ops_incremental(
+    template: DesignTemplate,
+    params: dict[str, float],
+    twin: DeviceTwin | None,
+    clearance: float,
+    ev: Ev,
+    session: IncrementalCompileSession,
+) -> tuple[dict[str, cq.Shape], list[str], CompileResult | None, IncrementalReport]:
+    values = resolve_params(template, params)
+    dev = twin.bbox_mm() if twin is not None else None
+    dag = session.dag
+    session._ctx = (values, twin, float(clearance))
+
+    dag.set_input("twin_bbox", dev)
+    dag.set_input("clearance", float(clearance))
+    for pname, pval in values.items():
+        dag.set_input(f"param:{pname}", pval)
+
+    known_params = set(values.keys())
+    known_ops = {op.id for op in template.ops}
+    op_index_map = {op.id: i for i, op in enumerate(template.ops)}
+
+    # Ensure DAG nodes exist once per session
+    if not dag._nodes:
+        for i, op in enumerate(template.ops):
+            op_dict = op.model_dump()
+            op_refs = [r for r in _refs(op) if r in known_ops]
+            param_refs = sorted(p for p in _extract_param_refs(op_dict) if p in known_params)
+            deps = list(op_refs) + [f"param:{p}" for p in param_refs]
+            if dev is not None or "@dev" in str(op_dict):
+                deps.append("twin_bbox")
+            if "@clear" in str(op_dict):
+                deps.append("clearance")
+
+            def _make_compute(cur_idx: int, cur_op, cur_op_refs: list[str]):
+                def _compute(dep_vals: dict) -> dict:
+                    dep_shapes: dict[str, cq.Shape] = {}
+                    for r in cur_op_refs:
+                        up = dep_vals[r]
+                        if up.get("error") is not None:
+                            return {"shape": None, "error": up["error"], "op_index": up["op_index"], "notes": up.get("notes", []), "resolved": None}
+                        dep_shapes[r] = up["shape"]
+
+                    cur_values, cur_twin, cur_clearance = session._ctx
+                    cur_params = {k.removeprefix("param:"): v for k, v in dep_vals.items() if k.startswith("param:")}
+                    merged_params = {**cur_values, **cur_params}
+                    cur_ev = _evaluator(template, merged_params, cur_twin, cur_clearance)
+                    resolved = _resolve_op_value(cur_op.model_dump(), cur_ev)
+                    where = f"op {cur_idx} {cur_op.op}"
+                    for ref in _refs(cur_op):
+                        if ref not in dep_shapes:
+                            return {"shape": None, "error": f"{where}: unknown ref '{ref}'", "op_index": cur_idx, "notes": [], "resolved": resolved}
+                    op_notes: list[str] = []
+                    try:
+                        shape = _tidy(BUILDERS[cur_op.op](cur_op, cur_ev, dep_shapes))
+                    except _Skipped as e:
+                        shape = dep_shapes[cur_op.target]
+                        op_notes.append(f"{where} skipped: {e}")
+                    except Exception as e:
+                        return {"shape": None, "error": f"{where}: {_message(e)}", "op_index": cur_idx, "notes": op_notes, "resolved": resolved}
+                    return {"shape": shape, "error": None, "op_index": cur_idx, "notes": op_notes, "resolved": resolved}
+
+                return _compute
+
+            tid = TopoId(op_id=op.id, role=op.op, parents=tuple(deps))
+            dag.add_node(op.id, op.op, deps, _make_compute(i, op, op_refs), topo_id=tid, hash_fn=_shape_hash)
+
+    report = dag.evaluate_all()
+    session.last_report = report
+
+    built: dict[str, cq.Shape] = {}
+    notes: list[str] = []
+    for op in template.ops:
+        entry = dag._nodes[op.id].value
+        notes.extend(entry.get("notes", []))
+        if entry.get("error") is not None:
+            return built, notes, CompileResult(None, entry["error"], entry["op_index"], notes, report), report
+        built[op.id] = entry["shape"]
+
+    return built, notes, None, report
 
 
 def resolve_params(template: DesignTemplate, params: dict[str, float]) -> dict[str, float]:
@@ -451,6 +596,7 @@ def compile_template(
     params: dict[str, float],
     twin: DeviceTwin | None,
     clearance: float,
+    cache: IncrementalCompileSession | None = None,
 ) -> CompileResult:
     try:
         if not isinstance(template, DesignTemplate):
@@ -459,9 +605,13 @@ def compile_template(
     except (ValidationError, ValueError) as e:
         return CompileResult(None, str(e))
 
-    built: dict[str, cq.Shape] = {}
-    notes: list[str] = []
-    failed = _build_ops(template, ev, built, notes)
+    inc_report: IncrementalReport | None = None
+    if cache is not None and cache.matches(template):
+        built, notes, failed, inc_report = _build_ops_incremental(template, params, twin, clearance, ev, cache)
+    else:
+        built = {}
+        notes = []
+        failed = _build_ops(template, ev, built, notes)
     if failed is not None:
         return failed
 
@@ -470,11 +620,11 @@ def compile_template(
     where = f"op {i} {template.ops[i].op}"
     if len(solids) != 1:
         return CompileResult(
-            None, f"{where}: output '{template.output}' must be exactly one solid, got {len(solids)} solids", i, notes
+            None, f"{where}: output '{template.output}' must be exactly one solid, got {len(solids)} solids", i, notes, inc_report
         )
     if not solids[0].isValid():
-        return CompileResult(None, f"{where}: output '{template.output}' is 1 solid but not a valid one", i, notes)
-    return CompileResult(solids[0], notes=notes)
+        return CompileResult(None, f"{where}: output '{template.output}' is 1 solid but not a valid one", i, notes, inc_report)
+    return CompileResult(solids[0], notes=notes, incremental_report=inc_report)
 
 
 def output_pieces(template: DesignTemplate, params: dict[str, float], twin: DeviceTwin | None, clearance: float) -> list[cq.Solid]:
