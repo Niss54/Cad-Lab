@@ -20,6 +20,7 @@ from pydantic import BaseModel, Field
 
 from api import access, agent_llm, live, replay, results, review, store, telemetry, voice, voice_tools, ws
 from api import imports as imports_api
+from api import perf as perf_api
 from api import print as print_api
 from api import proof as proof_api
 from grammar.schema import DesignTemplate
@@ -67,6 +68,8 @@ app.include_router(agent_llm.router)
 app.include_router(voice_tools.router)
 # the "running on the GX10" proof panel: live readings and one tiny prompt
 app.include_router(proof_api.router)
+# Adaptive CAD Performance Platform: read-only profiler, LOD planner, incremental DAG
+app.include_router(perf_api.router)
 
 
 class RunRequest(BaseModel):
