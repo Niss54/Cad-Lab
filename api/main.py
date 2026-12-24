@@ -21,6 +21,7 @@ from pydantic import BaseModel, Field
 from api import access, agent_llm, live, replay, results, review, store, telemetry, voice, voice_tools, ws
 from api import collab as collab_api
 from api import imports as imports_api
+from api import interop as interop_api
 from api import perf as perf_api
 from api import print as print_api
 from api import proof as proof_api
@@ -73,6 +74,8 @@ app.include_router(proof_api.router)
 app.include_router(perf_api.router)
 # CAD Collaboration: content-addressed revisions, branches, semantic diff/merge, review layers & locks
 app.include_router(collab_api.router)
+# Loss-Aware Multi-CAD Interoperability: format routing, preflight, Canonical CAD-IR, Information Loss Ledger
+app.include_router(interop_api.router)
 
 
 class RunRequest(BaseModel):
