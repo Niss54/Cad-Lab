@@ -19,6 +19,7 @@ from fastapi import APIRouter, File, HTTPException, UploadFile
 from pydantic import BaseModel, Field
 
 from perf.dag import analyze_template_dag, build_template_dag
+from perf.native import native_capabilities
 from perf.optimizer import (
     SceneComponent,
     assess_runtime_health,
@@ -85,7 +86,9 @@ async def perf_health() -> dict[str, Any]:
         ram_pct = float(psutil.virtual_memory().percent)
     except Exception:
         pass
-    return assess_runtime_health(ram_percent=ram_pct)
+    out = assess_runtime_health(ram_percent=ram_pct)
+    out["native"] = native_capabilities()
+    return out
 
 
 @router.get("/samples")

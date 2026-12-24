@@ -11,6 +11,7 @@ Implements the research-backed, safety-first performance layer for Cad-Lab:
 
 from perf.benchmark import BenchmarkResult, compare_benchmarks, run_dag_benchmark, run_profile_benchmark
 from perf.dag import IncrementalDAG, IncrementalReport, MissingTopoError, TopoId, analyze_template_dag, build_template_dag
+from perf.native import analyze_stl_rust, check_stl_topology_cpp, native_capabilities
 from perf.optimizer import (
     DuplicateReport,
     LodDecision,
@@ -38,14 +39,17 @@ __all__ = [
     "SceneComponent",
     "TopoId",
     "analyze_file",
+    "analyze_stl_rust",
     "analyze_template_dag",
     "assess_runtime_health",
     "assign_task_aware_lod",
     "build_optimization_plan",
     "build_template_dag",
+    "check_stl_topology_cpp",
     "compare_benchmarks",
     "detect_duplicates",
     "float32_ulp",
+    "native_capabilities",
     "run_dag_benchmark",
     "run_profile_benchmark",
 ]

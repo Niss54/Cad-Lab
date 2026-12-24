@@ -1,0 +1,12 @@
+[package]
+name = "cad_fast_rs"
+version = "0.1.0"
+edition = "2021"
+authors = ["niss"]
+license = "MIT"
+description = "Zero-dependency Rust fast binary/ASCII STL parser, duplicate detector, float32 ULP analyzer, and SHA-256 hasher for Cad-Lab."
+
+[profile.release]
+opt-level = 3
+lto = true
+codegen-units = 1

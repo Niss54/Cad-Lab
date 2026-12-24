@@ -1,0 +1,21 @@
+cmake_minimum_required(VERSION 3.16)
+project(cad_sidecar LANGUAGES CXX)
+
+set(CMAKE_CXX_STANDARD 20)
+set(CMAKE_CXX_STANDARD_REQUIRED ON)
+
+add_executable(cad_sidecar cad_sidecar.cpp)
+if(MSVC)
+    target_compile_options(cad_sidecar PRIVATE /O2)
+else()
+    target_compile_options(cad_sidecar PRIVATE -O3)
+endif()
+
+# Optional OpenCASCADE 8.0.2 integration (compile OCCT with -DOCCT_MMGT_OPT_JEMALLOC where supported)
+option(ENABLE_OCCT "Enable optional OpenCASCADE B-Rep validation/healing backend" OFF)
+if(ENABLE_OCCT)
+    find_package(OpenCASCADE REQUIRED)
+    target_compile_definitions(cad_sidecar PRIVATE CADLAB_WITH_OCCT=1)
+    target_include_directories(cad_sidecar PRIVATE ${OpenCASCADE_INCLUDE_DIR})
+    target_link_libraries(cad_sidecar PRIVATE ${OpenCASCADE_LIBRARIES})
+endif()

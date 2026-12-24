@@ -30,3 +30,8 @@ ui/public/static/
 
 # tonight's copies from the GX10 (scripts/export_tonight.ps1); results worth keeping go in exports/
 export/
+
+# native compiled artifacts (rebuild with cargo build --release / g++ -O3)
+native/**/target/
+native/**/*.exe
+native/**/*.o

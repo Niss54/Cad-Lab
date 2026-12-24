@@ -1,0 +1,5 @@
+; Cad-Lab AutoCAD Core Console batch script
+; Usage: accoreconsole.exe /i "working_copy.dwg" /s "sanitize_dwg.scr" /l en-US
+(load "sanitize_dwg.lsp")
+_.QUIT
+_Y

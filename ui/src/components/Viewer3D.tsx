@@ -289,6 +289,17 @@ function CameraRig({
   return null
 }
 
+// three.js runs on WebGL 2 today; detect WebGPU availability so the viewer reports backend readiness clearly
+export type RenderBackend = 'webgpu-available (webgl2-active)' | 'webgl2' | 'unavailable'
+
+function detectRenderBackend(): RenderBackend {
+  const hasWebGpu = typeof navigator !== 'undefined' && 'gpu' in navigator && Boolean((navigator as { gpu?: unknown }).gpu)
+  if (webgl2()) {
+    return hasWebGpu ? 'webgpu-available (webgl2-active)' : 'webgl2'
+  }
+  return 'unavailable'
+}
+
 // three.js needs WebGL 2; a browser without it (or with it switched off) never mounts the canvas
 function webgl2(): boolean {
   try {
@@ -368,7 +379,8 @@ export default function Viewer3D({ subject, hasStl, twin, sheet, report, request
   const [view, setView] = useState<View>('model')
   const [renderFailed, setRenderFailed] = useState(false)
   // why 3D can't run in this browser, if it can't
-  const [glError, setGlError] = useState<string | null>(() => (webgl2() ? null : 'this browser has WebGL 2 turned off'))
+  const [renderBackend] = useState<RenderBackend>(() => detectRenderBackend())
+  const [glError, setGlError] = useState<string | null>(() => (renderBackend !== 'unavailable' ? null : 'this browser has WebGL 2 turned off'))
   const [look, setLook] = useState<{ dir: Vector3 | null; n: number }>({ dir: null, n: 0 })
   const canRender = Boolean(subject?.pngUrl) && !renderFailed
   // a new subject opens on its mesh, or on its render when it has no mesh
@@ -463,7 +475,7 @@ export default function Viewer3D({ subject, hasStl, twin, sheet, report, request
   )
 
   return (
-    <section aria-label="3D viewport" className="relative h-full min-h-0 overflow-hidden bg-canvas">
+    <section aria-label="3D viewport" data-render-backend={renderBackend} className="relative h-full min-h-0 overflow-hidden bg-canvas">
       {!glError && (
         <div className="absolute inset-0">
           <GlBoundary onFail={(m) => setGlError(`3D stopped (${m})`)}>
