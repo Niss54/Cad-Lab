@@ -35,3 +35,6 @@ export/
 native/**/target/
 native/**/*.exe
 native/**/*.o
+native/**/build/
+integrations/autocad/bin/
+integrations/autocad/obj/

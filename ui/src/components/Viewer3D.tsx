@@ -289,18 +289,10 @@ function CameraRig({
   return null
 }
 
-// three.js runs on WebGL 2 today; detect WebGPU availability so the viewer reports backend readiness clearly
-export type RenderBackend = 'webgpu-available (webgl2-active)' | 'webgl2' | 'unavailable'
+// Real Three.js WebGPU renderer with automatic WebGL 2 fallback
+export type RenderBackend = 'webgpu' | 'webgl2' | 'unavailable'
 
-function detectRenderBackend(): RenderBackend {
-  const hasWebGpu = typeof navigator !== 'undefined' && 'gpu' in navigator && Boolean((navigator as { gpu?: unknown }).gpu)
-  if (webgl2()) {
-    return hasWebGpu ? 'webgpu-available (webgl2-active)' : 'webgl2'
-  }
-  return 'unavailable'
-}
-
-// three.js needs WebGL 2; a browser without it (or with it switched off) never mounts the canvas
+// three.js needs WebGL 2 if WebGPU is unavailable; check baseline capability synchronously
 function webgl2(): boolean {
   try {
     const gl = document.createElement('canvas').getContext('webgl2')
@@ -309,6 +301,12 @@ function webgl2(): boolean {
   } catch {
     return false
   }
+}
+
+function initialBackend(): RenderBackend {
+  const hasWebGpu = typeof navigator !== 'undefined' && 'gpu' in navigator && Boolean((navigator as { gpu?: unknown }).gpu)
+  if (hasWebGpu) return 'webgpu'
+  return webgl2() ? 'webgl2' : 'unavailable'
 }
 
 // if the canvas still fails, only the viewport goes, not the whole page
@@ -378,9 +376,9 @@ export default function Viewer3D({ subject, hasStl, twin, sheet, report, request
   const nothing = useRef<Object3D | null>(null)
   const [view, setView] = useState<View>('model')
   const [renderFailed, setRenderFailed] = useState(false)
-  // why 3D can't run in this browser, if it can't
-  const [renderBackend] = useState<RenderBackend>(() => detectRenderBackend())
-  const [glError, setGlError] = useState<string | null>(() => (renderBackend !== 'unavailable' ? null : 'this browser has WebGL 2 turned off'))
+  // active rendering backend: tries WebGPU first, falls back cleanly to WebGL 2
+  const [renderBackend, setRenderBackend] = useState<RenderBackend>(() => initialBackend())
+  const [glError, setGlError] = useState<string | null>(() => (initialBackend() !== 'unavailable' ? null : 'this browser supports neither WebGPU nor WebGL 2'))
   const [look, setLook] = useState<{ dir: Vector3 | null; n: number }>({ dir: null, n: 0 })
   const canRender = Boolean(subject?.pngUrl) && !renderFailed
   // a new subject opens on its mesh, or on its render when it has no mesh
@@ -479,26 +477,57 @@ export default function Viewer3D({ subject, hasStl, twin, sheet, report, request
       {!glError && (
         <div className="absolute inset-0">
           <GlBoundary onFail={(m) => setGlError(`3D stopped (${m})`)}>
-            <Canvas frameloop="demand" dpr={[1, 2]} camera={{ position: HOME.toArray(), up: [0, 0, 1], fov: 35, near: 1, far: 20000 }}>
+            <Canvas
+              frameloop="demand"
+              dpr={[1, 2]}
+              camera={{ position: HOME.toArray(), up: [0, 0, 1], fov: 35, near: 1, far: 20000 }}
+              gl={async (defaultProps) => {
+                const canvas = defaultProps.canvas as HTMLCanvasElement
+                const hasWebGpu = typeof navigator !== 'undefined' && 'gpu' in navigator && Boolean((navigator as { gpu?: unknown }).gpu)
+                if (hasWebGpu) {
+                  try {
+                    const gpuMod = (await import('three/webgpu')) as unknown as {
+                      WebGPURenderer: new (opts: { canvas: HTMLCanvasElement; antialias: boolean }) => {
+                        init: () => Promise<unknown>
+                        domElement: HTMLCanvasElement
+                      }
+                    }
+                    const gpuRenderer = new gpuMod.WebGPURenderer({ canvas, antialias: true })
+                    await gpuRenderer.init()
+                    setRenderBackend('webgpu')
+                    return gpuRenderer as never
+                  } catch {
+                    // fall back cleanly to WebGL 2 if WebGPU adapter/device init fails
+                  }
+                }
+                const { WebGLRenderer } = await import('three')
+                const glRenderer = new WebGLRenderer({ canvas, antialias: true })
+                setRenderBackend('webgl2')
+                return glRenderer as never
+              }}
+            >
               {/* three's lights are physical (divided by pi): these put the faces between #9ca4aa and #d5d9dd */}
               <ambientLight intensity={2.2} />
               <directionalLight position={[300, -500, 700]} intensity={2.3} />
-              {layers.grid && (
-                // the print bed plane: CAD z = 0, 10 mm squares, a heavier line every 100 mm
-                <Grid
-                  rotation={[Math.PI / 2, 0, 0]}
-                  cellSize={10}
-                  sectionSize={100}
-                  cellThickness={1}
-                  sectionThickness={1}
-                  cellColor={c.cell}
-                  sectionColor={c.section}
-                  infiniteGrid
-                  fadeDistance={3000}
-                  fadeStrength={1.2}
-                  side={DoubleSide}
-                />
-              )}
+              {layers.grid &&
+                (renderBackend === 'webgpu' ? (
+                  <gridHelper rotation={[Math.PI / 2, 0, 0]} args={[400, 40, c.section, c.cell]} />
+                ) : (
+                  // the print bed plane: CAD z = 0, 10 mm squares, a heavier line every 100 mm
+                  <Grid
+                    rotation={[Math.PI / 2, 0, 0]}
+                    cellSize={10}
+                    sectionSize={100}
+                    cellThickness={1}
+                    sectionThickness={1}
+                    cellColor={c.cell}
+                    sectionColor={c.section}
+                    infiniteGrid
+                    fadeDistance={3000}
+                    fadeStrength={1.2}
+                    side={DoubleSide}
+                  />
+                ))}
               {layers.grid && (
                 <>
                   <Line points={[[-1000, 0, 0.02], [1000, 0, 0.02]]} color="#ec565f" lineWidth={1} transparent opacity={0.55} />

@@ -728,7 +728,51 @@ def analyze_file(path: str | Path) -> PerformanceReport:
 
     if suffix == ".stl":
         fmt = "stl"
-        geom, dupes = _parse_stl(data)
+        # Prefer compiled native Rust fast-parser + C++20 topology sidecar when available!
+        rust_res = None
+        cpp_res = None
+        try:
+            from perf.native import analyze_stl_rust, check_stl_topology_cpp
+
+            rust_res = analyze_stl_rust(p)
+        except Exception as e:
+            notes.append(f"Rust native STL parser unavailable/fallback used: {e}")
+
+        if rust_res is not None:
+            geom = {
+                "engine": rust_res["engine"],
+                "encoding": rust_res["encoding"],
+                "triangles": rust_res["triangles"],
+                "unique_quantized_vertices": rust_res["unique_quantized_vertices"],
+                "degenerate_triangles": rust_res["degenerate_triangles"],
+                "bbox": rust_res["bbox"] or _bbox_summary(None),
+                "estimated_gpu_buffer_bytes": rust_res["triangles"] * 3 * 6 * 4,
+                "native_read_time_ms": rust_res["read_time_ms"],
+                "native_parse_time_ms": rust_res["parse_time_ms"],
+            }
+            dupes = {
+                "tracking_complete": rust_res["tracking_complete"],
+                "duplicate_triangles": rust_res["duplicate_triangles"],
+                "note": "Computed by compiled Rust release binary (cad_fast_rs).",
+            }
+            if rust_res["encoding"] == "binary":
+                try:
+                    cpp_res = check_stl_topology_cpp(p)
+                except Exception as e:
+                    notes.append(f"C++ topology sidecar unavailable: {e}")
+                if cpp_res is not None:
+                    geom["cpp_topology"] = {
+                        "engine": cpp_res["engine"],
+                        "unique_edges": cpp_res["unique_edges"],
+                        "boundary_edges": cpp_res["boundary_edges"],
+                        "non_manifold_edges": cpp_res["non_manifold_edges"],
+                        "watertight": cpp_res["watertight"],
+                        "signed_volume": cpp_res["signed_volume"],
+                        "parse_time_ms": cpp_res["parse_time_ms"],
+                    }
+        else:
+            geom, dupes = _parse_stl(data)
+            geom["engine"] = "python_stdlib"
     elif suffix == ".obj":
         fmt = "obj"
         geom, dupes = _parse_obj(data)
