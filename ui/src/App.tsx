@@ -16,6 +16,7 @@ import RunSummary from './components/RunSummary'
 import SpecLine from './components/SpecLine'
 import SceneList from './components/SceneList'
 import Viewer3D, { type Layers, type Preset, type SceneItem, type Subject, type ViewRequest } from './components/Viewer3D'
+import PerfTab from './perf/PerfTab'
 import PrintPanel from './print/PrintPanel'
 import ResultsTab from './results/ResultsTab'
 import ReviewPanel, { type DesignFiles } from './review/ReviewPanel'
@@ -32,7 +33,7 @@ import TalkButton from './voice/TalkButton'
 import { CallMePanel, NarrateControl, ReviewVoice, VoiceSettings } from './voice/VoiceControls'
 import { useVoiceStatus } from './voice/voiceApi'
 
-type View = 'design' | 'review' | 'results'
+type View = 'design' | 'review' | 'results' | 'perf'
 type Theme = 'system' | 'light' | 'dark'
 // wide >= 1280, mid 1024-1279, drawer 768-1023, narrow below that (also what 200% zoom gives)
 type Mode = 'wide' | 'mid' | 'drawer' | 'narrow'
@@ -42,6 +43,7 @@ const VIEWS: { id: View; label: string }[] = [
   { id: 'design', label: 'Design' },
   { id: 'review', label: 'Review' },
   { id: 'results', label: 'Results' },
+  { id: 'perf', label: 'Perf' },
 ]
 
 const LINK_TEXT: Record<Link, string> = {
@@ -739,9 +741,9 @@ export default function App() {
       </header>
 
       <main
-        className={`relative col-start-1 row-start-2 min-h-0 min-w-0 ${view === 'results' && !narrow ? 'row-end-4' : ''}`}
+        className={`relative col-start-1 row-start-2 min-h-0 min-w-0 ${(view === 'results' || view === 'perf') && !narrow ? 'row-end-4' : ''}`}
         onDragOver={(e) => {
-          if (view === 'results' || !e.dataTransfer.types.includes('Files')) return
+          if (view === 'results' || view === 'perf' || !e.dataTransfer.types.includes('Files')) return
           e.preventDefault()
           setDragging(true)
         }}
@@ -791,7 +793,11 @@ export default function App() {
           </div>
         )}
         <BackendBanner backend={backendState} recording={recording} lost={!replay && reach === 'down'} />
-        {view === 'results' ? (
+        {view === 'perf' ? (
+          <div className="h-full overflow-y-auto bg-panel">
+            <PerfTab apiBase={API_URL} />
+          </div>
+        ) : view === 'results' ? (
           <div className="h-full overflow-y-auto bg-panel">
             <ResultsTab apiBase={API_URL} />
             {history.samples.length > 0 && (
