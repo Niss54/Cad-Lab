@@ -25,6 +25,7 @@ from api import interop as interop_api
 from api import perf as perf_api
 from api import print as print_api
 from api import proof as proof_api
+from api import verify as verify_api
 from grammar.schema import DesignTemplate
 from twins.accuracy import twin_accuracy
 from twins.models import LIBRARY, NO_DEVICE, ConstraintSheet, DeviceTwin, load_twin, user_twins_dir
@@ -76,6 +77,8 @@ app.include_router(perf_api.router)
 app.include_router(collab_api.router)
 # Loss-Aware Multi-CAD Interoperability: format routing, preflight, Canonical CAD-IR, Information Loss Ledger
 app.include_router(interop_api.router)
+# Zero-Defect CAD Verification: physics fits, stack-ups, MUC/chirality, GD&T audit & CI gates
+app.include_router(verify_api.router)
 
 
 class RunRequest(BaseModel):
