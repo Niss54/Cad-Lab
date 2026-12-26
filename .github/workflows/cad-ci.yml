@@ -1,0 +1,30 @@
+name: Cad-Lab Hardware CI
+
+on:
+  pull_request:
+    paths:
+      - "verify/**"
+      - "perf/**"
+      - "collab/**"
+      - "interop/**"
+      - "grammar/**"
+      - "docs/print/**"
+      - ".github/workflows/cad-ci.yml"
+  push:
+    branches: ["main"]
+
+jobs:
+  cad-verification:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install pytest
+      - name: Run unit & integration verification suites
+        run: python -m pytest --noconftest tests/test_verify.py tests/test_interop.py tests/test_perf.py tests/test_collab.py tests/test_native.py -v
+      - name: Run deterministic CI gate on reference STL
+        run: python -m verify ci docs/print/mb169ck_stand/part.stl
+      - name: Run deterministic CI gate on reference DesignTemplate
+        run: python -m verify ci grammar/examples/zenscreen_cradle_handwritten.json
