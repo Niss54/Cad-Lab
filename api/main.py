@@ -25,6 +25,7 @@ from api import interop as interop_api
 from api import perf as perf_api
 from api import print as print_api
 from api import proof as proof_api
+from api import studio as studio_api
 from api import verify as verify_api
 from grammar.schema import DesignTemplate
 from twins.accuracy import twin_accuracy
@@ -79,6 +80,8 @@ app.include_router(collab_api.router)
 app.include_router(interop_api.router)
 # Zero-Defect CAD Verification: physics fits, stack-ups, MUC/chirality, GD&T audit & CI gates
 app.include_router(verify_api.router)
+# Prompt-to-CAD Studio: Stitch-style 1BHK/2BHK/3BHK+ architectural generation & DXF export
+app.include_router(studio_api.router)
 
 
 class RunRequest(BaseModel):

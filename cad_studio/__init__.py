@@ -12,7 +12,7 @@ Pure-Python 3.12 stdlib engine powering AI-driven CAD generation like Google Sti
 """
 
 from cad_studio.dxf_engine import STANDARD_LAYERS, CadDocument, LayerDef
-from cad_studio.floorplan import generate_2bhk_floorplan
+from cad_studio.floorplan import generate_2bhk_floorplan, generate_bhk_floorplan
 from cad_studio.tools import (
     diff_dxf_files,
     export_technical_sheet_svg,
@@ -28,5 +28,6 @@ __all__ = [
     "export_technical_sheet_svg",
     "extrude_2d_to_3d_obj",
     "generate_2bhk_floorplan",
+    "generate_bhk_floorplan",
     "validate_geometry",
 ]
