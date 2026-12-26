@@ -124,7 +124,7 @@ export default function StitchStudio({ initialPrompt, onBackHome }: Props) {
   }
 
   return (
-    <div className="grid h-full min-h-0 grid-cols-1 bg-[#09090d] text-[#eef2ff] lg:grid-cols-[minmax(0,1fr)_360px]">
+    <div className="grid h-full min-h-0 grid-cols-1 bg-[#191a1f] text-[#f1f3f4] lg:grid-cols-[minmax(0,1fr)_360px]">
       {/* Left / Main Interactive Floor Plan Canvas */}
       <div className="relative flex min-h-0 min-w-0 flex-col border-r border-[#222230]">
         {/* Toolbar */}
@@ -158,7 +158,7 @@ export default function StitchStudio({ initialPrompt, onBackHome }: Props) {
             <button
               type="button"
               onClick={downloadDxf}
-              className="rounded-lg bg-[#4f7cff] px-3 py-1 font-medium text-white hover:bg-[#3f6df5]"
+              className="rounded-full bg-[#f1f3f4] px-3.5 py-1 font-semibold text-[#191a1f] hover:bg-white"
             >
               Export DXF
             </button>
@@ -348,7 +348,7 @@ export default function StitchStudio({ initialPrompt, onBackHome }: Props) {
             />
             <button
               type="submit"
-              className="rounded-xl bg-[#4f7cff] px-3.5 py-2 text-xs font-semibold text-white hover:bg-[#3f6df5]"
+              className="rounded-full bg-[#f1f3f4] px-4 py-2 text-xs font-semibold text-[#191a1f] hover:bg-white"
             >
               Send
             </button>

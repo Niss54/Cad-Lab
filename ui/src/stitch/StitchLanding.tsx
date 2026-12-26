@@ -34,11 +34,10 @@ export default function StitchLanding({ user, onOpenAuth, onSignOut, onSubmitPro
 
   return (
     <div
-      className="relative flex h-full w-full flex-col overflow-hidden bg-[#09090d] text-[#eef2ff]"
+      className="relative flex h-full w-full flex-col overflow-hidden bg-[#191a1f] text-[#f1f3f4]"
       style={{
         backgroundImage:
-          'radial-gradient(60% 45% at 50% 0%, rgba(79,124,255,0.18), transparent 70%), radial-gradient(circle at 1px 1px, rgba(255,255,255,0.04) 1px, transparent 0)',
-        backgroundSize: '100% 100%, 28px 28px',
+          'radial-gradient(55% 40% at 50% 0%, rgba(138,180,248,0.09), transparent 70%)',
       }}
     >
       {/* Top Bar */}
@@ -82,7 +81,7 @@ export default function StitchLanding({ user, onOpenAuth, onSignOut, onSubmitPro
               <button
                 type="button"
                 onClick={() => onOpenAuth('signup')}
-                className="rounded-full bg-[#4f7cff] px-4 py-1.5 text-xs font-semibold text-white transition hover:bg-[#3f6df5]"
+                className="rounded-full bg-[#f1f3f4] px-4 py-1.5 text-xs font-semibold text-[#191a1f] transition hover:bg-white"
               >
                 Sign Up
               </button>
@@ -148,13 +147,13 @@ export default function StitchLanding({ user, onOpenAuth, onSignOut, onSubmitPro
               <button
                 type="button"
                 onClick={onEnterStudio}
-                className="rounded-xl border border-[#2c2c3d] px-3.5 py-2 text-xs font-medium text-[#cbd5e1] transition hover:border-[#4f7cff] hover:text-white"
+                className="rounded-full border border-[#404040] bg-[#26272c] px-4 py-2 text-xs font-medium text-[#f1f3f4] transition hover:bg-[#303136]"
               >
                 Skip to Studio
               </button>
               <button
                 type="submit"
-                className="rounded-xl bg-[#4f7cff] px-5 py-2 text-xs font-semibold text-white transition hover:bg-[#3f6df5]"
+                className="rounded-full bg-[#f1f3f4] px-5 py-2 text-xs font-semibold text-[#191a1f] transition hover:bg-white"
               >
                 Generate ↵
               </button>
@@ -169,11 +168,24 @@ export default function StitchLanding({ user, onOpenAuth, onSignOut, onSubmitPro
               key={chip}
               type="button"
               onClick={() => submit(chip)}
-              className="rounded-full border border-[#252534] bg-[#12121a] px-3.5 py-1.5 text-xs text-[#cbd5e1] transition hover:border-[#4f7cff] hover:text-white"
+              className="rounded-full border border-[#404040] bg-[#202124] px-3.5 py-1.5 text-xs text-[#e8eaed] transition hover:border-[#8ab4f8] hover:text-white"
             >
               {chip}
             </button>
           ))}
+        </div>
+
+        {/* Floating Stitch-style Agent Banner */}
+        <div className="mt-8 flex items-center gap-3 rounded-2xl border border-[#3a4a5e] bg-[#202124]/90 px-4 py-2.5 text-xs shadow-lg">
+          <span className="font-semibold text-[#f1f3f4]">Cad-Lab Agent</span>
+          <span className="text-[#9aa0a6]">Generate layered 3BHK floor plans, DXF R2000 &amp; edit any element inline</span>
+          <button
+            type="button"
+            onClick={() => submit('Design a 3BHK house 15m x 11m with modern kitchen and balcony')}
+            className="rounded-full bg-[#2c2e33] px-3 py-1 font-medium text-[#f1f3f4] transition hover:bg-[#3a3d45]"
+          >
+            Try it →
+          </button>
         </div>
       </main>
     </div>

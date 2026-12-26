@@ -49,7 +49,7 @@ export default function AuthModal({ mode, onClose, onAuth }: Props) {
       className="fixed inset-0 z-50 grid place-items-center bg-black/70 p-4 backdrop-blur-sm"
       onClick={(e) => e.target === e.currentTarget && onClose()}
     >
-      <div className="w-full max-w-md rounded-2xl border border-[#2a2a3a] bg-[#13131b] p-6 text-[#eef2ff] shadow-2xl">
+      <div className="w-full max-w-md rounded-3xl border border-[#404040] bg-[#202124] p-6 text-[#f1f3f4] shadow-2xl">
         <div className="mb-5 flex items-center justify-between">
           <div>
             <h2 className="text-lg font-semibold">{tab === 'signin' ? 'Sign in to Cad-Lab' : 'Create your Cad-Lab account'}</h2>
@@ -113,7 +113,7 @@ export default function AuthModal({ mode, onClose, onAuth }: Props) {
           {err && <p className="text-xs text-[#f87171]">{err}</p>}
           <button
             type="submit"
-            className="mt-2 rounded-lg bg-[#4f7cff] py-2.5 text-sm font-semibold text-white transition hover:bg-[#3f6df5]"
+            className="mt-2 rounded-full bg-[#f1f3f4] py-2.5 text-sm font-semibold text-[#191a1f] transition hover:bg-white"
           >
             {tab === 'signin' ? 'Sign In' : 'Create Account'}
           </button>

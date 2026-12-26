@@ -1,25 +1,25 @@
 @import 'tailwindcss';
 
-/* Stitch-inspired obsidian DARK-ONLY palette for Cad-Lab */
+/* Verified Google Stitch dark-only palette (from stitch.google.com shell CSS & visual audit) */
 :root,
 :root[data-theme='dark'],
 :root[data-theme='light'] {
-  --canvas: #09090d;
-  --chrome: #0d0d13;
-  --panel: #111118;
-  --surface: #171720;
-  --ink: #eef2ff;
-  --secondary: #9ca3af;
-  --muted: #6b7280;
-  --divider: #252532;
-  --field-border: #323244;
-  --blue: #4f7cff;
-  --blue-text: #8eb0ff;
-  --blue-soft: #1a2442;
-  --success: #34d399;
-  --warning: #fbbf24;
-  --error: #f87171;
-  --popover-shadow: 0 12px 32px rgba(0, 0, 0, 0.65);
+  --canvas: #191a1f;
+  --chrome: #16171b;
+  --panel: #1f2024;
+  --surface: #26272c;
+  --ink: #f1f3f4;
+  --secondary: #9aa0a6;
+  --muted: #70757a;
+  --divider: #35363a;
+  --field-border: #404040;
+  --blue: #8ab4f8;
+  --blue-text: #aecbfa;
+  --blue-soft: #1f2a3d;
+  --success: #81c995;
+  --warning: #fdd663;
+  --error: #f28b82;
+  --popover-shadow: 0 12px 32px rgba(0, 0, 0, 0.55);
   color-scheme: dark;
 }
 
