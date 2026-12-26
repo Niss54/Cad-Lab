@@ -801,7 +801,7 @@ export default function App() {
       </header>
 
       <main
-        className={`relative col-start-1 row-start-2 min-h-0 min-w-0 ${(view === 'studio' || view === 'results' || view === 'perf' || view === 'collab' || view === 'interop' || view === 'verify') && !narrow ? 'row-end-4' : ''}`}
+        className={`relative row-start-2 min-h-0 min-w-0 ${(view === 'studio' || view === 'results' || view === 'perf' || view === 'collab' || view === 'interop' || view === 'verify') ? 'col-span-full' : 'col-start-1'} ${(view === 'studio' || view === 'results' || view === 'perf' || view === 'collab' || view === 'interop' || view === 'verify') && !narrow ? 'row-end-4' : ''}`}
         onDragOver={(e) => {
           if (view === 'studio' || view === 'results' || view === 'perf' || view === 'collab' || view === 'interop' || view === 'verify' || !e.dataTransfer.types.includes('Files')) return
           e.preventDefault()
@@ -852,7 +852,9 @@ export default function App() {
             </button>
           </div>
         )}
-        <BackendBanner backend={backendState} recording={recording} lost={!replay && reach === 'down'} />
+        {(view === 'design' || view === 'review') && (
+          <BackendBanner backend={backendState} recording={recording} lost={!replay && reach === 'down'} />
+        )}
         {view === 'studio' ? (
           <div className="h-full min-h-0">
             <StitchStudio initialPrompt={studioPrompt} onBackHome={() => setShowLanding(true)} />
@@ -916,7 +918,7 @@ export default function App() {
         aria-label="Scene and inspector"
         className={`flex min-h-0 min-w-0 flex-col overflow-hidden border-l border-divider bg-panel ${
           narrow ? 'absolute inset-x-0 bottom-[92px] z-20 max-h-[65%] border-t shadow-[var(--popover-shadow)]' : 'col-start-2 row-start-2 row-end-4'
-        } ${stackShown ? '' : 'hidden'}`}
+        } ${stackShown && (view === 'design' || view === 'review') ? '' : 'hidden'}`}
       >
         <SceneList
           className={part('scene')}

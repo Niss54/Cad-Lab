@@ -211,7 +211,7 @@ export default function StitchStudio({ initialPrompt, onBackHome }: Props) {
                             textAnchor="middle"
                             dominantBaseline="middle"
                             fill={el.kind === 'room' ? '#eef2ff' : '#cbd5e1'}
-                            fontSize={el.kind === 'room' ? 280 : 170}
+                            fontSize={el.kind === 'room' ? Math.max(150, Math.min(240, Math.round(el.w * 0.085))) : 150}
                             fontWeight={el.kind === 'room' ? '600' : '400'}
                           >
                             {el.label}
