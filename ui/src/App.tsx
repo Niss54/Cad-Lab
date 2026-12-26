@@ -19,6 +19,10 @@ import Viewer3D, { type Layers, type Preset, type SceneItem, type Subject, type 
 import CollabTab from './collab/CollabTab'
 import InteropTab from './interop/InteropTab'
 import PerfTab from './perf/PerfTab'
+import AuthModal, { type LocalUser } from './stitch/AuthModal'
+import { parseDesignPrompt } from './stitch/floorplanEngine'
+import StitchLanding from './stitch/StitchLanding'
+import StitchStudio from './stitch/StitchStudio'
 import VerifyTab from './verify/VerifyTab'
 import PrintPanel from './print/PrintPanel'
 import ResultsTab from './results/ResultsTab'
@@ -36,13 +40,14 @@ import TalkButton from './voice/TalkButton'
 import { CallMePanel, NarrateControl, ReviewVoice, VoiceSettings } from './voice/VoiceControls'
 import { useVoiceStatus } from './voice/voiceApi'
 
-type View = 'design' | 'review' | 'results' | 'perf' | 'collab' | 'interop' | 'verify'
+type View = 'studio' | 'design' | 'review' | 'results' | 'perf' | 'collab' | 'interop' | 'verify'
 type Theme = 'system' | 'light' | 'dark'
 // wide >= 1280, mid 1024-1279, drawer 768-1023, narrow below that (also what 200% zoom gives)
 type Mode = 'wide' | 'mid' | 'drawer' | 'narrow'
 type MobileTab = 'scene' | 'brief' | 'checks' | 'proposals'
 
 const VIEWS: { id: View; label: string }[] = [
+  { id: 'studio', label: 'Studio' },
   { id: 'design', label: 'Design' },
   { id: 'review', label: 'Review' },
   { id: 'results', label: 'Results' },
@@ -173,7 +178,20 @@ export default function App() {
   // the Review view mounts on its first visit and then stays mounted, so a ~3 min review keeps going
   const [reviewVisited, setReviewVisited] = useState(false)
   const [present, setPresent] = useState(() => load('caliper.present', 'off', ['on', 'off'] as const) === 'on')
-  const [theme, setTheme] = useState<Theme>(() => load('caliper.theme', 'light', ['light', 'dark', 'system'] as const))
+  // Stitch dark-only mode
+  const [theme, setTheme] = useState<Theme>('dark')
+  // Stitch landing gate + local workspace auth
+  const [showLanding, setShowLanding] = useState(true)
+  const [studioPrompt, setStudioPrompt] = useState<string | undefined>(undefined)
+  const [authModal, setAuthModal] = useState<'signin' | 'signup' | null>(null)
+  const [user, setUser] = useState<LocalUser | null>(() => {
+    try {
+      const raw = window.localStorage.getItem('cadlab_user')
+      return raw ? (JSON.parse(raw) as LocalUser) : null
+    } catch {
+      return null
+    }
+  })
   const [activityOpen, setActivityOpen] = useState(false)
   const [drawerOpen, setDrawerOpen] = useState(false)
   const [mobileTab, setMobileTab] = useState<MobileTab | null>(null)
@@ -660,16 +678,52 @@ export default function App() {
   // narrow screens show one part of the right stack at a time, as a drawer over the viewport
   const part = (p: MobileTab) => (narrow && mobileTab !== p ? 'hidden' : '')
 
+  if (showLanding) {
+    return (
+      <>
+        <StitchLanding
+          user={user}
+          onOpenAuth={(m) => setAuthModal(m)}
+          onSignOut={() => {
+            setUser(null)
+            try { window.localStorage.removeItem('cadlab_user') } catch {}
+          }}
+          onEnterStudio={() => {
+            setStudioPrompt(undefined)
+            setView('studio')
+            setShowLanding(false)
+          }}
+          onSubmitPrompt={(p) => {
+            const parsed = parseDesignPrompt(p)
+            if (parsed.isMechanical) {
+              setView('design')
+            } else {
+              setStudioPrompt(p)
+              setView('studio')
+            }
+            setShowLanding(false)
+          }}
+        />
+        {authModal && <AuthModal mode={authModal} onClose={() => setAuthModal(null)} onAuth={setUser} />}
+      </>
+    )
+  }
+
   return (
     <div className="relative grid h-full overflow-hidden bg-canvas text-ink" style={grid}>
       {/* cut sideways only, so the menus that drop out of it still show and nothing can push the page sideways;
           below 390 px the gaps and edges tighten once more, so the lock still fits a 360 px phone */}
       <header className={`col-span-full row-start-1 flex min-w-0 items-center overflow-x-clip border-b border-divider bg-chrome px-4 max-[389px]:gap-1 max-[389px]:px-2 ${narrow ? 'gap-2' : 'gap-3'}`}>
-        <span className="flex shrink-0 items-center gap-2">
+        <button
+          type="button"
+          onClick={() => setShowLanding(true)}
+          title="Back to Cad-Lab prompt landing"
+          className="flex shrink-0 items-center gap-2 hover:opacity-85"
+        >
           <IconLogo size={20} className="text-blue" />
           {/* a phone's header holds the logo, the badge, the views and the lock; the request is under Brief */}
-          <span className={`text-[1rem] leading-6 font-medium ${narrow ? 'sr-only' : ''}`}>Caliper</span>
-        </span>
+          <span className={`text-[1rem] leading-6 font-medium ${narrow ? 'sr-only' : ''}`}>Cad-Lab</span>
+        </button>
         <span className={`h-5 w-px shrink-0 bg-divider ${narrow ? 'hidden' : ''}`} aria-hidden />
         <span className={`min-w-0 items-baseline gap-2 ${narrow ? 'hidden' : 'flex'}`}>
           <span className="truncate text-[1rem] leading-6 font-medium" title={asked ?? undefined}>
@@ -747,9 +801,9 @@ export default function App() {
       </header>
 
       <main
-        className={`relative col-start-1 row-start-2 min-h-0 min-w-0 ${(view === 'results' || view === 'perf' || view === 'collab' || view === 'interop' || view === 'verify') && !narrow ? 'row-end-4' : ''}`}
+        className={`relative col-start-1 row-start-2 min-h-0 min-w-0 ${(view === 'studio' || view === 'results' || view === 'perf' || view === 'collab' || view === 'interop' || view === 'verify') && !narrow ? 'row-end-4' : ''}`}
         onDragOver={(e) => {
-          if (view === 'results' || view === 'perf' || view === 'collab' || view === 'interop' || view === 'verify' || !e.dataTransfer.types.includes('Files')) return
+          if (view === 'studio' || view === 'results' || view === 'perf' || view === 'collab' || view === 'interop' || view === 'verify' || !e.dataTransfer.types.includes('Files')) return
           e.preventDefault()
           setDragging(true)
         }}
@@ -799,7 +853,11 @@ export default function App() {
           </div>
         )}
         <BackendBanner backend={backendState} recording={recording} lost={!replay && reach === 'down'} />
-        {view === 'verify' ? (
+        {view === 'studio' ? (
+          <div className="h-full min-h-0">
+            <StitchStudio initialPrompt={studioPrompt} onBackHome={() => setShowLanding(true)} />
+          </div>
+        ) : view === 'verify' ? (
           <div className="h-full overflow-y-auto bg-panel">
             <VerifyTab apiBase={API_URL} />
           </div>

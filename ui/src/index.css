@@ -1,66 +1,26 @@
 @import 'tailwindcss';
 
-/* design A tokens; the dark set mirrors them for System/Dark in Settings */
-:root {
-  --canvas: #f6f8fa;
-  --chrome: #fcfdff;
-  --panel: #f7f8fa;
-  --surface: #ffffff;
-  --ink: #202b38;
-  --secondary: #536170;
-  --muted: #7b8793;
-  --divider: #dde2e8;
-  --field-border: #ced6df;
-  --blue: #137bfd;
-  --blue-text: #095dbf;
-  --blue-soft: #e5effd;
-  --success: #16834a;
-  --warning: #b76a00;
-  --error: #c9353e;
-  --popover-shadow: 0 4px 14px rgba(32, 43, 56, 0.12);
-  color-scheme: light;
-}
-
-:root[data-theme='dark'] {
-  --canvas: #13181e;
-  --chrome: #181e25;
-  --panel: #1b2129;
-  --surface: #212831;
-  --ink: #e4e9ef;
-  --secondary: #a7b2bd;
-  --muted: #7f8a96;
-  --divider: #2d3640;
-  --field-border: #3b4652;
-  --blue: #3d8efd;
-  --blue-text: #85b8ff;
-  --blue-soft: #1b2c44;
-  --success: #43b977;
-  --warning: #e3a046;
-  --error: #f0707a;
-  --popover-shadow: 0 4px 14px rgba(0, 0, 0, 0.45);
+/* Stitch-inspired obsidian DARK-ONLY palette for Cad-Lab */
+:root,
+:root[data-theme='dark'],
+:root[data-theme='light'] {
+  --canvas: #09090d;
+  --chrome: #0d0d13;
+  --panel: #111118;
+  --surface: #171720;
+  --ink: #eef2ff;
+  --secondary: #9ca3af;
+  --muted: #6b7280;
+  --divider: #252532;
+  --field-border: #323244;
+  --blue: #4f7cff;
+  --blue-text: #8eb0ff;
+  --blue-soft: #1a2442;
+  --success: #34d399;
+  --warning: #fbbf24;
+  --error: #f87171;
+  --popover-shadow: 0 12px 32px rgba(0, 0, 0, 0.65);
   color-scheme: dark;
-}
-
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme='light']) {
-    --canvas: #13181e;
-    --chrome: #181e25;
-    --panel: #1b2129;
-    --surface: #212831;
-    --ink: #e4e9ef;
-    --secondary: #a7b2bd;
-    --muted: #7f8a96;
-    --divider: #2d3640;
-    --field-border: #3b4652;
-    --blue: #3d8efd;
-    --blue-text: #85b8ff;
-    --blue-soft: #1b2c44;
-    --success: #43b977;
-    --warning: #e3a046;
-    --error: #f0707a;
-    --popover-shadow: 0 4px 14px rgba(0, 0, 0, 0.45);
-    color-scheme: dark;
-  }
 }
 
 @theme inline {
