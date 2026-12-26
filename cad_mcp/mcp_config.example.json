@@ -1,0 +1,9 @@
+{
+  "mcpServers": {
+    "cad-lab": {
+      "command": "python",
+      "args": ["-m", "cad_mcp"],
+      "cwd": "c:/Users/nisha/OneDrive/Documents/Downloads/Caliper"
+    }
+  }
+}
