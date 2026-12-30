@@ -9,7 +9,7 @@
     "dev": "vite",
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview",
-    "test": "node --experimental-strip-types --test test/autocadTransforms.test.ts test/autocadV71.test.ts test/autocadP3.test.ts test/autocadP2.test.ts test/autocadP1.test.ts test/autocadP0.test.ts test/parseCoordInput.test.ts test/quickCalc.test.ts test/runLog.test.ts src/voice/narrate.test.mjs"
+    "test": "node --experimental-strip-types --test test/autocadTransforms.test.ts test/autocadV71.test.ts test/autocadP3.test.ts test/autocadP2.test.ts test/autocadP1.test.ts test/dxfRoundTrip.test.ts test/autocadP0.test.ts test/parseCoordInput.test.ts test/quickCalc.test.ts test/runLog.test.ts src/voice/narrate.test.mjs"
   },
   "dependencies": {
     "@fontsource-variable/martian-mono": "^5.3.0",

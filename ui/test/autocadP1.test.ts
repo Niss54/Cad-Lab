@@ -186,7 +186,7 @@ test('DXF round-trip preserves supported entity linetypes and lineweights', () =
   const lineRecord = dxf.match(/0\nLINE\n8\n0\n6\nDASHED\n370\n35\n[\s\S]*?(?=\n0\n)/)?.[0]
   assert.ok(lineRecord, 'explicit linetype and lineweight are emitted as group codes 6 and 370')
   assert.match(dxf, /0\nCIRCLE\n8\n0\n6\nCENTER\n370\n50\n/)
-  assert.match(dxf, /0\nLWPOLYLINE\n8\n0\n6\nHIDDEN\n370\n13\n/)
+  assert.match(dxf, /0\nLWPOLYLINE\n100\nAcDbEntity\n8\n0\n6\nHIDDEN\n370\n13\n100\nAcDbPolyline\n/)
   assert.match(dxf, /0\nLINE\n8\n0\n6\nCONTINUOUS\n370\n25\n/)
   assert.match(dxf, /0\nLINE\n8\n0\n370\n211\n10\n0\.0000\n20\n2\.0000\n/)
   assert.doesNotMatch(lineAtY(3), /(?:^|\n)(?:6|370)\n/)

@@ -155,7 +155,10 @@ function importedLineweight(value: string | undefined): number {
 }
 
 function emitLwPolyline(layer: string, pts: Vec2[], closed: boolean, bulges?: number[]): string[] {
-  const out: string[] = ['0', 'LWPOLYLINE', '8', layer, '90', String(pts.length), '70', closed ? '1' : '0']
+  const out: string[] = [
+    '0', 'LWPOLYLINE', '100', 'AcDbEntity', '8', layer,
+    '100', 'AcDbPolyline', '90', String(pts.length), '70', closed ? '1' : '0',
+  ]
   for (let i = 0; i < pts.length; i++) {
     out.push('10', pts[i].x.toFixed(4), '20', pts[i].y.toFixed(4))
     const b = bulges?.[i] ?? 0
@@ -188,7 +191,7 @@ function emitHatchEntity(ln: string, outer: Vec2[], holes: Vec2[][], patternName
   const isSolid = pName === 'SOLID' || pName === 'GRADIENT'
   const loops = [outer, ...holes]
   const out: string[] = [
-    '0', 'HATCH', '8', ln,
+    '0', 'HATCH', '100', 'AcDbEntity', '8', ln, '100', 'AcDbHatch',
     '10', '0', '20', '0', '30', '0',
     '210', '0', '220', '0', '230', '1',
     '2', isSolid ? 'SOLID' : pName,
@@ -225,6 +228,7 @@ function emitHatchEntity(ln: string, outer: Vec2[], holes: Vec2[][], patternName
       }
     }
   }
+  out.push('98', '0') // No seed points.
   return out
 }
 
@@ -248,7 +252,7 @@ export function exportDocToDxf(doc: CadDocument): string {
     '9', '$MEASUREMENT', '70', doc.units === 'ft' ? '0' : '1',
     '0', 'ENDSEC',
     '0', 'SECTION', '2', 'TABLES',
-    '0', 'TABLE', '2', 'LAYER', '70', String(doc.layers.length),
+    '0', 'TABLE', '2', 'LAYER', '5', '2', '100', 'AcDbSymbolTable', '70', String(doc.layers.length),
   ]
 
   for (const l of doc.layers) {
