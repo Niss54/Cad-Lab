@@ -83,6 +83,47 @@ describe('v7.1 Image Tracer', () => {
     assert.ok(res.entities.every((e: { layerId: string; type: string }) => e.layerId === 'traced' && e.type === 'line'))
   })
 
+  it('prunes a short corner spur without shortening the diagonal or moving the junction', () => {
+    const bmp = makeBlankBitmap(64, 40, 250)
+    drawThickLine(bmp, 8, 8, 24, 24, 20, 0)
+    drawThickLine(bmp, 24, 24, 56, 24, 20, 0)
+    const trace = () => traceBitmapToEntities(bmp, { worldWidth: 64 }).pixelSegments
+    const clean = trace()
+    assert.equal(clean.length, 2)
+    assert.ok(clean.some((s: { x1: number; y1: number; x2: number; y2: number }) =>
+      s.x2 - s.x1 > 12 && s.y2 - s.y1 > 12))
+
+    // Five extra pixels plus the junction used to produce a six-pixel vertical run.
+    drawThickLine(bmp, 24, 24, 24, 29, 20, 0)
+    assert.deepEqual(trace(), clean)
+  })
+
+  it('keeps the short return at a doorway and the gap between walls', () => {
+    const bmp = makeBlankBitmap(64, 40, 250)
+    drawThickLine(bmp, 4, 20, 24, 20, 20, 0)
+    drawThickLine(bmp, 24, 20, 24, 24, 20, 0)
+    drawThickLine(bmp, 34, 20, 58, 20, 20, 0)
+
+    const result = traceBitmapToEntities(bmp, { worldWidth: 64, minLenPx: 5 })
+    assert.deepEqual(result.pixelSegments, [
+      { x1: 4, y1: 20, x2: 24, y2: 20 },
+      { x1: 34, y1: 20, x2: 58, y2: 20 },
+      { x1: 24, y1: 20, x2: 24, y2: 24 },
+    ])
+  })
+
+  it('keeps a wall when both short arms at a junction could be spurs', () => {
+    const bmp = makeBlankBitmap(32, 32, 250)
+    drawThickLine(bmp, 10, 20, 20, 20, 20, 0)
+    drawThickLine(bmp, 15, 4, 15, 20, 20, 0)
+
+    const result = traceBitmapToEntities(bmp, { worldWidth: 32 })
+    assert.deepEqual(result.pixelSegments, [
+      { x1: 10, y1: 20, x2: 20, y2: 20 },
+      { x1: 15, y1: 4, x2: 15, y2: 20 },
+    ])
+  })
+
   it('supports inverted dark-background blueprints', () => {
     const bmp = makeBlankBitmap(80, 60, 12)
     drawThickLine(bmp, 12, 30, 68, 30, 240, 2)
