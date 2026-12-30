@@ -1732,12 +1732,12 @@ export default function AutoCadWorkbench({ onOpenExternalTab, onBackToLanding, i
           )}
           <div className="grid h-5 w-5 place-items-center rounded-[4px] bg-gradient-to-br from-[#dc2626] to-[#991b1b] text-[11px] font-black text-white">C</div>
           <div className="hidden items-center gap-0.5 border-r border-[#252c3b] pr-2 text-[#cbd5e1] sm:flex">
-            <button type="button" title="New Drawing" onClick={handleNewDoc} className="rounded p-1 hover:bg-[#1e2433] hover:text-white"><CadIcon name="new" size={15} /></button>
-            <button type="button" title="Open File" onClick={() => void handleOpenFile()} className="rounded p-1 hover:bg-[#1e2433] hover:text-white"><CadIcon name="open" size={15} /></button>
-            <button type="button" title="Save (Ctrl+S)" onClick={() => void handleSaveFile(false)} className="rounded p-1 hover:bg-[#1e2433] hover:text-white"><CadIcon name="save" size={15} /></button>
-            <button type="button" title="Plot - Model" onClick={() => setShowPlotModal(true)} className="rounded p-1 hover:bg-[#1e2433] hover:text-white"><CadIcon name="plot" size={15} /></button>
-            <button type="button" title="Undo (Ctrl+Z)" onClick={handleUndo} className="rounded p-1 hover:bg-[#1e2433] hover:text-white"><CadIcon name="undo" size={15} /></button>
-            <button type="button" title="Redo (Ctrl+Y)" onClick={handleRedo} className="rounded p-1 hover:bg-[#1e2433] hover:text-white"><CadIcon name="redo" size={15} /></button>
+            <button type="button" title="New Drawing" aria-label="New Drawing" onClick={handleNewDoc} className="rounded p-1 hover:bg-[#1e2433] hover:text-white"><CadIcon name="new" size={15} /></button>
+            <button type="button" title="Open File" aria-label="Open File" onClick={() => void handleOpenFile()} className="rounded p-1 hover:bg-[#1e2433] hover:text-white"><CadIcon name="open" size={15} /></button>
+            <button type="button" title="Save (Ctrl+S)" aria-label="Save (Ctrl+S)" onClick={() => void handleSaveFile(false)} className="rounded p-1 hover:bg-[#1e2433] hover:text-white"><CadIcon name="save" size={15} /></button>
+            <button type="button" title="Plot - Model" aria-label="Plot - Model" onClick={() => setShowPlotModal(true)} className="rounded p-1 hover:bg-[#1e2433] hover:text-white"><CadIcon name="plot" size={15} /></button>
+            <button type="button" title="Undo (Ctrl+Z)" aria-label="Undo (Ctrl+Z)" onClick={handleUndo} className="rounded p-1 hover:bg-[#1e2433] hover:text-white"><CadIcon name="undo" size={15} /></button>
+            <button type="button" title="Redo (Ctrl+Y)" aria-label="Redo (Ctrl+Y)" onClick={handleRedo} className="rounded p-1 hover:bg-[#1e2433] hover:text-white"><CadIcon name="redo" size={15} /></button>
             <button type="button" title="Transaction History & R-Tree Stats (HIST)" onClick={() => setShowHistPop((v) => !v)} className={`shrink-0 whitespace-nowrap rounded px-1.5 py-0.5 text-[9.5px] font-medium ${showHistPop ? 'bg-[#1e3a5f] text-white' : 'text-[#93c5fd] hover:bg-[#1e2433]'}`}>
               Hist{doc.txPast?.length ? ` (${doc.txPast.length})` : ''}
             </button>
@@ -1807,6 +1807,7 @@ export default function AutoCadWorkbench({ onOpenExternalTab, onBackToLanding, i
           <button
             type="button"
             title={ribbonCollapsed ? 'Expand Ribbon' : 'Minimize Ribbon'}
+            aria-label={ribbonCollapsed ? 'Expand Ribbon' : 'Minimize Ribbon'}
             onClick={() => setRibbonCollapsed((c) => !c)}
             className="grid h-5 w-5 place-items-center rounded text-[#94a3b8] hover:bg-[#1e2636] hover:text-white"
           >
@@ -2188,14 +2189,14 @@ export default function AutoCadWorkbench({ onOpenExternalTab, onBackToLanding, i
               </div>
               <span className="shrink-0 rounded border border-[#334155] bg-[#121722]/95 px-2 py-0.5 text-[8px] font-medium tracking-wide text-[#cbd5e1]">WCS ▾</span>
               <div className="flex shrink-0 flex-col gap-0.5 rounded-md border border-[#2d374c] bg-[#0e1420]/95 p-0.5 shadow-xl">
-                <button type="button" title="Zoom In" onClick={() => setCam((c) => ({ ...c, scale: Math.min(120, c.scale * 1.2) }))} className="grid h-6 w-6 place-items-center rounded text-[#cbd5e1] hover:bg-[#1e3a5f] hover:text-white"><CadIcon name="zoom_in" size={14} /></button>
-                <button type="button" title="Zoom Out" onClick={() => setCam((c) => ({ ...c, scale: Math.max(4, c.scale * 0.82) }))} className="grid h-6 w-6 place-items-center rounded text-[#cbd5e1] hover:bg-[#1e3a5f] hover:text-white"><CadIcon name="zoom_out" size={14} /></button>
-                <button type="button" title="Zoom Extents" onClick={handleZoomExtents} className="grid h-6 w-6 place-items-center rounded text-[#cbd5e1] hover:bg-[#1e3a5f] hover:text-white"><CadIcon name="fit" size={14} /></button>
-                <button type="button" title="Pan" onClick={() => setTool((t) => (t === 'pan' ? 'select' : 'pan'))} className={`grid h-6 w-6 place-items-center rounded ${tool === 'pan' ? 'bg-[#1d4ed8] text-white' : 'text-[#cbd5e1] hover:bg-[#1e3a5f] hover:text-white'}`}><CadIcon name="pan" size={14} /></button>
+                <button type="button" title="Zoom In" aria-label="Zoom In" onClick={() => setCam((c) => ({ ...c, scale: Math.min(120, c.scale * 1.2) }))} className="grid h-6 w-6 place-items-center rounded text-[#cbd5e1] hover:bg-[#1e3a5f] hover:text-white"><CadIcon name="zoom_in" size={14} /></button>
+                <button type="button" title="Zoom Out" aria-label="Zoom Out" onClick={() => setCam((c) => ({ ...c, scale: Math.max(4, c.scale * 0.82) }))} className="grid h-6 w-6 place-items-center rounded text-[#cbd5e1] hover:bg-[#1e3a5f] hover:text-white"><CadIcon name="zoom_out" size={14} /></button>
+                <button type="button" title="Zoom Extents" aria-label="Zoom Extents" onClick={handleZoomExtents} className="grid h-6 w-6 place-items-center rounded text-[#cbd5e1] hover:bg-[#1e3a5f] hover:text-white"><CadIcon name="fit" size={14} /></button>
+                <button type="button" title="Pan" aria-label="Pan" onClick={() => setTool((t) => (t === 'pan' ? 'select' : 'pan'))} className={`grid h-6 w-6 place-items-center rounded ${tool === 'pan' ? 'bg-[#1d4ed8] text-white' : 'text-[#cbd5e1] hover:bg-[#1e3a5f] hover:text-white'}`}><CadIcon name="pan" size={14} /></button>
                 <div className="my-0.5 h-px bg-[#243044]" />
-                <button type="button" title="Single Viewport" onClick={() => setVpMode('single')} className={`grid h-6 w-6 place-items-center rounded ${vpMode === 'single' ? 'bg-[#1e3a5f] text-white' : 'text-[#94a3b8] hover:bg-[#1e3a5f] hover:text-white'}`}><CadIcon name="vp_1" size={14} /></button>
-                <button type="button" title="2 Vertical Viewports (2D + 3D)" onClick={() => setVpMode('2v')} className={`grid h-6 w-6 place-items-center rounded ${vpMode === '2v' ? 'bg-[#1e3a5f] text-white' : 'text-[#94a3b8] hover:bg-[#1e3a5f] hover:text-white'}`}><CadIcon name="vp_2v" size={14} /></button>
-                <button type="button" title="2 Horizontal Viewports (2D + 3D)" onClick={() => setVpMode('2h')} className={`grid h-6 w-6 place-items-center rounded ${vpMode === '2h' ? 'bg-[#1e3a5f] text-white' : 'text-[#94a3b8] hover:bg-[#1e3a5f] hover:text-white'}`}><CadIcon name="vp_2h" size={14} /></button>
+                <button type="button" title="Single Viewport" aria-label="Single Viewport" onClick={() => setVpMode('single')} className={`grid h-6 w-6 place-items-center rounded ${vpMode === 'single' ? 'bg-[#1e3a5f] text-white' : 'text-[#94a3b8] hover:bg-[#1e3a5f] hover:text-white'}`}><CadIcon name="vp_1" size={14} /></button>
+                <button type="button" title="2 Vertical Viewports (2D + 3D)" aria-label="2 Vertical Viewports (2D + 3D)" onClick={() => setVpMode('2v')} className={`grid h-6 w-6 place-items-center rounded ${vpMode === '2v' ? 'bg-[#1e3a5f] text-white' : 'text-[#94a3b8] hover:bg-[#1e3a5f] hover:text-white'}`}><CadIcon name="vp_2v" size={14} /></button>
+                <button type="button" title="2 Horizontal Viewports (2D + 3D)" aria-label="2 Horizontal Viewports (2D + 3D)" onClick={() => setVpMode('2h')} className={`grid h-6 w-6 place-items-center rounded ${vpMode === '2h' ? 'bg-[#1e3a5f] text-white' : 'text-[#94a3b8] hover:bg-[#1e3a5f] hover:text-white'}`}><CadIcon name="vp_2h" size={14} /></button>
               </div>
             </div>
             )}
@@ -3063,7 +3064,7 @@ export default function AutoCadWorkbench({ onOpenExternalTab, onBackToLanding, i
         <div className="flex items-center gap-1">
           <span className="rounded bg-[#1b2230] px-1.5 py-0.5 font-medium text-[#93c5fd]">{doc.layout.toUpperCase()}</span>
           {([['grid', 'grid', 'Grid'], ['snap', 'snap', 'Snap'], ['ortho', 'ortho', 'Ortho F8'], ['polar', 'polar', 'Polar'], ['osnap', 'osnap', 'Osnap F3'], ['lwDisplay', 'lw', 'Lineweight']] as [keyof DraftingSettings, CadIconName, string][]).map(([k, ic, label]) => (
-            <button key={k} type="button" title={label} onClick={() => setSettings((s) => ({ ...s, [k]: !s[k] }))} className={`grid h-5 w-5 place-items-center rounded ${settings[k] ? 'bg-[#1e3a5f] text-white' : 'text-[#64748b] hover:bg-[#1a2232] hover:text-white'}`}>
+            <button key={k} type="button" title={label} aria-label={label} onClick={() => setSettings((s) => ({ ...s, [k]: !s[k] }))} className={`grid h-5 w-5 place-items-center rounded ${settings[k] ? 'bg-[#1e3a5f] text-white' : 'text-[#64748b] hover:bg-[#1a2232] hover:text-white'}`}>
               <CadIcon name={ic} size={13} />
             </button>
           ))}
