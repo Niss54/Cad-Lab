@@ -10,6 +10,7 @@ import { getPatPattern } from './patParser'
 import type { CadDocument, CadEntity, CadLayer, CustomBlockRecord, CustomBlockShape, PlotStyleTable, Vec2 } from './types'
 
 const BULGE_TOL = 1e-12
+const DXF_LINEWEIGHTS = new Set([5, 9, 13, 15, 18, 20, 25, 30, 35, 40, 50, 53, 60, 70, 80, 90, 100, 106, 120, 140, 158, 200, 211])
 
 export function arcToBulge(center: Vec2, startAngle: number, endAngle: number, radius: number): { start: Vec2; end: Vec2; bulge: number } {
   const tau = Math.PI * 2
@@ -109,6 +110,48 @@ function lineEnt(layer: string, x1: number, y1: number, x2: number, y2: number):
     '10', x1.toFixed(4), '20', y1.toFixed(4), '30', '0',
     '11', x2.toFixed(4), '21', y2.toFixed(4), '31', '0',
   ]
+}
+
+function withEntityStyle(fields: string[], entity: CadEntity): string[] {
+  const layerPair = fields.findIndex((value, index) => index % 2 === 0 && value === '8')
+  if (layerPair < 0) return fields
+  const style: string[] = []
+  const linetype = exportedLinetype(entity.linetype)
+  if (linetype) style.push('6', linetype)
+  if (Number.isFinite(entity.lineweight) && entity.lineweight > 0 && entity.lineweight <= 2.11) {
+    const hundredthsMm = Math.round(entity.lineweight * 100)
+    if (DXF_LINEWEIGHTS.has(hundredthsMm)) style.push('370', String(hundredthsMm))
+  }
+  fields.splice(layerPair + 2, 0, ...style)
+  return fields
+}
+
+function exportedLinetype(value: unknown): string | null {
+  if (typeof value !== 'string') return null
+  const normalized = value.trim().toLowerCase()
+  if (normalized === 'bylayer') return null
+  if (normalized === 'continuous') return 'CONTINUOUS'
+  if (normalized === 'dashed') return 'DASHED'
+  if (normalized === 'center') return 'CENTER'
+  if (normalized === 'hidden') return 'HIDDEN'
+  return null
+}
+
+function importedLinetype(value: string): CadEntity['linetype'] {
+  const normalized = value.trim().toLowerCase()
+  if (normalized === 'continuous') return 'Continuous'
+  if (normalized === 'dashed') return 'Dashed'
+  if (normalized === 'center') return 'Center'
+  if (normalized === 'hidden') return 'Hidden'
+  return 'ByLayer'
+}
+
+function importedLineweight(value: string | undefined): number {
+  if (value === undefined) return 0
+  const hundredthsMm = Number(value)
+  return Number.isInteger(hundredthsMm) && DXF_LINEWEIGHTS.has(hundredthsMm)
+    ? hundredthsMm / 100
+    : 0
 }
 
 function emitLwPolyline(layer: string, pts: Vec2[], closed: boolean, bulges?: number[]): string[] {
@@ -241,43 +284,43 @@ export function exportDocToDxf(doc: CadDocument): string {
   for (const e of doc.entities) {
     const ln = layerName(e.layerId)
     if (e.type === 'line') {
-      out.push(...lineEnt(ln, e.x ?? 0, e.y ?? 0, e.x2 ?? 0, e.y2 ?? 0))
+      out.push(...withEntityStyle(lineEnt(ln, e.x ?? 0, e.y ?? 0, e.x2 ?? 0, e.y2 ?? 0), e))
     } else if (e.type === 'rect') {
       const rr = roundedRectVertices(e.x ?? 0, e.y ?? 0, e.w ?? 0, e.h ?? 0, e.cornerRadius ?? 0)
-      out.push(...emitLwPolyline(ln, rr.pts, true, rr.bulges))
+      out.push(...withEntityStyle(emitLwPolyline(ln, rr.pts, true, rr.bulges), e))
       if (e.hatchPattern) {
-        out.push(...emitHatchEntity(layerName('hatch'), rr.pts, [], e.hatchPattern, e.hatchAngle ?? 0, e.hatchScale ?? 1, rr.bulges))
+        out.push(...withEntityStyle(emitHatchEntity(layerName('hatch'), rr.pts, [], e.hatchPattern, e.hatchAngle ?? 0, e.hatchScale ?? 1, rr.bulges), e))
       }
     } else if (e.type === 'hatch' && e.points?.length) {
-      out.push(...emitHatchEntity(ln, e.points, e.holes ?? [], e.hatchPattern ?? 'ansi31', e.hatchAngle ?? 0, e.hatchScale ?? 1, e.bulges))
+      out.push(...withEntityStyle(emitHatchEntity(ln, e.points, e.holes ?? [], e.hatchPattern ?? 'ansi31', e.hatchAngle ?? 0, e.hatchScale ?? 1, e.bulges), e))
     } else if ((e.type === 'polyline' || e.type === 'polygon') && e.points?.length) {
-      out.push(...emitLwPolyline(ln, e.points, Boolean(e.closed || e.type === 'polygon'), e.bulges))
+      out.push(...withEntityStyle(emitLwPolyline(ln, e.points, Boolean(e.closed || e.type === 'polygon'), e.bulges), e))
     } else if (e.type === 'spline' && e.points?.length) {
-      out.push('0', 'SPLINE', '8', ln, '70', e.closed ? '1' : '8', '71', '3', '74', String(e.points.length))
+      out.push(...withEntityStyle(['0', 'SPLINE', '8', ln, '70', e.closed ? '1' : '8', '71', '3', '74', String(e.points.length)], e))
       for (const p of e.points) out.push('11', p.x.toFixed(4), '21', p.y.toFixed(4), '31', '0')
     } else if (e.type === 'circle') {
-      out.push('0', 'CIRCLE', '8', ln, '10', (e.x ?? 0).toFixed(4), '20', (e.y ?? 0).toFixed(4), '30', '0', '40', (e.r ?? 0.5).toFixed(4))
+      out.push(...withEntityStyle(['0', 'CIRCLE', '8', ln, '10', (e.x ?? 0).toFixed(4), '20', (e.y ?? 0).toFixed(4), '30', '0', '40', (e.r ?? 0.5).toFixed(4)], e))
     } else if (e.type === 'ellipse') {
       const rx = Math.max(0.05, e.rx ?? 1)
       const ry = Math.max(0.05, e.ry ?? 0.5)
       const majorX = rx >= ry ? rx : 0
       const majorY = rx >= ry ? 0 : ry
       const ratio = rx >= ry ? ry / rx : rx / ry
-      out.push(
+      out.push(...withEntityStyle([
         '0', 'ELLIPSE', '8', ln,
         '10', (e.x ?? 0).toFixed(4), '20', (e.y ?? 0).toFixed(4), '30', '0',
         '11', majorX.toFixed(4), '21', majorY.toFixed(4), '31', '0',
         '40', Math.min(1, Math.max(0.01, ratio)).toFixed(6),
         '41', '0', '42', (Math.PI * 2).toFixed(6),
-      )
+      ], e))
     } else if (e.type === 'arc') {
       const sDeg = ((e.startAngle ?? 0) * 180) / Math.PI
       const eDeg = ((e.endAngle ?? Math.PI / 2) * 180) / Math.PI
-      out.push('0', 'ARC', '8', ln, '10', (e.x ?? 0).toFixed(4), '20', (e.y ?? 0).toFixed(4), '30', '0', '40', (e.r ?? 1).toFixed(4), '50', sDeg.toFixed(2), '51', eDeg.toFixed(2))
+      out.push(...withEntityStyle(['0', 'ARC', '8', ln, '10', (e.x ?? 0).toFixed(4), '20', (e.y ?? 0).toFixed(4), '30', '0', '40', (e.r ?? 1).toFixed(4), '50', sDeg.toFixed(2), '51', eDeg.toFixed(2)], e))
     } else if (e.type === 'text') {
-      out.push('0', 'TEXT', '8', ln, '10', (e.x ?? 0).toFixed(4), '20', (e.y ?? 0).toFixed(4), '30', '0', '40', (e.fontSize ?? 0.35).toFixed(3), '1', e.text ?? '')
+      out.push(...withEntityStyle(['0', 'TEXT', '8', ln, '10', (e.x ?? 0).toFixed(4), '20', (e.y ?? 0).toFixed(4), '30', '0', '40', (e.fontSize ?? 0.35).toFixed(3), '1', e.text ?? ''], e))
     } else if (e.type === 'point') {
-      out.push('0', 'POINT', '8', ln, '10', (e.x ?? 0).toFixed(4), '20', (e.y ?? 0).toFixed(4), '30', '0')
+      out.push(...withEntityStyle(['0', 'POINT', '8', ln, '10', (e.x ?? 0).toFixed(4), '20', (e.y ?? 0).toFixed(4), '30', '0'], e))
     } else if (e.type === 'dimension') {
       const dm = dimEntities[dimIdx++]
       const x1 = e.x ?? 0, y1 = e.y ?? 0, x2 = e.x2 ?? 0, y2 = e.y2 ?? 0
@@ -285,31 +328,31 @@ export function exportDocToDxf(doc: CadDocument): string {
       const off = e.dimOffset ?? 1.6
       const nx = -(y2 - y1) / len, ny = (x2 - x1) / len
       const label = e.text || (doc.units === 'ft' ? formatFeetInches(len) : `${len.toFixed(2)} ${doc.units}`)
-      out.push(
+      out.push(...withEntityStyle([
         '0', 'DIMENSION', '8', ln, '2', dm.blockName, '3', e.dimStyleId ?? 'Standard',
         '10', (x2 + nx * off).toFixed(4), '20', (y2 + ny * off).toFixed(4), '30', '0',
         '13', x1.toFixed(4), '23', y1.toFixed(4), '33', '0',
         '14', x2.toFixed(4), '24', y2.toFixed(4), '34', '0',
         '70', '33', '1', label,
-      )
+      ], e))
     } else if (e.type === 'block') {
       const sc = e.scale ?? 1
       const deg = ((e.rotation ?? 0) * 180) / Math.PI
       const attrEntries = e.attribs ? Object.entries(e.attribs) : []
-      out.push(
+      out.push(...withEntityStyle([
         '0', 'INSERT', '8', ln, '2', e.blockName ?? 'BLOCK',
         ...(attrEntries.length ? ['66', '1'] : []),
         '10', (e.x ?? 0).toFixed(4), '20', (e.y ?? 0).toFixed(4), '30', '0',
         '41', sc.toFixed(4), '42', sc.toFixed(4), '43', sc.toFixed(4),
         '50', deg.toFixed(2),
-      )
+      ], e))
       for (const [tag, val] of attrEntries) {
         out.push('0', 'ATTRIB', '8', ln, '10', (e.x ?? 0).toFixed(4), '20', (e.y ?? 0).toFixed(4), '30', '0', '40', '0.35', '1', val, '2', tag, '70', '0')
       }
       if (attrEntries.length) out.push('0', 'SEQEND', '8', ln)
     } else if (e.type === 'leader') {
-      out.push(...lineEnt(ln, e.x ?? 0, e.y ?? 0, e.x2 ?? 0, e.y2 ?? 0))
-      if (e.text) out.push('0', 'TEXT', '8', ln, '10', (e.x2 ?? 0).toFixed(4), '20', (e.y2 ?? 0).toFixed(4), '30', '0', '40', (e.fontSize ?? 0.5).toFixed(3), '1', e.text)
+      out.push(...withEntityStyle(lineEnt(ln, e.x ?? 0, e.y ?? 0, e.x2 ?? 0, e.y2 ?? 0), e))
+      if (e.text) out.push(...withEntityStyle(['0', 'TEXT', '8', ln, '10', (e.x2 ?? 0).toFixed(4), '20', (e.y2 ?? 0).toFixed(4), '30', '0', '40', (e.fontSize ?? 0.5).toFixed(3), '1', e.text], e))
     }
   }
 
@@ -610,8 +653,8 @@ export function importDxfFull(content: string, existingLayers: CadLayer[]): DxfI
         id: nextId('imp'),
         layerId,
         color: 'ByLayer',
-        linetype: 'ByLayer' as const,
-        lineweight: 0,
+        linetype: importedLinetype(getStr(pairs, '6')),
+        lineweight: importedLineweight(pairs.find((pair) => pair[0] === '370')?.[1]),
         transparency: 0,
         material: 'ByLayer',
         thickness: layerId === 'walls' ? 2.85 : 0,

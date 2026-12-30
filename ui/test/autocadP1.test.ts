@@ -165,6 +165,55 @@ test('DXF R2000 bulge math & full round-trip (BLOCKS, INSERT+ATTRIB, HATCH, ELLI
   assert.match(svg, /fill-rule="evenodd"/)
 })
 
+test('DXF round-trip preserves supported entity linetypes and lineweights', () => {
+  const doc = createDocument('EntityStyles', false)
+  doc.entities = [
+    { ...mkLine('styled-line', 0, 0, 1, 1), linetype: 'Dashed', lineweight: 0.35 },
+    { ...base, id: 'styled-circle', type: 'circle', layerId: '0', x: 2, y: 2, r: 1, linetype: 'Center', lineweight: 0.5 },
+    { ...base, id: 'styled-polyline', type: 'polyline', layerId: '0', points: [{ x: 0, y: 0 }, { x: 2, y: 1 }], linetype: 'Hidden', lineweight: 0.13 },
+    { ...mkLine('continuous-line', 0, 1, 2, 1), linetype: 'Continuous', lineweight: 0.25 },
+    { ...mkLine('max-lineweight', 0, 2, 2, 2), lineweight: 2.11 },
+    { ...mkLine('over-max-lineweight', 0, 3, 2, 3), lineweight: 2.12 },
+    { ...mkLine('unsupported-lineweight', 0, 3.5, 2, 3.5), lineweight: 0.45 },
+    mkLine('by-layer-line', 0, 0, 2, 2),
+    { ...mkLine('invalid-style', 0, 4, 2, 4), lineweight: 4 },
+  ]
+  Reflect.set(doc.entities[8], 'linetype', 'VendorDash')
+
+  const dxf = exportDocToDxf(doc)
+  const dxfRecords = dxf.split(/(?=0\n[A-Z]+\n8\n)/)
+  const lineAtY = (y: number) => dxfRecords.find((record) => record.startsWith('0\nLINE\n8\n0\n') && record.includes(`20\n${y.toFixed(4)}\n`))
+  const lineRecord = dxf.match(/0\nLINE\n8\n0\n6\nDASHED\n370\n35\n[\s\S]*?(?=\n0\n)/)?.[0]
+  assert.ok(lineRecord, 'explicit linetype and lineweight are emitted as group codes 6 and 370')
+  assert.match(dxf, /0\nCIRCLE\n8\n0\n6\nCENTER\n370\n50\n/)
+  assert.match(dxf, /0\nLWPOLYLINE\n8\n0\n6\nHIDDEN\n370\n13\n/)
+  assert.match(dxf, /0\nLINE\n8\n0\n6\nCONTINUOUS\n370\n25\n/)
+  assert.match(dxf, /0\nLINE\n8\n0\n370\n211\n10\n0\.0000\n20\n2\.0000\n/)
+  assert.doesNotMatch(lineAtY(3), /(?:^|\n)(?:6|370)\n/)
+  assert.doesNotMatch(lineAtY(3.5), /(?:^|\n)(?:6|370)\n/)
+  assert.doesNotMatch(lineAtY(4), /(?:^|\n)(?:6|370)\n/)
+  const byLayerRecord = dxf.match(/0\nLINE\n8\n0\n10\n0\.0000\n20\n0\.0000\n30\n0\n11\n2\.0000\n21\n2\.0000\n31\n0\n/)?.[0]
+  assert.ok(byLayerRecord, 'ByLayer style leaves the optional DXF style codes omitted')
+
+  const parsed = importDxfFull(dxf, doc.layers)
+  assert.deepEqual(parsed.entities.map((entity) => [entity.linetype, entity.lineweight]), [
+    ['Dashed', 0.35], ['Center', 0.5], ['Hidden', 0.13], ['Continuous', 0.25],
+    ['ByLayer', 2.11], ['ByLayer', 0], ['ByLayer', 0], ['ByLayer', 0], ['ByLayer', 0],
+  ])
+
+  const unsupported = importDxfFull([
+    '0', 'SECTION', '2', 'ENTITIES',
+    '0', 'LINE', '8', '0', '6', 'VendorDash', '370', '-2',
+    '10', '0', '20', '0', '11', '1', '21', '1',
+    '0', 'LINE', '8', '0', '370', '45',
+    '10', '0', '20', '1', '11', '1', '21', '2',
+    '0', 'ENDSEC', '0', 'EOF',
+  ].join('\n'), doc.layers)
+  assert.equal(unsupported.entities[0].linetype, 'ByLayer')
+  assert.equal(unsupported.entities[0].lineweight, 0)
+  assert.equal(unsupported.entities[1].lineweight, 0)
+})
+
 test('Blockify collapses repeated congruent clusters (incl. rotated copy), skips locked & unique shapes', () => {
   const mkDeskCluster = (prefix, tx, ty, rot = 0) => {
     const cos = Math.cos(rot), sin = Math.sin(rot)
