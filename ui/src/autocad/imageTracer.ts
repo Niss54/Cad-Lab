@@ -233,6 +233,59 @@ const NEIGH8 = [
   [-1, 0], [-1, -1], [0, -1], [1, -1],
 ]
 
+// Trim only a short dead end that meets a real junction. Count steps up to
+// (but not including) the junction and cap the search even for large minLen.
+function pruneCornerSpurs(skel: Uint8Array, w: number, h: number, minLen: number) {
+  const maxSteps = Math.min(5, minLen - 1)
+  const junction = -2
+
+  // After excluding the incoming edge, a chain has one way forward.
+  function nextPixel(idx: number, prev: number): number {
+    const x = idx % w
+    const y = Math.floor(idx / w)
+    let next = -1
+    for (const [dx, dy] of NEIGH8) {
+      const nx = x + dx
+      const ny = y + dy
+      if (nx < 0 || nx >= w || ny < 0 || ny >= h) continue
+      const ni = ny * w + nx
+      if (ni === prev || !skel[ni]) continue
+      // A diagonal shortcut across a right angle would turn a bend into a fork.
+      if (dx && dy && (skel[idx + dx] || skel[idx + dy * w])) continue
+      if (next >= 0) return junction
+      next = ni
+    }
+    return next
+  }
+
+  const spurs = new Map<number, number[]>()
+  const path: number[] = []
+  for (let start = 0; start < skel.length; start++) {
+    if (!skel[start]) continue
+    let prev = start
+    let current = nextPixel(start, -1)
+    if (current < 0) continue // Only start from a single-neighbor endpoint.
+    path.length = 0
+    while (path.length < maxSteps) {
+      path.push(prev)
+      const next = nextPixel(current, prev)
+      if (next === junction) {
+        // Multiple short arms can be one continuous wall. Keep ambiguous forks.
+        spurs.set(current, spurs.has(current) ? [] : path.slice())
+        break
+      }
+      if (next < 0) break
+      prev = current
+      current = next
+    }
+  }
+
+  // Defer changes so that removing one tip cannot create another in this pass.
+  for (const spur of spurs.values()) {
+    for (const idx of spur) skel[idx] = 0
+  }
+}
+
 function extractResidualChains(skel: Uint8Array, used: Uint8Array, w: number, h: number, minLen: number): Seg2[] {
   const visited = new Uint8Array(skel.length)
   const segs: Seg2[] = []
@@ -353,6 +406,7 @@ export function traceBitmapToEntities(bmp: RasterBitmap, opts: TraceOptions): Tr
 
   const bin = binarizeGray(gray, threshold, invert)
   const skel = zhangSuenThin(bin, w, h)
+  pruneCornerSpurs(skel, w, h, minLen)
   const { segs: axisSegs, used } = extractAxisRuns(skel, w, h, minLen)
   const diagSegs = extractResidualChains(skel, used, w, h, minLen)
   const raw = [...axisSegs, ...diagSegs].map((s) => snapOrtho(s, orthoDeg))
