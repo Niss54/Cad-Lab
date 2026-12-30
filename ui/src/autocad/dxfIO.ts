@@ -252,6 +252,9 @@ export function exportDocToDxf(doc: CadDocument): string {
       out.push(...emitHatchEntity(ln, e.points, e.holes ?? [], e.hatchPattern ?? 'ansi31', e.hatchAngle ?? 0, e.hatchScale ?? 1, e.bulges))
     } else if ((e.type === 'polyline' || e.type === 'polygon') && e.points?.length) {
       out.push(...emitLwPolyline(ln, e.points, Boolean(e.closed || e.type === 'polygon'), e.bulges))
+      if (e.closed && e.hatchPattern) {
+        out.push(...emitHatchEntity(layerName('hatch'), e.points, [], e.hatchPattern, e.hatchAngle ?? 0, e.hatchScale ?? 1, e.bulges))
+      }
     } else if (e.type === 'spline' && e.points?.length) {
       out.push('0', 'SPLINE', '8', ln, '70', e.closed ? '1' : '8', '71', '3', '74', String(e.points.length))
       for (const p of e.points) out.push('11', p.x.toFixed(4), '21', p.y.toFixed(4), '31', '0')
@@ -300,7 +303,7 @@ export function exportDocToDxf(doc: CadDocument): string {
         '0', 'INSERT', '8', ln, '2', e.blockName ?? 'BLOCK',
         ...(attrEntries.length ? ['66', '1'] : []),
         '10', (e.x ?? 0).toFixed(4), '20', (e.y ?? 0).toFixed(4), '30', '0',
-        '41', sc.toFixed(4), '42', sc.toFixed(4), '43', sc.toFixed(4),
+        '41', sc.toFixed(4), '42', (e.mirrored ? -sc : sc).toFixed(4), '43', sc.toFixed(4),
         '50', deg.toFixed(2),
       )
       for (const [tag, val] of attrEntries) {
@@ -370,6 +373,52 @@ export function exportDocToSvg(doc: CadDocument, monochrome = false, opts: SvgEx
   const defs: string[] = []
   let patIdx = 0
 
+  const hatchFor = (e: CadEntity, c: string): { fill: string; fillOpacity: string } => {
+    let fill = 'none'
+    let fillOpacity = '0'
+    if (e.hatchPattern) {
+      const hc = monochrome ? '#374151' : safeColor(e.hatchColor, c)
+      const hc2 = monochrome ? '#9ca3af' : safeColor(e.hatchColor2, '#1e3a8a')
+      const ang = safeNum(e.hatchAngle, e.hatchPattern === 'brick' || e.hatchPattern === 'concrete' || e.hatchPattern === 'angle' ? 0 : 45)
+      const sc = Math.max(0.35, Math.min(4, safeNum(e.hatchScale, 1)))
+      if (e.hatchPattern === 'solid') {
+        fill = monochrome ? '#d1d5db' : hc
+        fillOpacity = '0.68'
+      } else if (e.hatchPattern === 'gradient') {
+        const id = `plt-grad-${++patIdx}`
+        defs.push(`<linearGradient id="${id}" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="${hc}" stop-opacity="0.65"/><stop offset="100%" stop-color="${hc2}" stop-opacity="0.72"/></linearGradient>`)
+        fill = `url(#${id})`
+        fillOpacity = '1'
+      } else {
+        const id = `plt-pat-${++patIdx}`
+        const step = (e.hatchPattern === 'concrete' ? 1.2 : 0.9) * sc
+        const bg = monochrome ? '#f3f4f6' : e.hatchPattern === 'brick' ? '#5c2824' : e.hatchPattern === 'concrete' ? '#334155' : '#1e293b'
+        const bgOp = monochrome ? '0.45' : '0.32'
+        const strokeW = Math.max(0.035, 0.055 * sc)
+        let inner = `<rect width="${step}" height="${step}" fill="${bg}" fill-opacity="${bgOp}"/>`
+        if (e.hatchPattern === 'brick') {
+          inner += `<path d="M0 0h${step}M0 ${step / 2}h${step}M${step / 2} 0v${step / 2}M0 ${step / 2}v${step / 2}" stroke="${hc}" stroke-width="${strokeW}" opacity="0.85"/>`
+        } else if (e.hatchPattern === 'concrete') {
+          inner += `<circle cx="${step * 0.22}" cy="${step * 0.3}" r="${0.06 * sc}" fill="${hc}"/><circle cx="${step * 0.75}" cy="${step * 0.65}" r="${0.05 * sc}" fill="${hc}"/><polygon points="${step * 0.4},${step * 0.72} ${step * 0.6},${step * 0.9} ${step * 0.32},${step * 0.95}" fill="${hc}" opacity="0.8"/>`
+        } else if (e.hatchPattern === 'angle') {
+          inner += `<path d="M0 0h${step}M0 0v${step}" stroke="${hc}" stroke-width="${strokeW}" opacity="0.85"/>`
+        } else if (e.hatchPattern === 'ansi32') {
+          inner += `<path d="M0 0v${step}M${step * 0.28} 0v${step}" stroke="${hc}" stroke-width="${strokeW}" opacity="0.85"/>`
+        } else if (e.hatchPattern === 'ansi33') {
+          inner += `<line x1="0" y1="0" x2="0" y2="${step}" stroke="${hc}" stroke-width="${strokeW}" stroke-dasharray="${step * 0.28} ${step * 0.16}" opacity="0.85"/>`
+        } else if (e.hatchPattern === 'ansi34') {
+          inner += `<path d="M0 0v${step}M${step * 0.22} 0v${step}M${step * 0.44} 0v${step}" stroke="${hc}" stroke-width="${strokeW * 0.85}" opacity="0.85"/>`
+        } else {
+          inner += `<line x1="0" y1="0" x2="0" y2="${step}" stroke="${hc}" stroke-width="${e.hatchPattern === 'steel' ? strokeW * 1.4 : strokeW}" opacity="0.85"/>`
+        }
+        defs.push(`<pattern id="${id}" width="${step}" height="${step}" patternUnits="userSpaceOnUse" patternTransform="rotate(${ang})">${inner}</pattern>`)
+        fill = `url(#${id})`
+        fillOpacity = '1'
+      }
+    }
+    return { fill, fillOpacity }
+  }
+
   const body = ents
     .map((e) => {
       const c = stroke(e)
@@ -389,48 +438,7 @@ export function exportDocToSvg(doc: CadDocument, monochrome = false, opts: SvgEx
       }
       if (e.type === 'rect') {
         const x = safeNum(e.x), y = safeNum(e.y), w = safeNum(e.w), h = safeNum(e.h)
-        let fill = 'none'
-        let fillOpacity = '0'
-        if (e.hatchPattern) {
-          const hc = monochrome ? '#374151' : safeColor(e.hatchColor, c)
-          const hc2 = monochrome ? '#9ca3af' : safeColor(e.hatchColor2, '#1e3a8a')
-          const ang = safeNum(e.hatchAngle, e.hatchPattern === 'brick' || e.hatchPattern === 'concrete' || e.hatchPattern === 'angle' ? 0 : 45)
-          const sc = Math.max(0.35, Math.min(4, safeNum(e.hatchScale, 1)))
-          if (e.hatchPattern === 'solid') {
-            fill = monochrome ? '#d1d5db' : hc
-            fillOpacity = '0.68'
-          } else if (e.hatchPattern === 'gradient') {
-            const id = `plt-grad-${++patIdx}`
-            defs.push(`<linearGradient id="${id}" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="${hc}" stop-opacity="0.65"/><stop offset="100%" stop-color="${hc2}" stop-opacity="0.72"/></linearGradient>`)
-            fill = `url(#${id})`
-            fillOpacity = '1'
-          } else {
-            const id = `plt-pat-${++patIdx}`
-            const step = (e.hatchPattern === 'concrete' ? 1.2 : 0.9) * sc
-            const bg = monochrome ? '#f3f4f6' : e.hatchPattern === 'brick' ? '#5c2824' : e.hatchPattern === 'concrete' ? '#334155' : '#1e293b'
-            const bgOp = monochrome ? '0.45' : '0.32'
-            const strokeW = Math.max(0.035, 0.055 * sc)
-            let inner = `<rect width="${step}" height="${step}" fill="${bg}" fill-opacity="${bgOp}"/>`
-            if (e.hatchPattern === 'brick') {
-              inner += `<path d="M0 0h${step}M0 ${step / 2}h${step}M${step / 2} 0v${step / 2}M0 ${step / 2}v${step / 2}" stroke="${hc}" stroke-width="${strokeW}" opacity="0.85"/>`
-            } else if (e.hatchPattern === 'concrete') {
-              inner += `<circle cx="${step * 0.22}" cy="${step * 0.3}" r="${0.06 * sc}" fill="${hc}"/><circle cx="${step * 0.75}" cy="${step * 0.65}" r="${0.05 * sc}" fill="${hc}"/><polygon points="${step * 0.4},${step * 0.72} ${step * 0.6},${step * 0.9} ${step * 0.32},${step * 0.95}" fill="${hc}" opacity="0.8"/>`
-            } else if (e.hatchPattern === 'angle') {
-              inner += `<path d="M0 0h${step}M0 0v${step}" stroke="${hc}" stroke-width="${strokeW}" opacity="0.85"/>`
-            } else if (e.hatchPattern === 'ansi32') {
-              inner += `<path d="M0 0v${step}M${step * 0.28} 0v${step}" stroke="${hc}" stroke-width="${strokeW}" opacity="0.85"/>`
-            } else if (e.hatchPattern === 'ansi33') {
-              inner += `<line x1="0" y1="0" x2="0" y2="${step}" stroke="${hc}" stroke-width="${strokeW}" stroke-dasharray="${step * 0.28} ${step * 0.16}" opacity="0.85"/>`
-            } else if (e.hatchPattern === 'ansi34') {
-              inner += `<path d="M0 0v${step}M${step * 0.22} 0v${step}M${step * 0.44} 0v${step}" stroke="${hc}" stroke-width="${strokeW * 0.85}" opacity="0.85"/>`
-            } else {
-              inner += `<line x1="0" y1="0" x2="0" y2="${step}" stroke="${hc}" stroke-width="${e.hatchPattern === 'steel' ? strokeW * 1.4 : strokeW}" opacity="0.85"/>`
-            }
-            defs.push(`<pattern id="${id}" width="${step}" height="${step}" patternUnits="userSpaceOnUse" patternTransform="rotate(${ang})">${inner}</pattern>`)
-            fill = `url(#${id})`
-            fillOpacity = '1'
-          }
-        }
+        const { fill, fillOpacity } = hatchFor(e, c)
         return `<rect x="${x}" y="${-(y + h)}" width="${w}" height="${h}" rx="${safeNum(e.cornerRadius)}" ry="${safeNum(e.cornerRadius)}" fill="${fill}" fill-opacity="${fillOpacity}" stroke="${c}" stroke-opacity="${eo}" stroke-width="${plotTable ? ew : e.layerId === 'walls' ? swHeavy : ew}"/>`
       }
       if (e.type === 'revcloud') {
@@ -460,7 +468,7 @@ export function exportDocToSvg(doc: CadDocument, monochrome = false, opts: SvgEx
                   : `<path d="${blockArcPath(s.cx, -s.cy, s.r, -s.endDeg, -s.startDeg)}" fill="none" stroke="${c}" stroke-width="${sw / sc}"/>`,
           )
           .join('')
-        return `<g transform="translate(${safeNum(e.x)}, ${-safeNum(e.y)}) rotate(${rot}) scale(${sc})">${inner}</g>`
+        return `<g transform="translate(${safeNum(e.x)}, ${-safeNum(e.y)}) rotate(${rot}) scale(${sc}${e.mirrored ? `, ${-sc}` : ''})">${inner}</g>`
       }
       if (e.type === 'circle') return `<circle cx="${safeNum(e.x)}" cy="${-safeNum(e.y)}" r="${safeNum(e.r)}" fill="none" stroke="${c}" stroke-width="${sw}"/>`
       if (e.type === 'ellipse') return `<ellipse cx="${safeNum(e.x)}" cy="${-safeNum(e.y)}" rx="${safeNum(e.rx)}" ry="${safeNum(e.ry)}" fill="none" stroke="${c}" stroke-width="${sw}"/>`
@@ -475,8 +483,9 @@ export function exportDocToSvg(doc: CadDocument, monochrome = false, opts: SvgEx
       }
       if ((e.type === 'polyline' || e.type === 'polygon' || e.type === 'spline') && e.points?.length) {
         const pts = e.points.map((p) => `${safeNum(p.x)},${-safeNum(p.y)}`).join(' ')
+        const { fill, fillOpacity } = e.closed ? hatchFor(e, c) : { fill: 'none', fillOpacity: '0' }
         return e.closed || e.type === 'polygon'
-          ? `<polygon points="${pts}" fill="none" stroke="${c}" stroke-width="${sw}"/>`
+          ? `<polygon points="${pts}" fill="${fill}" fill-opacity="${fillOpacity}" stroke="${c}" stroke-width="${sw}"/>`
           : `<polyline points="${pts}" fill="none" stroke="${c}" stroke-width="${sw}"/>`
       }
       if (e.type === 'text') {
@@ -672,12 +681,16 @@ export function importDxfFull(content: string, existingLayers: CadLayer[]): DxfI
           entities.push({ ...common, type: 'polyline', points: pts, bulges: hasBulges ? bulges : undefined, closed })
         }
       } else if (kind === 'INSERT') {
+        const sx = getNum(pairs, '41', 1) || 1
+        const mirrored = sx * getNum(pairs, '42', 1) < 0
         const ins: CadEntity = {
           ...common, type: 'block',
           blockName: getStr(pairs, '2', 'BLOCK'),
           x: getNum(pairs, '10'), y: getNum(pairs, '20'),
-          scale: getNum(pairs, '41', 1) || 1,
-          rotation: (getNum(pairs, '50', 0) * Math.PI) / 180,
+          // Flipped across y instead of x is the same as flipped across x and turned by half a circle.
+          scale: mirrored ? Math.abs(sx) : sx,
+          rotation: (getNum(pairs, '50', 0) * Math.PI) / 180 + (mirrored && sx < 0 ? Math.PI : 0),
+          ...(mirrored ? { mirrored } : {}),
           label: getStr(pairs, '2', 'BLOCK'),
         }
         entities.push(ins)

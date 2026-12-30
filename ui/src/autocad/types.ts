@@ -187,6 +187,7 @@ export interface CadEntity {
   attribs?: Record<string, string> // DXF INSERT/ATTRIB metadata tags
   visibilityState?: string // Dynamic block visibility state (e.g. Open 90°, Closed)
   rotation?: number // radians
+  mirrored?: boolean // block flipped across its own x axis, before the rotation
   scale?: number
   hatchPattern?: 'solid' | 'angle' | 'ansi31' | 'ansi32' | 'ansi33' | 'ansi34' | 'grid' | 'dots' | 'concrete' | 'brick' | 'steel' | 'gradient' | 'honey' | 'ar-sand' | 'cross'
   hatchAngle?: number

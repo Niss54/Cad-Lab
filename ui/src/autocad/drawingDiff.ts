@@ -83,6 +83,7 @@ function geomSignature(e: CadEntity, tol: number): string {
     q(e.rotation, 0.02), q(e.scale, 0.02),
     e.text ?? '',
     e.blockName ?? '',
+    e.mirrored ? 'mirrored' : '',
     e.visibilityState ?? '',
     e.hatchPattern ?? '',
     pts,

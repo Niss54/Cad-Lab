@@ -42,6 +42,7 @@ import {
   explodeEntity,
   formatFeetInches,
   hitTestEntity,
+  hatchFill,
   mirrorEntity,
   nextId,
   polygonPoints,
@@ -2354,25 +2355,9 @@ export default function AutoCadWorkbench({ onOpenExternalTab, onBackToLanding, i
                       </g>
                     )
                     if (e.type === 'rect') {
-                      const patMap: Record<string, string> = {
-                        concrete: 'url(#hatch-concrete)',
-                        brick: 'url(#hatch-brick)',
-                        steel: 'url(#hatch-steel)',
-                        angle: 'url(#hatch-angle)',
-                        ansi31: 'url(#hatch-ansi31)',
-                        ansi32: 'url(#hatch-ansi32)',
-                        ansi33: 'url(#hatch-ansi33)',
-                        ansi34: 'url(#hatch-ansi34)',
-                        gradient: 'url(#hatch-gradient)',
-                      }
-                      const fill = e.hatchPattern && patMap[e.hatchPattern]
-                        ? patMap[e.hatchPattern]
-                        : e.hatchPattern === 'solid'
-                          ? (isSel ? '#38bdf8' : e.hatchColor || c)
-                          : e.layerId === 'walls'
-                            ? 'rgba(226,232,240,0.08)'
-                            : 'none'
-                      return <rect key={e.id} x={e.x} y={e.y} width={e.w} height={e.h} rx={e.cornerRadius ?? 0} ry={e.cornerRadius ?? 0} fill={fill} fillOpacity={e.hatchPattern === 'solid' ? 0.72 : 1} stroke={c} strokeWidth={sw} strokeDasharray={dash} />
+                      const hatch = hatchFill(e, isSel ? '#38bdf8' : e.hatchColor || c)
+                      const fill = hatch?.fill ?? (e.layerId === 'walls' ? 'rgba(226,232,240,0.08)' : 'none')
+                      return <rect key={e.id} x={e.x} y={e.y} width={e.w} height={e.h} rx={e.cornerRadius ?? 0} ry={e.cornerRadius ?? 0} fill={fill} fillOpacity={hatch?.fillOpacity ?? 1} stroke={c} strokeWidth={sw} strokeDasharray={dash} />
                     }
                     if (e.type === 'revcloud') return <path key={e.id} d={buildRevCloudPath(e.x ?? 0, e.y ?? 0, e.w ?? 2, e.h ?? 2, 1.0)} fill="rgba(74,222,128,0.05)" stroke={c} strokeWidth={sw * 1.1} />
                     if (e.type === 'angular_dim') {
@@ -2397,7 +2382,8 @@ export default function AutoCadWorkbench({ onOpenExternalTab, onBackToLanding, i
                     }
                     if ((e.type === 'polyline' || e.type === 'polygon' || e.type === 'spline') && e.points?.length) {
                       const dStr = e.points.map((p, idx) => `${idx === 0 ? 'M' : 'L'} ${p.x} ${p.y}`).join(' ') + (e.closed ? ' Z' : '')
-                      return <path key={e.id} d={dStr} fill="none" stroke={c} strokeWidth={sw} />
+                      const hatch = e.closed ? hatchFill(e, isSel ? '#38bdf8' : e.hatchColor || c) : null
+                      return <path key={e.id} d={dStr} fill={hatch?.fill ?? 'none'} fillOpacity={hatch?.fillOpacity} stroke={c} strokeWidth={sw} />
                     }
                     if (e.type === 'point') return <circle key={e.id} cx={e.x} cy={e.y} r={0.18} fill={c} />
                     if (e.type === 'text') return <text key={e.id} x={e.x} y={-(e.y ?? 0)} transform="scale(1, -1)" textAnchor="middle" fill={c} fontSize={e.fontSize ?? 0.8} fontFamily="Inter, Arial, sans-serif">{e.text}</text>
@@ -2444,7 +2430,7 @@ export default function AutoCadWorkbench({ onOpenExternalTab, onBackToLanding, i
                           ? def.shapes.filter((s) => s.kind !== 'arc')
                           : def.shapes
                       return (
-                        <g key={e.id} transform={`translate(${e.x ?? 0}, ${e.y ?? 0}) rotate(${((e.rotation ?? 0) * 180) / Math.PI}) scale(${sc})`}>
+                        <g key={e.id} transform={`translate(${e.x ?? 0}, ${e.y ?? 0}) rotate(${((e.rotation ?? 0) * 180) / Math.PI}) scale(${sc}, ${e.mirrored ? -sc : sc})`}>
                           {shapes.map((s, idx) =>
                             s.kind === 'rect' ? <rect key={idx} x={s.x} y={s.y} width={s.w} height={s.h} fill={s.fill ?? 'none'} stroke={c} strokeWidth={0.07 / sc} />
                               : s.kind === 'circle' ? <circle key={idx} cx={s.cx} cy={s.cy} r={s.r} fill={s.fill ?? 'none'} stroke={c} strokeWidth={0.07 / sc} />

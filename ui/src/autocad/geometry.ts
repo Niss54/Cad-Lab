@@ -1,4 +1,5 @@
 import { getBlockDef } from './blocks'
+import { getPatPattern } from './patParser'
 import {
   DEFAULT_DIM_STYLES,
   DEFAULT_LAYERS,
@@ -328,78 +329,91 @@ export function rotatePoint(p: Vec2, c: Vec2, rad: number): Vec2 {
   return { x: c.x + dx * cos - dy * sin, y: c.y + dx * sin + dy * cos }
 }
 
-export function rotateEntity(e: CadEntity, center: Vec2, rad: number): CadEntity {
+// Moves every coordinate an entity has: ends, vertices, holes and hatch lines.
+function mapCoordinates(e: CadEntity, move: (p: Vec2) => Vec2): CadEntity {
   const out: CadEntity = { ...e }
-  if (out.type === 'line' || out.type === 'dimension') {
-    const a = rotatePoint({ x: out.x ?? 0, y: out.y ?? 0 }, center, rad)
-    const b = rotatePoint({ x: out.x2 ?? 0, y: out.y2 ?? 0 }, center, rad)
-    out.x = a.x
-    out.y = a.y
-    out.x2 = b.x
-    out.y2 = b.y
-  } else if (out.type === 'rect') {
-    const x = out.x ?? 0
-    const y = out.y ?? 0
-    const w = out.w ?? 0
-    const h = out.h ?? 0
-    return {
-      ...out,
-      type: 'polyline',
-      closed: true,
-      points: [
-        rotatePoint({ x, y }, center, rad),
-        rotatePoint({ x: x + w, y }, center, rad),
-        rotatePoint({ x: x + w, y: y + h }, center, rad),
-        rotatePoint({ x, y: y + h }, center, rad),
-      ],
-    }
-  } else if (out.points) {
-    out.points = out.points.map((p) => rotatePoint(p, center, rad))
-  } else {
-    const p = rotatePoint({ x: out.x ?? 0, y: out.y ?? 0 }, center, rad)
-    out.x = p.x
-    out.y = p.y
-    out.rotation = (out.rotation ?? 0) + rad
+  const hasEnd = e.type === 'line' || e.type === 'dimension' || e.type === 'leader'
+  if (e.x !== undefined || e.y !== undefined || !e.points) ({ x: out.x, y: out.y } = move({ x: e.x ?? 0, y: e.y ?? 0 }))
+  if (e.x2 !== undefined || e.y2 !== undefined || hasEnd) ({ x: out.x2, y: out.y2 } = move({ x: e.x2 ?? 0, y: e.y2 ?? 0 }))
+  if (e.x3 !== undefined || e.y3 !== undefined) ({ x: out.x3, y: out.y3 } = move({ x: e.x3 ?? 0, y: e.y3 ?? 0 }))
+  if (e.points) out.points = e.points.map(move)
+  if (e.holes) out.holes = e.holes.map((loop) => loop.map(move))
+  if (e.hatchLines) {
+    out.hatchLines = e.hatchLines.map((seg) => {
+      const p1 = move({ x: seg.x1, y: seg.y1 })
+      const p2 = move({ x: seg.x2, y: seg.y2 })
+      return { x1: p1.x, y1: p1.y, x2: p2.x, y2: p2.y }
+    })
   }
+  if (e.hatchCentroid) out.hatchCentroid = move(e.hatchCentroid)
   return out
 }
 
+function boxCorners(e: CadEntity, size = 0): Vec2[] {
+  const x = e.x ?? 0
+  const y = e.y ?? 0
+  const w = e.w ?? size
+  const h = e.h ?? size
+  return [{ x, y }, { x: x + w, y }, { x: x + w, y: y + h }, { x, y: y + h }]
+}
+
+// A revision cloud is drawn as an upright box, so it takes the box around its moved corners.
+function moveRevcloud(e: CadEntity, move: (p: Vec2) => Vec2): CadEntity {
+  const corners = boxCorners(e, 2).map(move)
+  const xs = corners.map((p) => p.x)
+  const ys = corners.map((p) => p.y)
+  const x = Math.min(...xs)
+  const y = Math.min(...ys)
+  return { ...e, x, y, w: Math.max(...xs) - x, h: Math.max(...ys) - y }
+}
+
+const hasOwnShape = (e: CadEntity) => ['line', 'dimension', 'leader', 'angular_dim'].includes(e.type) || Boolean(e.points)
+
+export function rotateEntity(e: CadEntity, center: Vec2, rad: number): CadEntity {
+  const move = (p: Vec2) => rotatePoint(p, center, rad)
+  if (e.type === 'rect') return { ...e, type: 'polyline', closed: true, points: boxCorners(e).map(move) }
+  if (e.type === 'revcloud') return moveRevcloud(e, move)
+  const out = mapCoordinates(e, move)
+  if (e.type === 'hatch') out.hatchAngle = (e.hatchAngle ?? 0) + (rad * 180) / Math.PI
+  return hasOwnShape(e) ? out : { ...out, rotation: (e.rotation ?? 0) + rad }
+}
+
 export function mirrorEntity(e: CadEntity, a: Vec2, b: Vec2): CadEntity {
-  const mx = (p: Vec2): Vec2 => {
-    const dx = b.x - a.x
-    const dy = b.y - a.y
+  const dx = b.x - a.x
+  const dy = b.y - a.y
+  const move = (p: Vec2): Vec2 => {
     const lenSq = dx * dx + dy * dy || 1
     const t = ((p.x - a.x) * dx + (p.y - a.y) * dy) / lenSq
     const proj = { x: a.x + t * dx, y: a.y + t * dy }
     return { x: 2 * proj.x - p.x, y: 2 * proj.y - p.y }
   }
-  const out: CadEntity = { ...e, id: nextId() }
-  if (out.type === 'line' || out.type === 'dimension') {
-    const p1 = mx({ x: out.x ?? 0, y: out.y ?? 0 })
-    const p2 = mx({ x: out.x2 ?? 0, y: out.y2 ?? 0 })
-    out.x = p1.x
-    out.y = p1.y
-    out.x2 = p2.x
-    out.y2 = p2.y
-  } else if (out.points) {
-    out.points = out.points.map(mx)
-  } else if (out.type === 'rect') {
-    const x = out.x ?? 0
-    const y = out.y ?? 0
-    const w = out.w ?? 0
-    const h = out.h ?? 0
-    const c1 = mx({ x, y })
-    const c2 = mx({ x: x + w, y: y + h })
-    out.x = Math.min(c1.x, c2.x)
-    out.y = Math.min(c1.y, c2.y)
-    out.w = Math.abs(c2.x - c1.x)
-    out.h = Math.abs(c2.y - c1.y)
-  } else {
-    const p = mx({ x: out.x ?? 0, y: out.y ?? 0 })
-    out.x = p.x
-    out.y = p.y
+  const id = nextId()
+  if (e.type === 'revcloud') return { ...moveRevcloud(e, move), id }
+  if (e.type === 'rect') {
+    const corners = boxCorners(e).map(move)
+    const [c1, side, c2] = corners
+    // Across a slanted axis the rectangle is no longer upright, as after a rotation.
+    if (Math.min(Math.abs(side.x - c1.x), Math.abs(side.y - c1.y)) > 1e-9) return { ...e, id, type: 'polyline', closed: true, points: corners }
+    return { ...e, id, x: Math.min(c1.x, c2.x), y: Math.min(c1.y, c2.y), w: Math.abs(c2.x - c1.x), h: Math.abs(c2.y - c1.y) }
   }
+  const out = { ...mapCoordinates(e, move), id }
+  if (e.type === 'hatch') {
+    // The lines of a pattern have an angle of their own, for example 45 degrees in ANSI31.
+    const own = getPatPattern(e.hatchPattern ?? 'ansi31')?.lines[0]?.angleDeg ?? 0
+    out.hatchAngle = 2 * ((Math.atan2(dy, dx) * 180) / Math.PI - own) - (e.hatchAngle ?? 0)
+  }
+  // Turning alone cannot make a mirror image: a mirrored block is flipped first and then turned.
+  if (e.type === 'block') return { ...out, mirrored: !e.mirrored, rotation: 2 * Math.atan2(dy, dx) - (e.rotation ?? 0) }
   return out
+}
+
+const CANVAS_HATCHES = new Set(['concrete', 'brick', 'steel', 'angle', 'ansi31', 'ansi32', 'ansi33', 'ansi34', 'gradient'])
+
+// The SVG fill of a hatched shape on the canvas, or null if it has none.
+export function hatchFill(e: CadEntity, solidColor: string): { fill: string; fillOpacity: number } | null {
+  if (e.hatchPattern === 'solid') return { fill: solidColor, fillOpacity: 0.72 }
+  if (e.hatchPattern && CANVAS_HATCHES.has(e.hatchPattern)) return { fill: `url(#hatch-${e.hatchPattern})`, fillOpacity: 1 }
+  return null
 }
 
 export function offsetEntity(e: CadEntity, d: number): CadEntity | null {
