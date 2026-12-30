@@ -1,59 +1,8 @@
 import { useState } from 'react'
+import { convertFeet, safeCalc, squareRoot } from './quickCalcLogic'
 
 interface Props {
   onSendToCommand?: (value: string) => void
-}
-
-// Safe recursive arithmetic evaluator (no eval / new Function)
-function safeCalc(expr: string): number {
-  const cleaned = expr.replace(/×/g, '*').replace(/÷/g, '/').replace(/−/g, '-').replace(/[^0-9.+\-*/() ]/g, '')
-  if (!cleaned.trim()) return 0
-  let i = 0
-  const skipWs = () => {
-    while (i < cleaned.length && cleaned[i] === ' ') i++
-  }
-  const parseExpr = (): number => {
-    let val = parseTerm()
-    skipWs()
-    while (i < cleaned.length && (cleaned[i] === '+' || cleaned[i] === '-')) {
-      const op = cleaned[i++]
-      const rhs = parseTerm()
-      val = op === '+' ? val + rhs : val - rhs
-      skipWs()
-    }
-    return val
-  }
-  const parseTerm = (): number => {
-    let val = parseFactor()
-    skipWs()
-    while (i < cleaned.length && (cleaned[i] === '*' || cleaned[i] === '/')) {
-      const op = cleaned[i++]
-      const rhs = parseFactor()
-      val = op === '*' ? val * rhs : rhs === 0 ? NaN : val / rhs
-      skipWs()
-    }
-    return val
-  }
-  const parseFactor = (): number => {
-    skipWs()
-    if (cleaned[i] === '(') {
-      i++
-      const v = parseExpr()
-      skipWs()
-      if (cleaned[i] === ')') i++
-      return v
-    }
-    if (cleaned[i] === '-') {
-      i++
-      return -parseFactor()
-    }
-    const start = i
-    while (i < cleaned.length && /[0-9.]/.test(cleaned[i])) i++
-    const n = Number(cleaned.slice(start, i))
-    return Number.isFinite(n) ? n : 0
-  }
-  const result = parseExpr()
-  return Number.isFinite(result) ? Number(result.toFixed(6)) : NaN
 }
 
 export default function QuickCalc({ onSendToCommand }: Props) {
@@ -71,14 +20,9 @@ export default function QuickCalc({ onSendToCommand }: Props) {
       setExpr((e) => (e.length <= 1 ? '0' : e.slice(0, -1)))
       return
     }
-    if (key === '=') {
-      const res = safeCalc(expr)
+    if (key === '=' || key === '√') {
+      const res = key === '=' ? safeCalc(expr) : squareRoot(expr)
       setExpr(Number.isNaN(res) ? 'Error' : String(res))
-      return
-    }
-    if (key === '√') {
-      const val = safeCalc(expr)
-      setExpr(Number.isNaN(val) || val < 0 ? 'Error' : String(Number(Math.sqrt(val).toFixed(6))))
       return
     }
     if (key === 'MC') return setMemory(0)
@@ -90,7 +34,7 @@ export default function QuickCalc({ onSendToCommand }: Props) {
   }
 
   const currentVal = safeCalc(expr)
-  const ftNum = Number(ftVal) || 0
+  const { meters, millimeters, inches } = convertFeet(ftVal)
 
   return (
     <div className="flex h-full flex-col gap-1 p-1.5 text-[10px]">
@@ -128,15 +72,15 @@ export default function QuickCalc({ onSendToCommand }: Props) {
           </label>
           <div className="flex justify-between text-[#93c5fd]">
             <span>Meters</span>
-            <span className="num">{(ftNum * 0.3048).toFixed(3)} m</span>
+            <span className="num">{meters.toFixed(3)} m</span>
           </div>
           <div className="flex justify-between text-[#86efac]">
             <span>Millimeters</span>
-            <span className="num">{(ftNum * 304.8).toFixed(1)} mm</span>
+            <span className="num">{millimeters.toFixed(1)} mm</span>
           </div>
           <div className="flex justify-between text-[#fde047]">
             <span>Inches</span>
-            <span className="num">{(ftNum * 12).toFixed(1)} in</span>
+            <span className="num">{inches.toFixed(1)} in</span>
           </div>
         </div>
       ) : (
