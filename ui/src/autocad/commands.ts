@@ -147,6 +147,15 @@ export const COMMAND_ALIASES: Record<string, { action: 'tool' | 'cmd'; tool?: Ca
   compare: { action: 'cmd', cmd: 'activity_diff', label: 'COMPARE' },
   activity: { action: 'cmd', cmd: 'activity_diff', label: 'ACTIVITY' },
   insights: { action: 'cmd', cmd: 'activity_diff', label: 'INSIGHTS' },
+  home: { action: 'cmd', cmd: 'home_toolkit', label: 'HOME' },
+  homedesign: { action: 'cmd', cmd: 'home_toolkit', label: 'HOME' },
+  house: { action: 'cmd', cmd: 'home_toolkit', label: 'HOME' },
+  toolkit: { action: 'cmd', cmd: 'home_toolkit', label: 'TOOLKITS' },
+  toolkits: { action: 'cmd', cmd: 'home_toolkit', label: 'TOOLKITS' },
+  mep: { action: 'cmd', cmd: 'home_toolkit', label: 'TOOLKITS' },
+  nbc: { action: 'cmd', cmd: 'home_toolkit', label: 'NBC' },
+  boq: { action: 'cmd', cmd: 'boq_toolkit', label: 'BOQ' },
+  doors: { action: 'cmd', cmd: 'boq_toolkit', label: 'SCHEDULES' },
   help: { action: 'cmd', cmd: 'help', label: 'HELP' },
 }
 

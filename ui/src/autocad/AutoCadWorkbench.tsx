@@ -20,6 +20,8 @@ import { formatSavedTime, loadAutosaveDesktop, loadAutosaveSync, saveAutosave } 
 import MouseGestures, { DEFAULT_GESTURES, GESTURE_DEAD_ZONE_PX, resolveGestureIndex } from './MouseGestures'
 import { BomScheduleDialog, ConstraintsDrawer, MacroConsoleDialog, XrefManagerDialog } from './P3Panels'
 import { ActivityDiffDialog, ImageTracerDialog } from './V71Panels'
+import { ensureToolkitLayers, type HomePlanResult } from './homeDesignToolkit'
+import { ToolkitsDialog } from './ToolkitsDialog'
 import { buildBatchPublishHtml, computeViewportWorldBox, getSheetMeta } from './paperSpace'
 import PaperSpaceView from './PaperSpaceView'
 import { parsePatText, type CompiledPat } from './patParser'
@@ -189,6 +191,8 @@ export default function AutoCadWorkbench({ onOpenExternalTab, onBackToLanding, i
   const [showBomDlg, setShowBomDlg] = useState(false)
   const [showTracerDlg, setShowTracerDlg] = useState(false)
   const [showDiffDlg, setShowDiffDlg] = useState(false)
+  const [showToolkitsDlg, setShowToolkitsDlg] = useState(false)
+  const [toolkitsTab, setToolkitsTab] = useState<'home' | 'boq' | 'browse'>('home')
   const [snapshotsByDoc, setSnapshotsByDoc] = useState<Record<string, DrawingSnapshot[]>>({})
   const [diffOverlay, setDiffOverlay] = useState<{ docId: string; report: DrawingDiffReport } | null>(null)
   const [lastSolveState, setLastSolveState] = useState<{ docId: string; report: SolveReport } | null>(null)
@@ -283,7 +287,7 @@ export default function AutoCadWorkbench({ onOpenExternalTab, onBackToLanding, i
       setCam({
         cx: (b.minX + b.maxX) / 2,
         cy: (b.minY + b.maxY) / 2,
-        scale: Math.max(4, Math.min(80, Math.min(rect.width / bw, rect.height / bh) * 0.86)),
+        scale: Math.max(0.005, Math.min(80, Math.min(rect.width / bw, rect.height / bh) * 0.86)),
       })
     })
     return () => cancelAnimationFrame(raf)
@@ -339,7 +343,7 @@ export default function AutoCadWorkbench({ onOpenExternalTab, onBackToLanding, i
     setCam({
       cx: (b.minX + b.maxX) / 2,
       cy: (b.minY + b.maxY) / 2,
-      scale: Math.max(4, Math.min(80, Math.min(w / bw, h / bh) * 0.88)),
+      scale: Math.max(0.005, Math.min(80, Math.min(w / bw, h / bh) * 0.88)),
     })
     pushLog('Command: ZOOM Extents')
   }, [doc.entities, pushLog])
@@ -1086,7 +1090,7 @@ export default function AutoCadWorkbench({ onOpenExternalTab, onBackToLanding, i
         const b = drawingBBox(ents)
         const bw = Math.max(8, b.maxX - b.minX + (units === 'm' ? 2.5 : 5))
         const bh = Math.max(6, b.maxY - b.minY + (units === 'm' ? 2.5 : 5))
-        setCam({ cx: (b.minX + b.maxX) / 2, cy: (b.minY + b.maxY) / 2, scale: Math.max(4, Math.min(80, Math.min(rect.width / bw, rect.height / bh) * 0.86)) })
+        setCam({ cx: (b.minX + b.maxX) / 2, cy: (b.minY + b.maxY) / 2, scale: Math.max(0.005, Math.min(80, Math.min(rect.width / bw, rect.height / bh) * 0.86)) })
       }, 40)
       pushLog(`Opened template "${name}" (${ents.length} entities, ${units}).`)
     },
@@ -1315,6 +1319,69 @@ export default function AutoCadWorkbench({ onOpenExternalTab, onBackToLanding, i
     [updateDoc, pushLog, handleZoomExtents],
   )
 
+  const handleApplyHomePlan = useCallback(
+    (plan: HomePlanResult, openIn3DSplit: boolean) => {
+      updateDoc((d) => {
+        const mergedLayers = ensureToolkitLayers(d.layers)
+        const baseDoc: CadDocument = {
+          ...d,
+          layers: mergedLayers,
+          units: plan.units,
+          activeDimStyleId: plan.units === 'mm' ? 'metric' : plan.units === 'm' ? 'iso25' : 'arch-ft',
+        }
+        return commitEntityTransaction(baseDoc, plan.entities, `Home Plan (${plan.typology.toUpperCase()})`).doc
+      })
+      if (openIn3DSplit) setVpMode('2v')
+      setShowToolkitsDlg(false)
+      pushLog(`TOOLKIT HOME: ${plan.summary}`)
+      requestAnimationFrame(() => handleZoomExtents(plan.entities))
+    },
+    [updateDoc, pushLog, handleZoomExtents],
+  )
+
+  const handleInsertScheduleTable = useCallback(
+    (csvTitle: string, rows: string[][]) => {
+      if (!rows.length) return
+      const b = drawingBBox(doc.entities)
+      const scale = doc.units === 'mm' ? 1000 : doc.units === 'ft' ? 1 : 0.35
+      const ox = Number.isFinite(b.maxX) ? b.maxX + 3 * scale : 0
+      const oy = Number.isFinite(b.maxY) ? b.maxY : 12 * scale
+      const cols = Math.max(1, rows[0].length)
+      const cw = 3.6 * scale
+      const rh = 1.05 * scale
+      const totalH = (rows.length + 1) * rh
+      const base = {
+        layerId: 'schedule',
+        color: 'ByLayer',
+        linetype: 'ByLayer' as const,
+        lineweight: 0,
+        transparency: 0,
+        material: 'ByLayer',
+        thickness: 0,
+      }
+      const ents: CadEntity[] = [
+        { ...base, id: nextId('sch'), type: 'rect', x: ox, y: oy - totalH, w: cols * cw, h: totalH, label: csvTitle },
+        { ...base, id: nextId('sch'), type: 'text', x: ox + (cols * cw) / 2, y: oy - rh * 0.65, text: csvTitle, fontSize: 0.52 * scale },
+      ]
+      rows.forEach((row, rIdx) => {
+        const yLine = oy - rh * (rIdx + 1)
+        const yText = yLine - rh * 0.65
+        ents.push({ ...base, id: nextId('sch'), type: 'line', x: ox, y: yLine, x2: ox + cols * cw, y2: yLine })
+        row.forEach((cell, cIdx) => {
+          ents.push({ ...base, id: nextId('sch'), type: 'text', x: ox + cw * (cIdx + 0.5), y: yText, text: String(cell).slice(0, 22), fontSize: (rIdx === 0 ? 0.42 : 0.36) * scale })
+        })
+      })
+      for (let c = 1; c < cols; c++) {
+        ents.push({ ...base, id: nextId('sch'), type: 'line', x: ox + c * cw, y: oy - rh, x2: ox + c * cw, y2: oy - totalH })
+      }
+      updateDoc((d) => commitEntityTransaction({ ...d, layers: ensureToolkitLayers(d.layers) }, [...d.entities, ...ents], csvTitle).doc)
+      setShowToolkitsDlg(false)
+      pushLog(`Inserted "${csvTitle}" (${rows.length - 1} rows).`)
+      requestAnimationFrame(() => handleZoomExtents([...doc.entities, ...ents]))
+    },
+    [doc.entities, doc.units, updateDoc, pushLog, handleZoomExtents],
+  )
+
   const handleInsertBomTable = useCallback(
     (rows: BomRow[]) => {
       if (!rows.length) return
@@ -1441,6 +1508,8 @@ export default function AutoCadWorkbench({ onOpenExternalTab, onBackToLanding, i
       else if (found.cmd === 'bom_dialog') setShowBomDlg(true)
       else if (found.cmd === 'image_tracer') setShowTracerDlg(true)
       else if (found.cmd === 'activity_diff') setShowDiffDlg(true)
+      else if (found.cmd === 'home_toolkit') { setToolkitsTab('home'); setShowToolkitsDlg(true) }
+      else if (found.cmd === 'boq_toolkit') { setToolkitsTab('boq'); setShowToolkitsDlg(true) }
       else if (found.cmd === 'attrib_dialog') {
         const selBlk = doc.entities.find((e) => selectedIds.has(e.id) && e.type === 'block')
         if (selBlk) pushLog(`ATTRIB: edit tags for ${selBlk.blockName ?? 'block'} in Right Dock → Block / Attributes.`)
@@ -1929,6 +1998,7 @@ export default function AutoCadWorkbench({ onOpenExternalTab, onBackToLanding, i
                 <div className="flex items-center gap-0.5">
                   {ribbonActionBtn('Guided', 'copy', () => { setTool('copyguided'); setGuidedState(null); setGuidedPreview(null); pushLog('COPYGUIDED: click an object near a wall/line.') }, tool === 'copyguided', 'CopyGuided: auto-align & auto-break walls (CG)')}
                   {ribbonActionBtn('Design Ctr', 'design_center', () => setShowDesignCenter(true))}
+                  {ribbonActionBtn('Toolkits', 'grid', () => { setToolkitsTab('home'); setShowToolkitsDlg(true) }, showToolkitsDlg, 'A-to-Z Toolkits & Real Home Design Studio (HOME / TOOLKITS / BOQ)')}
                 </div>
               </div>,
             )}
@@ -2080,6 +2150,7 @@ export default function AutoCadWorkbench({ onOpenExternalTab, onBackToLanding, i
             onPickBlock={(name) => { setActiveBlock(name); setTool('block_place'); setDraftPoints([]); pushLog(`INSERT ${name} — click canvas to place.`) }}
             onPickHatch={handlePickHatch}
             onOpenHatchDialog={() => setShowHatchDlg(true)}
+            onOpenToolkits={() => { setToolkitsTab('home'); setShowToolkitsDlg(true) }}
             onCollapse={() => setShowLeftPalette(false)}
           />
         )}
@@ -2220,7 +2291,7 @@ export default function AutoCadWorkbench({ onOpenExternalTab, onBackToLanding, i
               <span className="shrink-0 rounded border border-[#334155] bg-[#121722]/95 px-2 py-0.5 text-[8px] font-medium tracking-wide text-[#cbd5e1]">WCS ▾</span>
               <div className="flex shrink-0 flex-col gap-0.5 rounded-md border border-[#2d374c] bg-[#0e1420]/95 p-0.5 shadow-xl">
                 <button type="button" title="Zoom In" aria-label="Zoom In" onClick={() => setCam((c) => ({ ...c, scale: Math.min(120, c.scale * 1.2) }))} className="grid h-6 w-6 place-items-center rounded text-[#cbd5e1] hover:bg-[#1e3a5f] hover:text-white"><CadIcon name="zoom_in" size={14} /></button>
-                <button type="button" title="Zoom Out" aria-label="Zoom Out" onClick={() => setCam((c) => ({ ...c, scale: Math.max(4, c.scale * 0.82) }))} className="grid h-6 w-6 place-items-center rounded text-[#cbd5e1] hover:bg-[#1e3a5f] hover:text-white"><CadIcon name="zoom_out" size={14} /></button>
+                <button type="button" title="Zoom Out" aria-label="Zoom Out" onClick={() => setCam((c) => ({ ...c, scale: Math.max(0.005, c.scale * 0.82) }))} className="grid h-6 w-6 place-items-center rounded text-[#cbd5e1] hover:bg-[#1e3a5f] hover:text-white"><CadIcon name="zoom_out" size={14} /></button>
                 <button type="button" title="Zoom Extents" aria-label="Zoom Extents" onClick={handleZoomExtents} className="grid h-6 w-6 place-items-center rounded text-[#cbd5e1] hover:bg-[#1e3a5f] hover:text-white"><CadIcon name="fit" size={14} /></button>
                 <button type="button" title="Pan" aria-label="Pan" onClick={() => setTool((t) => (t === 'pan' ? 'select' : 'pan'))} className={`grid h-6 w-6 place-items-center rounded ${tool === 'pan' ? 'bg-[#1d4ed8] text-white' : 'text-[#cbd5e1] hover:bg-[#1e3a5f] hover:text-white'}`}><CadIcon name="pan" size={14} /></button>
                 <div className="my-0.5 h-px bg-[#243044]" />
@@ -2231,7 +2302,7 @@ export default function AutoCadWorkbench({ onOpenExternalTab, onBackToLanding, i
             </div>
             )}
 
-            <div className={`grid h-full w-full ${vpMode === '2v' && doc.layout === 'Model' ? 'grid-cols-2 divide-x divide-[#2d374c]' : vpMode === '2h' && doc.layout === 'Model' ? 'grid-rows-2 divide-y divide-[#2d374c]' : 'grid-cols-1'}`}>
+            <div className={`grid h-full w-full min-h-0 min-w-0 overflow-hidden ${vpMode === '2v' && doc.layout === 'Model' ? 'grid-cols-2 divide-x divide-[#2d374c]' : vpMode === '2h' && doc.layout === 'Model' ? 'grid-rows-2 divide-y divide-[#2d374c]' : 'grid-cols-1'}`}>
             {doc.layout !== 'Model' ? (
               <PaperSpaceView
                 doc={doc}
@@ -2280,7 +2351,7 @@ export default function AutoCadWorkbench({ onOpenExternalTab, onBackToLanding, i
                 }}
                 onWheel={(e) => {
                   e.preventDefault()
-                  setCam((c) => ({ ...c, scale: Math.max(4, Math.min(120, c.scale * (e.deltaY < 0 ? 1.14 : 0.88))) }))
+                  setCam((c) => ({ ...c, scale: Math.max(0.005, Math.min(120, c.scale * (e.deltaY < 0 ? 1.14 : 0.88))) }))
                 }}
                 className={`h-full w-full ${tool === 'pan' ? 'cursor-grab' : 'cursor-crosshair'}`}
               >
@@ -2658,9 +2729,9 @@ export default function AutoCadWorkbench({ onOpenExternalTab, onBackToLanding, i
               </svg>
             )}
             {vpMode !== 'single' && doc.layout === 'Model' && (
-              <div className="relative h-full w-full min-h-0 bg-[#0d1016]">
+              <div className="relative h-full w-full min-h-0 min-w-0 overflow-hidden bg-[#0d1016]">
                 <span className="pointer-events-none absolute top-2 left-2 z-10 rounded bg-[#0b0e14]/80 px-1.5 py-0.5 text-[9px] text-[#93c5fd]">Live 3D Iso</span>
-                <CadViewport3D doc={{ ...doc, visualStyle: doc.visualStyle === '2D Wireframe' ? 'Shaded with Edges' : doc.visualStyle }} selectedIds={selectedIds} onSelect={(id) => setSelectedIds(id ? new Set([id]) : new Set())} />
+                <CadViewport3D doc={doc} defaultSplitStyle="Realistic" selectedIds={selectedIds} onSelect={(id) => setSelectedIds(id ? new Set([id]) : new Set())} />
               </div>
             )}
             </div>
@@ -2937,6 +3008,36 @@ export default function AutoCadWorkbench({ onOpenExternalTab, onBackToLanding, i
               <MacroConsoleDialog
                 onRun={handleRunMacro}
                 onClose={() => setShowMacroDlg(false)}
+              />
+            )}
+
+            {showToolkitsDlg && (
+              <ToolkitsDialog
+                doc={doc}
+                initialTab={toolkitsTab}
+                onApplyHomePlan={handleApplyHomePlan}
+                onPickBlock={(name) => {
+                  setActiveBlock(name)
+                  setTool('block_place')
+                  setDraftPoints([])
+                  pushLog(`INSERT ${name} — click canvas to place.`)
+                }}
+                onPickHatch={(pattern) => {
+                  const selRects = doc.entities.filter((e) => selectedIds.has(e.id) && e.type === 'rect')
+                  if (selRects.length > 0) {
+                    commitEntities(
+                      doc.entities.map((e) => (selectedIds.has(e.id) && e.type === 'rect' ? { ...e, hatchPattern: pattern } : e)),
+                      `HATCH applied (${pattern}) to ${selRects.length} region(s).`,
+                    )
+                  } else if (pattern === 'concrete' || pattern === 'brick' || pattern === 'steel') {
+                    handlePickHatch(pattern)
+                  } else {
+                    setShowHatchDlg(true)
+                    pushLog(`HATCH "${pattern}" selected — pick a rectangle or use Hatch dialog.`)
+                  }
+                }}
+                onInsertScheduleTable={handleInsertScheduleTable}
+                onClose={() => setShowToolkitsDlg(false)}
               />
             )}
 

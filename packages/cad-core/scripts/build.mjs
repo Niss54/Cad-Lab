@@ -29,6 +29,7 @@ const PURE_MODULES = [
   'constraintSolver.ts',
   'cadScript.ts',
   'cadPluginApi.ts',
+  'homeDesignToolkit.ts',
   'xrefEngine.ts',
   'imageTracer.ts',
   'drawingDiff.ts',

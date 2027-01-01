@@ -13,11 +13,22 @@ interface Props {
   onPickBlock: (name: string) => void
   onPickHatch: (pattern: HatchSwatch) => void
   onOpenHatchDialog?: () => void
+  onOpenToolkits?: () => void
   onCollapse?: () => void
 }
 
-type PaletteTab = 'Model' | 'AEC' | 'Elec' | 'Mech'
-const BLOCK_NAMES = ['Door', 'Window', 'Chair', 'Table', 'Bed', 'Sofa', 'Stairs', 'Plant', 'Toilet', 'Stove', 'Sink', 'Car', 'Tree', 'Light']
+type PaletteTab = 'Model' | 'Arch' | 'Furn' | 'Elec' | 'Plumb' | 'HVAC' | 'Mech' | 'Site' | 'Sym'
+const TAB_BLOCKS: Record<PaletteTab, string[]> = {
+  Model: ['Door', 'Window', 'Chair', 'Table', 'Bed', 'Sofa', 'Stairs', 'Plant', 'Toilet', 'Stove', 'Sink', 'Car', 'Tree', 'Light'],
+  Arch: ['Door', 'DoubleDoor', 'SlidingDoor', 'Window', 'Ventilator', 'Stairs', 'Column'],
+  Furn: ['Bed', 'SingleBed', 'Sofa', 'L_Sofa', 'Table', 'Dining6', 'Chair', 'CoffeeTable', 'TVUnit', 'Wardrobe', 'StudyDesk', 'KitchenCounter', 'Stove', 'Sink', 'Fridge', 'Chimney', 'WashMachine'],
+  Elec: ['Light', 'CeilingFan', 'TubeLight', 'WallLight', 'SwitchBoard', 'Socket5A', 'Socket15A', 'DBPanel', 'ACPoint'],
+  Plumb: ['Toilet', 'WashBasin', 'Shower', 'Bathtub', 'FloorTrap', 'Manhole', 'OverheadTank', 'Geyser', 'Sink'],
+  HVAC: ['ACIndoor', 'ExhaustFan', 'DuctGrille'],
+  Mech: ['BoltM10', 'HexNut', 'Bearing', 'Valve', 'Pump'],
+  Site: ['Car', 'Bike', 'Gate', 'Tree', 'Plant', 'SepticTank', 'Borewell'],
+  Sym: ['NorthArrow', 'Level', 'Section', 'Detail', 'GridBubble', 'DoorTag', 'WindowTag'],
+}
 const SYMBOL_NAMES = ['NorthArrow', 'Level', 'Section', 'Detail']
 
 function BlockMiniIcon({ name }: { name: string }) {
@@ -76,6 +87,7 @@ export default function LeftToolPalettes({
   onPickBlock,
   onPickHatch,
   onOpenHatchDialog,
+  onOpenToolkits,
   onCollapse,
 }: Props) {
   const [query, setQuery] = useState('')
@@ -94,7 +106,10 @@ export default function LeftToolPalettes({
 
   const matches = (label: string) => !q || label.toLowerCase().includes(q)
 
-  const blocks = (tab === 'Elec' ? ['Light', 'Window', 'Door'] : tab === 'Mech' ? ['Car', 'Table', 'Stairs'] : tab === 'AEC' ? ['Door', 'Window', 'Stairs', 'Bed', 'Sofa', 'Table', 'Toilet', 'Sink', 'Stove'] : BLOCK_NAMES).filter(matches)
+  const blocks = (q && tab === 'Model'
+    ? [...new Set(Object.values(TAB_BLOCKS).flat())]
+    : TAB_BLOCKS[tab]
+  ).filter(matches)
   const visibleBlocks = q || tab !== 'Model' ? blocks : blocks.slice(0, 6)
   const symbols = SYMBOL_NAMES.filter(matches)
   const hatches: { id: HatchSwatch; label: string }[] = [
@@ -153,7 +168,7 @@ export default function LeftToolPalettes({
       type="button"
       title={label}
       onClick={onClick}
-      className={`flex min-w-0 flex-col items-center justify-center gap-1 rounded border px-1 py-1.5 text-[9px] leading-tight transition ${
+      className={`flex min-w-0 flex-col items-center justify-center gap-1 rounded border px-0.5 py-1.5 text-[8.2px] leading-[1.08] transition ${
         active
           ? 'border-[#3b82f6] bg-[#1e3a5f] text-white'
           : 'border-transparent bg-[#101520]/60 text-[#cbd5e1] hover:border-[#2e3a52] hover:bg-[#192130] hover:text-white'
@@ -175,13 +190,25 @@ export default function LeftToolPalettes({
         )}
       </div>
 
-      <div className="flex gap-0.5 border-b border-[#242c3c] px-1.5 py-1 text-[9px]">
-        {(['Model', 'AEC', 'Elec', 'Mech'] as PaletteTab[]).map((t) => (
+      {onOpenToolkits && (
+        <div className="border-b border-[#242c3c] p-1.5 pb-1">
+          <button
+            type="button"
+            onClick={onOpenToolkits}
+            className="flex w-full items-center justify-center gap-1.5 rounded-md border border-[#3b82f6]/50 bg-[#1e3a5f]/70 px-2 py-1 text-[10px] font-semibold text-[#dbeafe] hover:bg-[#2563eb] hover:text-white"
+          >
+            <span>Home &amp; A-Z Toolkits</span>
+          </button>
+        </div>
+      )}
+
+      <div className="flex gap-0.5 overflow-x-auto border-b border-[#242c3c] px-1.5 py-1 text-[8.5px]">
+        {(['Model', 'Arch', 'Furn', 'Elec', 'Plumb', 'HVAC', 'Mech', 'Site', 'Sym'] as PaletteTab[]).map((t) => (
           <button
             key={t}
             type="button"
             onClick={() => setTab(t)}
-            className={`flex-1 rounded px-1 py-0.5 font-medium transition ${tab === t ? 'bg-[#1e3a5f] text-white' : 'text-[#8892a6] hover:bg-[#192233] hover:text-white'}`}
+            className={`shrink-0 rounded px-1.5 py-0.5 font-medium transition ${tab === t ? 'bg-[#1e3a5f] text-white' : 'text-[#8892a6] hover:bg-[#192233] hover:text-white'}`}
           >
             {t}
           </button>

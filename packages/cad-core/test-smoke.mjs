@@ -13,6 +13,9 @@ import {
   invokeCadTool,
   registerBuiltinCorePlugin,
   runCadScript,
+  generateRealHomePlan,
+  BUILTIN_PAT_LIBRARY,
+  BLOCK_LIBRARY,
   createDocument,
   exportDocToDxf,
   importDxfFull,
@@ -91,5 +94,12 @@ assert.equal(lispRes.ok, true)
 assert.equal(lispRes.addedCount, 1)
 const denied = invokeCadTool(doc, 'cad.run_js_macro', { code: 'cad.line(0,0,1,1);' }, { grantedPermissions: ['read:doc'] })
 assert.equal(denied.ok, false)
+
+// A-to-Z Toolkits & Real Home Design smoke check
+assert.ok(BLOCK_LIBRARY.length >= 50)
+assert.ok(Object.keys(BUILTIN_PAT_LIBRARY).length >= 18)
+const hp = generateRealHomePlan({ typology: '2bhk', units: 'ft' })
+assert.ok(hp.entities.length >= 40)
+assert.ok(hp.boq.totalAmount > 0)
 
 console.log('cad-lab-core smoke test PASS')

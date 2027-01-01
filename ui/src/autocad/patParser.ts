@@ -116,6 +116,36 @@ export const BUILTIN_PAT_TEXT = `
 *AR-SAND,Random dot sand
 37, 0,0, 0.3,0.4, 0,-0.25,0,-0.35
 142, 0.12,0.08, 0.35,0.45, 0,-0.2,0,-0.4
+*TILE,Square floor ceramic tile grid
+0, 0,0, 0,1.0
+90, 0,0, 0,1.0
+*WOOD,Timber flooring planks
+0, 0,0, 0,0.4
+90, 0,0, 1.2,0.8, 0.4,-0.4
+*GRAVEL,Crushed stone sub-base
+30, 0,0, 0.5,0.65, 0.18,-0.52
+150, 0.25,0.12, 0.48,0.62, 0.15,-0.55
+90, 0.15,0.3, 0.6,0.55, 0.1,-0.6
+*INSUL,Thermal / acoustic batting
+45, 0,0, 0.35,0.35, 0.22,-0.15
+135, 0.18,0.18, 0.35,0.35, 0.22,-0.15
+*MARBLE,Veined marble floor slab
+18, 0,0, 0.4,1.1, 0.65,-0.55
+-12, 0.3,0.5, 0.5,1.2, 0.4,-0.7
+*WATER,Pool / tank water ripples
+0, 0,0, 0.35,0.45, 0.45,-0.35
+0, 0.2,0.22, 0.35,0.45, 0.35,-0.45
+*EARTH,Soil / compacted earth fill
+0, 0,0, 0.6,0.6, 0.3,-0.3
+90, 0.3,0.3, 0.6,0.6, 0.3,-0.3
+*GRASS,Landscape lawn stipple
+60, 0,0, 0.5,0.6, 0.16,-0.54
+120, 0.08,0, 0.5,0.6, 0.16,-0.54
+*GRID,Orthogonal reference grid
+0, 0,0, 0,0.5
+90, 0,0, 0,0.5
+*DOTS,Uniform stipple dots
+0, 0,0, 0.35,0.35, 0,-0.35
 `
 
 export const BUILTIN_PAT_LIBRARY: Record<string, CompiledPat> = parsePatText(BUILTIN_PAT_TEXT)

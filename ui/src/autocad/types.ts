@@ -205,7 +205,7 @@ export interface CadEntity {
   rotation?: number // radians
   mirrored?: boolean // block flipped across its own x axis, before the rotation
   scale?: number
-  hatchPattern?: 'solid' | 'angle' | 'ansi31' | 'ansi32' | 'ansi33' | 'ansi34' | 'grid' | 'dots' | 'concrete' | 'brick' | 'steel' | 'gradient' | 'honey' | 'ar-sand' | 'cross'
+  hatchPattern?: 'solid' | 'angle' | 'ansi31' | 'ansi32' | 'ansi33' | 'ansi34' | 'grid' | 'dots' | 'concrete' | 'brick' | 'steel' | 'gradient' | 'honey' | 'ar-sand' | 'cross' | 'tile' | 'wood' | 'gravel' | 'insul' | 'marble' | 'water' | 'earth' | 'grass'
   hatchAngle?: number
   hatchScale?: number
   hatchColor?: string
