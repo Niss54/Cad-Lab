@@ -570,9 +570,60 @@ export interface DxfImportResult {
   units?: 'm' | 'mm' | 'ft'
 }
 
+// The text tool is single-line; preserve MTEXT content without its inline styling.
+function plainMText(text: string): string {
+  const out: string[] = []
+  for (let i = 0; i < text.length;) {
+    const ch = text[i]
+    if (ch === '{' || ch === '}') { i++; continue }
+    if (ch !== '\\' || i + 1 === text.length) { out.push(ch); i++; continue }
+
+    const cmd = text[i + 1]
+    if (cmd === '\\' || cmd === '{' || cmd === '}') { out.push(cmd); i += 2; continue }
+    if (cmd === 'P' || cmd === '~') { out.push(' '); i += 2; continue }
+    if ('LlOoKk'.includes(cmd)) { i += 2; continue }
+
+    if ('fFACcHQTWpS'.includes(cmd)) {
+      // Stop at another control or formatting group, even if the argument has
+      // no terminator. Consume each scanned substring only once.
+      let end = i + 2
+      while (end < text.length && !';\\{}'.includes(text[end])) end++
+      const arg = text.slice(i + 2, end)
+      if (text[end] === ';') {
+        const numeric = /^[+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][+-]?\d+)?x?$/
+        if (cmd === 'S' && /[#/^]/.test(arg)) {
+          out.push(arg.replace(/[#^]/g, '/'))
+        } else if (((cmd === 'f' || cmd === 'F') && arg.length > 0)
+          || (cmd === 'p' && /^[a-z0-9+.,-]+$/i.test(arg) && /\d/.test(arg))
+          || ('ACcHQTW'.includes(cmd) && numeric.test(arg))) {
+          // Styling only; nothing to display.
+        } else {
+          out.push(text.slice(i, end + 1))
+        }
+        i = end + 1
+      } else {
+        out.push(text.slice(i, end))
+        i = end
+      }
+      continue
+    }
+
+    out.push(ch, cmd)
+    i += 2
+  }
+  return out.join('')
+}
+
+function importedMText(pairs: [string, string][]): string {
+  const chunks = pairs.filter(([code]) => code === '3').map(([, value]) => value)
+  const tail = pairs.findLast(([code]) => code === '1')?.[1] ?? ''
+  return plainMText(chunks.join('') + tail)
+}
+
 // Full DXF ASCII importer: BLOCKS, LINE, LWPOLYLINE (w/ code 42 bulge), CIRCLE, ARC, ELLIPSE, SPLINE, TEXT/MTEXT, INSERT+ATTRIB, HATCH
 export function importDxfFull(content: string, existingLayers: CadLayer[]): DxfImportResult {
-  const lines = content.split(/\r?\n/).map((s) => s.trim())
+  const rawLines = content.split(/\r?\n/)
+  const lines = rawLines.map((s) => s.trim())
   const entities: CadEntity[] = []
   const customBlocks: Record<string, CustomBlockRecord> = {}
   let units: 'm' | 'mm' | 'ft' | undefined
@@ -585,10 +636,11 @@ export function importDxfFull(content: string, existingLayers: CadLayer[]): DxfI
   let activeBlockShapes: CustomBlockShape[] = []
   let lastInsert: CadEntity | null = null
 
-  const readPairs = (): [string, string][] => {
+  const readPairs = (mtext = false): [string, string][] => {
     const pairs: [string, string][] = []
     while (i + 1 < lines.length && lines[i] !== '0') {
-      pairs.push([lines[i], lines[i + 1]])
+      const code = lines[i]
+      pairs.push([code, mtext && (code === '1' || code === '3') ? rawLines[i + 1] : lines[i + 1]])
       i += 2
     }
     return pairs
@@ -660,7 +712,7 @@ export function importDxfFull(content: string, existingLayers: CadLayer[]): DxfI
     if (section === 'ENTITIES' && code === '0') {
       const kind = val
       i += 2
-      const pairs = readPairs()
+      const pairs = readPairs(kind === 'MTEXT')
       const layerId = layerIdByName(getStr(pairs, '8', '0'))
       const common = {
         id: nextId('imp'),
@@ -704,7 +756,7 @@ export function importDxfFull(content: string, existingLayers: CadLayer[]): DxfI
         }
         if (pts.length >= 2) entities.push({ ...common, type: 'spline', points: pts, closed: (getNum(pairs, '70', 0) & 1) === 1 })
       } else if (kind === 'TEXT' || kind === 'MTEXT') {
-        entities.push({ ...common, type: 'text', x: getNum(pairs, '10'), y: getNum(pairs, '20'), fontSize: Math.max(0.15, getNum(pairs, '40', 0.3)), text: getStr(pairs, '1', '') })
+        entities.push({ ...common, type: 'text', x: getNum(pairs, '10'), y: getNum(pairs, '20'), fontSize: Math.max(0.15, getNum(pairs, '40', 0.3)), text: kind === 'MTEXT' ? importedMText(pairs) : getStr(pairs, '1', '') })
       } else if (kind === 'POINT') {
         entities.push({ ...common, type: 'point', x: getNum(pairs, '10'), y: getNum(pairs, '20') })
       } else if (kind === 'LWPOLYLINE') {
@@ -757,6 +809,7 @@ export function importDxfFull(content: string, existingLayers: CadLayer[]): DxfI
         let curLoop: Vec2[] | null = null
         for (let k = 0; k < pairs.length; k++) {
           const [pc, pv] = pairs[k]
+          if (pc === '98') break // Seed points are not boundary vertices.
           if (pc === '93') {
             if (curLoop && curLoop.length >= 3) loops.push(curLoop)
             curLoop = []
