@@ -46,6 +46,39 @@ const state = (doc: CadDocument) => ({
 })
 const labels = (stack: CadTransaction[] | undefined) => (stack ?? []).map(tx => tx.label)
 
+test('deleting a non-empty layer moves its entities to layer 0 in one undoable transaction', () => {
+  const initial = document()
+  initial.entities = [line('a', 1), { ...line('b', 2), layerId: 'detail' }]
+  const removed = commitLayerTransaction(initial, initial.layers.filter(l => l.id !== 'detail'), 'Layer -detail', '0')
+  assert.equal(removed.doc.layers.some(l => l.id === 'detail'), false)
+  assert.deepEqual(removed.doc.entities, [initial.entities[0], { ...initial.entities[1], layerId: '0' }])
+  assert.equal(initial.entities[1].layerId, 'detail')
+  assert.equal(removed.doc.txPast?.length, 1)
+  assert.equal(removed.tx?.entityDeltas.length, 1)
+  assert.equal(removed.tx?.layerDeltas.length, 1)
+  assert.equal(removed.tx?.modifiedCount, 1)
+  const undone = undoTransaction(removed.doc)
+  assert.deepEqual(state(undone.doc), state(initial))
+  const redone = redoTransaction(undone.doc)
+  assert.deepEqual(state(redone.doc), state(removed.doc))
+})
+
+test('removing an empty layer leaves entities and their identity unchanged', () => {
+  const initial = document()
+  const removed = commitLayerTransaction(initial, initial.layers.filter(l => l.id !== 'detail'), 'Layer -detail', '0')
+  assert.deepEqual(removed.doc.layers, [initial.layers[0]])
+  assert.equal(removed.doc.entities, initial.entities)
+  assert.deepEqual(removed.tx?.entityDeltas, [])
+})
+
+test('removing a used layer without a layer 0 destination leaves the document intact', () => {
+  const initial = document()
+  initial.entities = [{ ...line('b', 2), layerId: 'detail' }]
+  const removed = commitLayerTransaction(initial, [], 'Remove all layers')
+  assert.equal(removed.tx, null)
+  assert.equal(removed.doc, initial)
+})
+
 test('interleaved edits unwind in LIFO order and replay in FIFO order without losing any state', () => {
   const initial = document()
   const entities = [line('a', 4), line('b', 2), line('c', 3)]

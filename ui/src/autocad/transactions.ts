@@ -187,7 +187,18 @@ export function commitLayerTransaction(
   nextActiveLayerId?: string,
 ): { doc: CadDocument; tx: CadTransaction | null } {
   const layerDeltas = diffLayers(doc.layers, nextLayers)
-  const tx = createTransaction(label, 'layer', { deltas: [], addedCount: 0, modifiedCount: 0, deletedCount: 0 }, layerDeltas)
+  const removedLayerIds = new Set(layerDeltas.filter(d => d.after === null).map(d => d.id))
+  let nextEntities = doc.entities
+  if (removedLayerIds.size && doc.entities.some(e => removedLayerIds.has(e.layerId))) {
+    // Never leave an entity pointing at a deleted layer. Record moves in the
+    // same transaction so undo restores the layer and its original contents.
+    if (!nextLayers.some(l => l.id === '0')) return { doc, tx: null }
+    nextEntities = doc.entities.map(e => removedLayerIds.has(e.layerId) ? { ...e, layerId: '0' } : e)
+  }
+  const entityDiff = nextEntities === doc.entities
+    ? { deltas: [], addedCount: 0, modifiedCount: 0, deletedCount: 0 }
+    : diffEntities(doc.entities, nextEntities)
+  const tx = createTransaction(label, 'layer', entityDiff, layerDeltas)
   if (!tx) {
     return { doc: nextActiveLayerId ? { ...doc, activeLayerId: nextActiveLayerId } : doc, tx: null }
   }
@@ -197,6 +208,7 @@ export function commitLayerTransaction(
     doc: {
       ...doc,
       dirty: true,
+      entities: nextEntities,
       layers: nextLayers,
       activeLayerId: nextActiveLayerId ?? doc.activeLayerId,
       txPast: past,
